@@ -385,6 +385,99 @@ wait 90000
 expect state 3
 tap HOME
 wait 50
+# INK, two players; only what changes is drawn
+turn SELECT 1
+wait 9000
+expect cart 9
+shot ink.png
+expect stale 0
+turn K1 1
+turn K3 -1
+turn K4 1
+wait 50
+tap PLAY
+wait 200
+turn SELECT 1
+turn K1 -1
+wait 150
+expect head0 105
+expect head1 255
+tapkey 0
+wait 100
+expect load0 0
+expect stale 0
+wait 9000
+expect stale 0
+wait 26000
+expect state 3
+expect left >0
+expect right >0
+tap HOME
+wait 50
+turn K1 -1
+tap PLAY
+wait 16000
+shot ink_play.png
+expect stale 0
+tap HOME
+wait 50
+# MORTAR, two players: both may aim; a held key winds up, let go it fires
+turn SELECT 1
+wait 9000
+expect cart 10
+shot mortar.png
+turn K1 1
+wait 50
+tap PLAY
+wait 2000
+expect phase 1
+turn SELECT 3
+turn K1 -2
+wait 100
+expect aim0 61
+expect aim1 51
+key 0 down
+key 26 down
+wait 600
+expect pow >30
+shot mortar_play.png
+key 0 up
+key 26 up
+wait 60
+expect phase 2
+tap HOME
+wait 50
+turn K1 -1
+tap PLAY
+wait 240000
+expect state 3
+tap HOME
+wait 50
+# BEACON, a crew of two, then nobody at the lamps
+turn SELECT 1
+wait 15000
+expect cart 11
+shot beacon.png
+turn K1 1
+wait 50
+tap PLAY
+wait 2300
+turn SELECT 1
+turn K1 -2
+wait 100
+expect lamp0 39
+expect lamp1 -43
+key 26 down
+wait 300
+expect wide1 1
+key 26 up
+wait 8000
+shot beacon_play.png
+wait 200000
+expect state 3
+expect wrecks 0
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

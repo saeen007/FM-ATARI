@@ -199,6 +199,36 @@ Two players on the same side. Two moles in propeller hats carry a plank of eggs 
 - A grub is 10 points, for either mole. An egg on a leaf is 15 and one more to carry, five at most: meet it with the plank.
 - Each burrow is 20 points for every egg still on the plank, and the cave goes faster after it.
 
+## INK
+
+*In the code, and in the next version.*
+
+![INK's title page](arcade/docs/img/ink.png) ![A match](arcade/docs/img/ink_play.png)
+
+Two beetles dipped in ink run over a sheet of paper and leave it their colour. The most paper when the time is up wins. SELECT steers the left beetle and K1 the right; against the FM-1, any knob steers yours. A key (a low one for the left, a high one for the right) throws a blot ahead, which also covers the other's ink and dazes a beetle it lands on. Two blots are ready at most, and they come back in time. A beetle is slower in the other's ink.
+
+Title page: K1 VERSUS, K2 LEVEL, K3 SECONDS (30, 60, 90), K4 POTS (ink pots to run round).
+
+## MORTAR
+
+*In the code, and in the next version.*
+
+![MORTAR's title page](arcade/docs/img/mortar.png) ![Winding up](arcade/docs/img/mortar_play.png)
+
+Two snails lob slime at each other over a mountain, in turn. SELECT aims the left snail and K1 the right (clockwise is steeper); against the FM-1, any knob aims yours. Hold a key to wind up, and let go to fire. Every hit digs a hole. A turn is 25 seconds.
+
+Title page: K1 VERSUS, K2 LEVEL, K3 WINS (1, 2, 3), K4 WIND (CALM, BREEZE, GALE; it changes every turn).
+
+## BEACON
+
+*In the code, and in the next version.*
+
+![BEACON's title page](arcade/docs/img/beacon.png) ![A night](arcade/docs/img/beacon_play.png)
+
+Two players on the same side, a lighthouse each. A ship in the light sails for the harbour and round the rocks; one in the dark only drifts. SELECT turns the left lamp and K1 the right; alone, the FM-1 keeps the right one and any knob turns yours. Hold a key to open the beam wide, while the oil lasts. Cross both beams on a rock and it gets a buoy: every ship keeps clear of it from then on. Three wrecks end it, and each night survived allows one more, up to five. The best score is kept.
+
+Title page: K1 CREW, K2 LEVEL.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

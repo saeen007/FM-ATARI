@@ -9,6 +9,9 @@
 #include "../games/echo_rules.h"
 #include "../games/sumo_rules.h"
 #include "../games/tandem_rules.h"
+#include "../games/ink_rules.h"
+#include "../games/mortar_rules.h"
+#include "../games/beacon_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -23,6 +26,9 @@ int main(void)
     static echo_t e;
     static sumo_t u;
     static tandem_t n;
+    static ink_t k2;
+    static mortar_t mr;
+    static beacon_t be;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -370,6 +376,76 @@ int main(void)
     tn_new(&n, 28.0f, 236.0f, 0, 1, 3);                  /* hands off: the cave takes every egg */
     for (int i = 0; i < 60000; i++) tn_step(&n);
     CHECK(n.over && !n.ne);
+    for (int lv = 0; lv < 3; lv++) {                     /* INK: the count is right, no beetle leaves the paper, the sides are even */
+        double cover = 0; int left = 0, daze = 0, hard = 0;
+        for (uint32_t s = 1; s <= 200; s++) {
+            int32_t c[4] = {0, 0, 0, 0};
+            ik_new(&k2, IK_ROWS, 1, 1, lv, 60.0f, s & 1, s * 2654435761u);
+            while (!k2.over) {
+                daze += !!(ik_step(&k2) & IEV_DAZE);
+                for (int q = 0; q < 2; q++) CHECK(k2.p[q].x >= 6.9f && k2.p[q].x <= IK_W - 6.9f && k2.p[q].y >= 6.9f && k2.p[q].y <= 201.1f);
+            }
+            for (int j = 0; j < IK_ROWS; j++) for (int i = 0; i < IK_COLS; i++) c[k2.c[j][i]]++;
+            CHECK(c[1] == k2.n[0] && c[2] == k2.n[1] && c[0] + c[1] + c[2] == k2.all);
+            cover += (double)(k2.n[0] + k2.n[1]) / k2.all;
+            left += k2.n[0] > k2.n[1];
+        }
+        printf("INK    %-6s after 60 s %.0f%% of the paper is inked; left wins %d of 200; %.1f dazed a match\n", N[lv], cover / 2, left, daze / 200.0);
+        CHECK(cover / 200 > 0.6 && left > 65 && left < 135);
+        (void)hard;
+    }
+    for (int gale = 0; gale < 3; gale++)
+        for (int lv = 0; lv < 3; lv++) {                 /* MORTAR: every match ends; the mountain can be cleared */
+            long shots = 0, hurts = 0, rounds = 0; int left = 0; double secs = 0;
+            for (uint32_t s = 1; s <= 60; s++) {
+                mr_new(&mr, 1, 1, lv, 2, gale, s * 2654435761u);
+                for (long q = 0; mr.st != MK_OVER; q++, secs += STEP) {
+                    uint32_t ev = mr_step(&mr);
+                    CHECK(q < 1000000);
+                    shots += !!(ev & MREV_FIRE); hurts += !!(ev & MREV_HURT); rounds += !!(ev & MREV_ROUND);
+                    CHECK(mr.p[0].hp >= 0 && mr.p[1].hp <= 100);
+                }
+                left += mr.win == 1;
+            }
+            printf("MORTAR %-6s wind %d: %.1f shots a round, %.0f%% hurt; a match takes %.0f s; left wins %d of 60\n", N[lv], gale, (double)shots / rounds, 100.0 * hurts / shots, secs / 60, left);
+            CHECK(hurts * 5 > shots && left > 12 && left < 48);
+        }
+    for (int lv = 0; lv < 3; lv++) {                     /* BEACON: ships kept in the light always come home */
+        double nights = 0, pts = 0; int home = 0, wrecks = 0, buoys = 0;
+        for (uint32_t s = 1; s <= 100; s++) {
+            be_new(&be, 196.0f, 3, lv, s * 2654435761u);
+            for (long q = 0; be.st != LK_OVER && be.night < 12 && q < 400000; q++) {
+                uint32_t ev = be_step(&be);
+                home += !!(ev & LEV_HOME); wrecks += !!(ev & LEV_WRECK); buoys += !!(ev & LEV_BUOY);
+            }
+            nights += be.night; pts += be.points;
+        }
+        printf("BEACON %-6s two computer keepers last %.1f nights, %.0f points; %d ships home, %d wrecked, %d buoys\n", N[lv], nights / 100, pts / 100, home, wrecks, buoys);
+        CHECK(home > wrecks * 3 && buoys > 100);
+    }
+    { int home = 0, wrecks = 0;
+      for (uint32_t s = 1; s <= 200; s++) {              /* one ship, in the light all the way */
+          be_new(&be, 196.0f, 0, 1, s * 2654435761u);
+          be.night = 8; be_night(&be);
+          be.left = 200;
+          while (be.st == LK_DUSK) be_step(&be);
+          for (int q = 0; q < 60000 && be.st == LK_NIGHT; q++) {
+              const ship_t *p = 0;
+              uint32_t ev;
+              for (int i = 0; i < BE_SHIPS; i++) if (be.s[i].on && (!p || be.s[i].y > p->y)) p = &be.s[i];
+              be.tocome = p ? 0 : be.tocome;
+              if (p) be.l[0].a = be.l[0].want = be_way(&be, 0, p->x, p->y);
+              ev = be_step(&be);
+              home += !!(ev & LEV_HOME); wrecks += !!(ev & LEV_WRECK);
+          }
+      }
+      printf("BEACON a ship always in the light: %d home, %d wrecked\n", home, wrecks);
+      CHECK(home > 150 && wrecks * 25 < home); }
+    { uint32_t ev = 0;                                   /* nobody at the lamps: three wrecks */
+      be_new(&be, 196.0f, 0, 1, 4);
+      be.l[0].want = -20.0f; be.l[1].want = 20.0f;
+      for (int i = 0; i < 60000; i++) ev |= be_step(&be);
+      CHECK(ev & LEV_END); }
     printf("ok\n");
     return 0;
 }
