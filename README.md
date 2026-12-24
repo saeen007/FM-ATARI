@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Fourteen games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON and TANK FIGHT. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Eighteen games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT and FORGE. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 The FM-1 can also be the controller for [the big screen](#the-big-screen): the games on your computer, over USB.
 
@@ -259,8 +259,6 @@ From an idea of Junaid Syed's. Two tanks among walls, for two players or one aga
 
 ## HARPOON
 
-*In the code, and in the next version.*
-
 ![HARPOON's title page](arcade/docs/img/harpoon.png) ![A ping](arcade/docs/img/harpoon_play.png)
 
 Two submarines hunt each other in the dark, for two players or one against the FM-1. Neither sub is seen, not even by its own captain, until something gives it away. The dial at the top shows which way each one points.
@@ -283,8 +281,6 @@ Two submarines hunt each other in the dark, for two players or one against the F
 
 ## REEL
 
-*In the code, and in the next version.*
-
 ![REEL's title page](arcade/docs/img/reel.png) ![Fishing](arcade/docs/img/reel_play.png)
 
 Two anglers on one lake, for two players or one against the FM-1. The knob is the reel. The most points when the time is up wins.
@@ -306,9 +302,7 @@ Two anglers on one lake, for two players or one against the FM-1. The knob is th
 
 ## ORBIT
 
-*In the code, and in the next version.*
-
-![ORBIT's title page](arcade/docs/img/orbit.png) ![With a moon](arcade/docs/img/orbit_play.png)
+![ORBIT's title page](arcade/docs/img/orbit.png) ![A duel, with a moon](arcade/docs/img/orbit_play.png)
 
 Two ships fight round a planet, for two players or one against the FM-1. Its gravity pulls on everything: with the engine off a ship falls round it, and every shot bends. The last one with ships left wins.
 
@@ -328,8 +322,6 @@ Two ships fight round a planet, for two players or one against the FM-1. Its gra
 - A new ship starts in orbit, and can't be shot for 2 seconds.
 
 ## FORGE
-
-*In the code, and in the next version.*
 
 ![FORGE's title page](arcade/docs/img/forge.png) ![Two smiths](arcade/docs/img/forge_play.png)
 
@@ -367,7 +359,7 @@ Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007
 - Settings and best scores are kept in the flash at 0xFC000, where other fm1-base firmwares may keep their settings, so those may go back to their defaults.
 - FM-ATARI doesn't read other firmwares' projects or samples.
 - Every sound is made in code: there are no samples.
-- Firmware identity: `FM-1_272` and the version: 2.0.1 is `FM-1_272020001`, 2.0 was `FM-1_272020000` and 1.0.1 `FM-1_272010001` (1.0 was `FM-1_272233010000`).
+- Firmware identity: `FM-1_272` and the version: 2.1 is `FM-1_272020100`, 2.0.1 was `FM-1_272020001`, 2.0 `FM-1_272020000` and 1.0.1 `FM-1_272010001` (1.0 was `FM-1_272233010000`).
 
 ## Build
 FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).
