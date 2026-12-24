@@ -12,6 +12,7 @@
 #include "../games/ink_rules.h"
 #include "../games/mortar_rules.h"
 #include "../games/beacon_rules.h"
+#include "../games/saucer_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -29,6 +30,7 @@ int main(void)
     static ink_t k2;
     static mortar_t mr;
     static beacon_t be;
+    static saucer_t sc;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -446,6 +448,38 @@ int main(void)
       be.l[0].want = -20.0f; be.l[1].want = 20.0f;
       for (int i = 0; i < 60000; i++) ev |= be_step(&be);
       CHECK(ev & LEV_END); }
+    for (int lv = 0; lv < 3; lv++) {                     /* SAUCER: every stage can be flown, with fuel to spare */
+        printf("SAUCER %-6s fuel left at the end of each stage (tanks taken):", N[lv]);
+        for (int st = 0; st < 14; st++) {
+            int wrecks = 0, tanks = 0; long q = 0;
+            sc_new(&sc, lv, 200, st, 1);
+            CHECK(sc.nruby >= 3);
+            while (sc.st != CK_DONE && q++ < 400000) {
+                uint32_t ev;
+                sc_pilot(&sc);
+                ev = sc_step(&sc);
+                wrecks += !!(ev & CEV_WRECK); tanks += !!(ev & CEV_TANK);
+            }
+            printf(" %.0f%%(%d)%s", sc.fuel * 100, tanks, wrecks ? "!" : "");
+            CHECK(sc.st == CK_DONE && !wrecks && sc.fuel > 0.1f);
+        }
+        printf("\n");
+    }
+    { float up, top;                                     /* its weight: slow to lift, and it rises on when the key is let go */
+      int lift = 0, on = 0;
+      sc_new(&sc, 1, 3, 0, 1);
+      while (sc.t > 0.0f) sc_step(&sc);
+      sc.trig = 1;
+      while (sc.rest) { sc_step(&sc); lift++; }
+      for (int i = 0; i < 300; i++) sc_step(&sc);
+      sc.trig = 0;
+      up = sc.y;
+      while (sc.vy < 0.0f) { sc_step(&sc); on++; }
+      top = up - sc.y;
+      printf("SAUCER lifts after %.1f s of thrust; let go, it rises on for %.1f s and %.0f pixels\n", lift * STEP, on * STEP, top);
+      CHECK(lift * STEP > 0.15f && on * STEP > 0.5f && top > 8.0f);
+      for (int i = 0; i < 5000 && sc.st == CK_FLY && !sc.rest; i++) sc_step(&sc);
+      CHECK(sc.st == CK_WRECK && sc.ships == 2 && sc.left == sc.nruby); }        /* and dropped from there it breaks */
     printf("ok\n");
     return 0;
 }

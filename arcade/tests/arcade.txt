@@ -469,6 +469,42 @@ expect state 3
 expect wrecks 0
 tap HOME
 wait 50
+# SAUCER: a held key thrusts, a knob leans; it has weight
+turn SELECT 1
+wait 9000
+expect cart 12
+shot saucer.png
+tap PLAY
+wait 1200
+expect phase 0
+expect fuel 100
+shot saucer_start.png
+key 0 down
+wait 100
+expect height 0
+wait 1300
+key 0 up
+expect height >3
+expect vy <0
+wait 250
+expect vy <0
+turn SELECT 3
+wait 50
+expect tilt 27
+shot saucer_play.png
+wait 12000
+expect ships 2
+expect state 1
+# a second and a third wreck
+key 26 down
+wait 200000
+key 26 up
+wait 200
+expect state 3
+expect ships 0
+shot saucer_over.png
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

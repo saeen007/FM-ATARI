@@ -227,6 +227,28 @@ Two players on the same side, a lighthouse each. A ship in the light sails for t
 
 Title page: K1 CREW, K2 LEVEL.
 
+## SAUCER
+
+*In the code, and in the next version.*
+
+![SAUCER's title page](arcade/docs/img/saucer.png) ![Taking off](arcade/docs/img/saucer_play.png)
+
+One player, from an idea of Junaid Syed's. Fly a saucer among the mountains, take every ruby, and land on the platform you came from before the fuel runs out. The saucer has weight: the engine takes a moment to build up, and it goes on rising for a while when you let go. The best score is kept.
+
+| Control | On the title page | While flying |
+|---|---|---|
+| SELECT | Change game | Lean the saucer; clockwise is right |
+| K1 | LEVEL: EASY, NORMAL, HARD | The same |
+| K2 | SAUCERS: 1, 3, 5 | The same |
+| K3, K4 | | The same |
+| Any lit key | | Thrust while held |
+
+- The platform's lights are green when you are slow and upright enough to land, and red when you are not. Anywhere else, touching the ground is a crash.
+- Marks at the edge of the screen show where the rubies are.
+- From stage 3 a green fuel tank waits near the furthest ruby, and from stage 7 there is one half way too. From stage 4 there are caves.
+- After a crash the next saucer starts from the platform with full fuel, and the rubies you had stay yours.
+- A ruby is 25 points. A stage is 100 and more, with a point for each percent of fuel left. The stages are the same every time.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 
