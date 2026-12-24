@@ -17,6 +17,7 @@
 #include "../games/harpoon_rules.h"
 #include "../games/reel_rules.h"
 #include "../games/orbit_rules.h"
+#include "../games/forge_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -39,6 +40,7 @@ int main(void)
     static hunt_t hu;
     static lake_t lg2;
     static space_t sp;
+    static shop_t sh;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -634,6 +636,52 @@ int main(void)
             CHECK(left > 30 && left < 70);
         }
     }
+    for (int lv = 0; lv < 3; lv++)                       /* FORGE */
+        for (int poor = 0; poor < 2; poor++) {
+            static double was[2]; double stars = 0, made = 0; long flaws = 0, sparks = 0, burns = 0; int left = 0, ties = 0; uint32_t by[2];
+            for (uint32_t s = 1; s <= 200; s++) {
+                fg_new(&sh, 1, 1, lv, 90.0f, poor, s * 2654435761u);
+                while (!sh.over) {
+                    fg_step(&sh, by);
+                    for (int k = 0; k < 2; k++) {
+                        flaws += !!(by[k] & FGV_FLAW); sparks += !!(by[k] & FGV_SPARK); burns += !!(by[k] & FGV_BURN);
+                        CHECK(sh.p[k].at < FG_N && sh.p[k].t[sh.p[k].at] >= 1 && sh.p[k].t[sh.p[k].at] <= 6 && sh.p[k].heat >= -0.1f && sh.p[k].heat <= 1.0f && sh.p[k].sparks <= FG_SPARKS);
+                    }
+                }
+                left += sh.p[0].points > sh.p[1].points; ties += sh.p[0].points == sh.p[1].points; stars += sh.p[0].points + sh.p[1].points; made += sh.p[0].made + sh.p[1].made;
+            }
+            printf("FORGE  %-6s %s coal: %.1f stars, %.1f pieces, %.1f flaws, %.1f burns, %.1f showers each; left wins %d of 200, %d draws\n", N[lv], poor ? "poor" : "good", stars / 400, made / 400, flaws / 400.0, burns / 400.0, sparks / 400.0, left, ties);
+            CHECK(left + ties / 2 > 72 && left + ties / 2 < 128 && (!lv || stars > was[poor] * 1.15));
+            was[poor] = stars;
+        }
+    { uint32_t by[2];                                    /* how long the hammer is held is how hard it hits; cool iron gives one less, cold none; a perfect piece is three stars */
+      static const float HOLD[3] = {0.1f, 0.4f, 0.7f};
+      for (int k = 0; k < 3; k++)
+          for (int cool = 0; cool < 3; cool++) {
+              fg_new(&sh, 0, 0, 1, 90.0f, 0, 9);
+              sh.p[0].heat = cool == 2 ? 0.15f : cool ? 0.45f : 0.9f;
+              sh.p[0].hammer = 1;
+              for (float q = 0.0f; q < HOLD[k]; q += STEP) fg_step(&sh, by);
+              sh.p[0].hammer = 0;
+              fg_step(&sh, by);
+              CHECK(sh.p[0].t[0] == 6 - (cool == 2 ? 0 : k + 1 - cool));
+          }
+      fg_new(&sh, 0, 0, 1, 90.0f, 0, 9);
+      for (int i = 0; i < FG_N; i++) {
+          sh.p[0].at = (uint8_t)i;
+          while (sh.p[0].t[i] > fg_goal(&sh, 0)[i]) {
+              sh.p[0].heat = 0.8f;
+              sh.p[0].hammer = 1; for (int q = 0; q < 20; q++) fg_step(&sh, by);
+              sh.p[0].hammer = 0; fg_step(&sh, by);
+              if (by[0] & FGV_DONE) break;
+          }
+      }
+      CHECK(sh.p[0].made == 1 && sh.p[0].points == 3);
+      for (int q = 0; q < 300; q++) fg_step(&sh, by);
+      CHECK(sh.p[0].piece == 1 && sh.p[0].t[0] == 6);
+      sh.p[0].fire = 1;                                  /* left in the fire it burns */
+      for (int q = 0; q < 300; q++) fg_step(&sh, by);
+      CHECK(sh.p[0].flaws >= 1); }
     printf("ok\n");
     return 0;
 }

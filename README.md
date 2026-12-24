@@ -327,6 +327,29 @@ Two ships fight round a planet, for two players or one against the FM-1. Its gra
 - A shot lives for 7 seconds, and can come round and hit the ship that fired it.
 - A new ship starts in orbit, and can't be shot for 2 seconds.
 
+## FORGE
+
+*In the code, and in the next version.*
+
+![FORGE's title page](arcade/docs/img/forge.png) ![Two smiths](arcade/docs/img/forge_play.png)
+
+A badger and a fox race to hammer the same row of patterns out of hot iron, for two players or one against the FM-1. The most stars when the time is up wins.
+
+| Control | On the title page | While forging |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** hammer along the bar. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** hammer. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your hammer |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your hammer |
+| K4 | COAL: GOOD, or POOR, where the iron cools faster | Against the FM-1: also your hammer |
+| Three lowest white keys | | The left smith: fire (hold), hammer (hold, let go), sparks |
+| Three highest white keys | | The right smith, in the same order. Against the FM-1: also yours |
+
+- Bring every piece of the bar down to the white line. A tap takes off one step, a quarter of a second two, half a second three: the lamps over the hammer show which.
+- Below the mark on the heat bar a blow takes one less, and cold iron doesn't give at all. Held in the fire at full heat, iron burns, which is a flaw.
+- Too much taken off is a flaw too. No flaws is three stars, one or two is two stars, more is one.
+- A blow that lands exactly on the line is perfect. After eight of them, throw sparks at the other smith: smoke hides their pattern for three seconds, and their iron cools.
+
 ## The big screen
 
 The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug in an FM-1 with FM-ATARI 2.0 or later over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.
