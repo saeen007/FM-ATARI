@@ -249,6 +249,28 @@ One player, from an idea of Junaid Syed's. Fly a saucer among the mountains, tak
 - After a crash the next saucer starts from the platform with full fuel, and the rubies you had stay yours.
 - A ruby is 25 points. A stage is 100 and more, with a point for each percent of fuel left. The stages are the same every time.
 
+## TANK FIGHT
+
+*In the code, and in the next version.*
+
+![TANK FIGHT's title page](arcade/docs/img/tank.png) ![A round](arcade/docs/img/tank_play.png)
+
+From an idea of Junaid Syed's. Two tanks among walls, for two players or one against the FM-1. Each has 100 health; the one that runs out loses the round.
+
+| Control | On the title page | While fighting |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** tank turns. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** tank turns. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your tank |
+| K3 | WINS: 1, 2 or 3 rounds | Against the FM-1: also your tank |
+| K4 | MAP: YARD, RIVER, WOODS, RUINS | Against the FM-1: also your tank |
+| Three lowest white keys | | The left tank: drive, fire, special |
+| Three highest white keys | | The right tank, in the same order. Against the FM-1: also yours |
+
+- A round costs 8 health. After ten the gun has to cool for 5 seconds.
+- The special is loaded every 10 seconds. A direct hit costs 35, and a near one less, your own tank included. It flattens brick and bushes.
+- Steel stops everything. Brick breaks after three rounds. Bushes hide a tank but don't stop a shot. Water stops a tank but not a shot.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

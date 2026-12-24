@@ -13,6 +13,7 @@
 #include "../games/mortar_rules.h"
 #include "../games/beacon_rules.h"
 #include "../games/saucer_rules.h"
+#include "../games/tank_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -31,6 +32,7 @@ int main(void)
     static mortar_t mr;
     static beacon_t be;
     static saucer_t sc;
+    static fight_t tk;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -480,6 +482,54 @@ int main(void)
       CHECK(lift * STEP > 0.15f && on * STEP > 0.5f && top > 8.0f);
       for (int i = 0; i < 5000 && sc.st == CK_FLY && !sc.rest; i++) sc_step(&sc);
       CHECK(sc.st == CK_WRECK && sc.ships == 2 && sc.left == sc.nruby); }        /* and dropped from there it breaks */
+    for (int m = 0; m < 4; m++) {                        /* TANK FIGHT: the maps are fair, and there is a way over them without breaking a wall */
+        float x, y;
+        tf_new(&tk, 0, 0, 1, 1, m, 5);
+        for (int r = 0; r < TF_ROWS; r++) for (int c = 0; c < TF_COLS; c++) CHECK(tk.map[r][c] == tk.map[TF_ROWS - 1 - r][TF_COLS - 1 - c]);
+        CHECK(tf_room(&tk, tk.p[0].x, tk.p[0].y) && tf_room(&tk, tk.p[1].x, tk.p[1].y));
+        CHECK(tf_route(&tk, 0, 0, &x, &y) && !tf_sees(&tk, tk.p[0].x, tk.p[0].y, tk.p[1].x, tk.p[1].y));
+        for (int lv = 0; lv < 3; lv++) {
+            double secs = 0; int left = 0, rounds = 0; long fired = 0, hits = 0, bigs = 0;
+            for (uint32_t s = 1; s <= 60; s++) {
+                tf_new(&tk, 1, 1, lv, 2, m, s * 2654435761u);
+                for (long q = 0; tk.st != FK_OVER; q++) {
+                    uint32_t ev = tf_step(&tk);
+                    CHECK(q < 1000000);
+                    fired += !!(ev & FEV_FIRE); hits += !!(ev & FEV_HIT); bigs += !!(ev & FEV_BIG);
+                    if (ev & FEV_ROUND) { rounds++; secs += tk.clock; }
+                    for (int k = 0; k < 2; k++) CHECK(tk.p[k].hp >= 0 && tk.p[k].hp <= 100 && tk.p[k].rounds <= TF_MAG && tk.p[k].x > 5.0f && tk.p[k].x < 235.0f && tk.p[k].y > 5.0f && tk.p[k].y < 199.0f);
+                }
+                left += tk.win == 1;
+            }
+            printf("TANK   %-6s map %d: a round lasts %.0f s, %.0f%% of the rounds hit, %.1f specials; left wins %d of 60\n", N[lv], m, secs / rounds, 100.0 * hits / fired, (double)bigs / rounds, left);
+            CHECK(left > 12 && left < 48);
+        }
+    }
+    { int n = 0; float at = 0.0f, back = 0.0f;           /* ten rounds, then 5 seconds of nothing; one special every 10 */
+      tf_new(&tk, 0, 0, 1, 1, 0, 5);
+      while (tk.st != FK_FIGHT) tf_step(&tk);
+      tk.p[1].x = 220.0f; tk.p[1].y = 20.0f; tk.p[0].a = tk.p[0].want = 180.0f;
+      tk.p[0].fire = 1;
+      for (int i = 0; i < 2500 && !back; i++) {
+          uint32_t ev = tf_step(&tk);
+          if ((ev & FEV_FIRE) && at > 0.0f) back = tk.clock;
+          n += !!(ev & FEV_FIRE);
+          if (ev & FEV_HOT) { CHECK(n == 10); at = tk.clock; }
+      }
+      CHECK(n == 11 && u_abs(back - at - 5.0f) < 0.05f);
+      tk.p[0].fire = 0;
+      n = 0;
+      for (int i = 0; i < 7000; i++) { tk.p[0].big = (uint8_t)(i & 1); if (tf_step(&tk) & FEV_BIG) { n++; if (n == 2) CHECK(u_abs(tk.clock - at - 10.0f) < 0.05f); at = tk.clock; } }
+      CHECK(n == 3 || n == 2);
+      tf_new(&tk, 0, 0, 1, 1, 0, 5);                     /* a hit is 8, a special 35 */
+      while (tk.st != FK_FIGHT) tf_step(&tk);
+      tk.p[0].x = 40.0f; tk.p[0].y = 14.0f; tk.p[1].x = 120.0f; tk.p[1].y = 14.0f;
+      tk.p[0].fire = 1; tf_step(&tk); tk.p[0].fire = 0;
+      for (int i = 0; i < 300; i++) tf_step(&tk);
+      CHECK(tk.p[1].hp == 92);
+      tk.p[0].special = 0.0f; tk.p[0].big = 1;
+      for (int i = 0; i < 300; i++) tf_step(&tk);
+      CHECK(tk.p[1].hp == 57 && tk.p[0].hp == 100); }
     printf("ok\n");
     return 0;
 }

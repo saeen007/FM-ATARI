@@ -505,6 +505,54 @@ expect ships 0
 shot saucer_over.png
 tap HOME
 wait 50
+# TANK FIGHT, two players: three keys each, a knob to turn
+turn SELECT 1
+wait 6000
+expect cart 13
+shot tank.png
+turn K1 1
+wait 50
+tap PLAY
+wait 400
+shot tank_start.png
+wait 1700
+expect phase 1
+expect x0 18
+key 0 down
+key 23 down
+wait 500
+expect x0 >30
+expect x1 <210
+key 0 up
+key 23 up
+turn SELECT 2
+turn K1 -2
+wait 200
+expect head0 114
+expect head1 246
+key 2 down
+wait 4000
+expect rounds0 0
+expect cool0 >10
+key 2 up
+shot tank_play.png
+wait 5000
+expect rounds0 10
+expect special0 0
+tapkey 4
+wait 60
+expect special0 >90
+tap HOME
+wait 50
+# alone, doing nothing: the FM-1 comes and wins
+turn K1 -1
+tap PLAY
+wait 12000
+shot tank_fm1.png
+wait 200000
+expect state 3
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

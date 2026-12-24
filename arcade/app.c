@@ -18,10 +18,11 @@
 #include "games/mortar.c"
 #include "games/beacon.c"
 #include "games/saucer.c"
+#include "games/tank.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
 static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART, &ECHO_CART, &SUMO_CART, &TANDEM_CART,
-                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART};
+                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -346,7 +347,8 @@ static void sign(const char *t, const char *u)           /* a message over the g
 static void menu(void)
 {
     static const char *const KNOB[4] = {"K1", "K2", "K3", "K4"};
-    int32_t s = blocks_w(cart->name, 10) > 200 ? 8 : 10;
+    int32_t s = 10;
+    while (blocks_w(cart->name, s) > 200) s--;           /* as big as it fits */
     centred(123, 33, s, cart->name, C_BLACK);            /* its shadow */
     centred(120, 30, s, cart->name, cart->ink);
     centred(122, 146, 3, "PRESS PLAY", C_BLACK);

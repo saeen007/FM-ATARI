@@ -21,7 +21,7 @@ typedef struct {                         /* a setting on the title page, on knob
 } opt_t;
 
 typedef struct {
-    const char *name;                    /* 6 letters at most */
+    const char *name;                    /* 6 letters are big, 10 the most */
     uint16_t ink;                        /* its colour on the title page */
     opt_t opt[4];
     void (*start)(int demo);             /* a new game; demo: the title page's, which plays itself */
