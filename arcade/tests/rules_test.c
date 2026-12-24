@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "../games/comet_rules.h"
 #include "../games/moths_rules.h"
+#include "../games/trench_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -9,6 +10,7 @@ int main(void)
 {
     comet_t c;
     moths_t m;
+    static trench_t t;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -63,6 +65,45 @@ int main(void)
     for (int i = 0; i < MO_NBUG; i++) m.b[i].away = 99.0f;
     m.b[0].away = 0.0f; m.b[0].x = 90.0f; m.b[0].y = m.k[0].y; m.b[0].turn = 9.0f;
     { int stung = 0; for (int i = 0; i < 200; i++) stung |= !!(mo_step(&m) & MEV_STING); CHECK(stung && m.k[0].stun > 0.0f && m.k[0].score == 3); }
+    for (int lv = 0; lv < 3; lv++) {
+        double depth = 0, pts = 0; int doors = 0, lo = 1 << 30;
+        for (uint32_t s = 1; s <= 200; s++) {
+            tr_new(&t, lv, 3, s * 2654435761u);
+            for (long n = 0; !t.over && n < 150000; n++) {
+                tr_pilot(&t);
+                doors += !!(tr_step(&t) & TEV_DOOR);
+                int32_t r = tr_row(t.top + 120.0f) % TR_NROW;
+                CHECK(t.wl[r] >= 3 && t.wr[r] <= 237 && t.wr[r] - t.wl[r] > 60);
+            }
+            depth += t.top / TR_ROW; pts += t.points;
+            if ((int)t.top / TR_ROW < lo) lo = (int)t.top / TR_ROW;
+        }
+        printf("TRENCH %-6s the pilot gets %.0f rows down (at least %d), %.0f points, %.1f doors\n", N[lv], depth / 200, lo, pts / 200, doors / 200.0);
+        CHECK(doors > 100);
+    }
+    tr_new(&t, 1, 3, 5);                                 /* a door sinks a boat that doesn't shoot; three hits open it */
+    for (int k = 0; k < 2; k++) {
+        uint32_t seen = 0;
+        tr_new(&t, 1, 3, 5);
+        for (int i = 0; i < TR_NOBJ; i++) t.o[i].kind = OB_NONE;
+        t.next_ob = t.next_air = 99999;
+        t.trail = 0;
+        tr_add(&t, OB_DOOR, 120.0f, 20);
+        t.fire = (uint8_t)k;
+        for (int i = 0; i < 900; i++) { int32_t r = tr_row(t.top + 60.0f) % TR_NROW; t.want = (float)(t.wl[r] + t.wr[r]) * 0.5f; seen |= tr_step(&t); }
+        CHECK(k ? (seen & TEV_DOOR) && !(seen & TEV_CRASH) && t.hulls == 3 : (seen & TEV_CRASH) && t.hulls == 2);
+    }
+    { uint32_t was, seen = 0;                            /* pearls: 2, 4, 6; a missed one starts again */
+      tr_new(&t, 1, 3, 5);
+      for (int i = 0; i < TR_NOBJ; i++) t.o[i].kind = OB_NONE;
+      t.next_ob = t.next_air = 99999;
+      for (int i = 0; i < 3; i++) tr_add(&t, OB_PEARL, 120.0f, 12 + 2 * i);
+      was = t.points;
+      for (int i = 0; i < 400; i++) { float d = t.top; t.want = 120.0f; seen |= tr_step(&t); if (tr_row(t.top) != tr_row(d)) was++; }
+      CHECK((seen & TEV_PEARL) && t.streak == 3 && t.points - was == 12u);
+      tr_add(&t, OB_PEARL, t.x + 60.0f, tr_row(t.top) + 1);
+      for (int i = 0; i < 700; i++) tr_step(&t);
+      CHECK(t.streak == 0); }
     printf("ok\n");
     return 0;
 }

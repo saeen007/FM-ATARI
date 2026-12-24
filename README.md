@@ -46,6 +46,25 @@ Two geckos on their posts, and a lantern full of moths between them. Climb with 
 - A gecko can't climb while its tongue is out.
 - A wasp (red) dazes a gecko for a second and a half.
 
+## TRENCH
+
+![TRENCH's title page](arcade/docs/img/trench.png) ![A dive](arcade/docs/img/trench_play.png)
+
+One player. Sink a submarine down a trench that narrows and darkens, for as long as your hulls and your air last. The best score is kept.
+
+| Control | On the title page | While diving |
+|---|---|---|
+| SELECT | Change game | Steer; clockwise is right |
+| K1 | LEVEL: EASY, NORMAL, HARD | Steer |
+| K2 | HULLS: 3 or 5 | Steer |
+| K3 | | Steer |
+| K4 | | Diving speed: three steps |
+| Lowest and highest two white keys | | Fire torpedoes (hold to keep firing) |
+
+- A row down is 1 point, a mine 10, a jellyfish 15, a stone door 50. A door takes three torpedoes.
+- Bubbles give air, and 5 points. With no air left you lose a hull.
+- Pearls lie in trails: 2 points, then 4, 6 and so on up to 20, until you miss one.
+
 ## Install
 There is no release yet. A development build is `builds/arcade-dev.fwsc` once `sync.sh build` has pushed one. **Not tested on an FM-1 yet: back up your firmware first, and use it at your own risk.**
 Settings are kept in the flash at 0xFC000, where other fm1-base firmwares may keep theirs, so those may go back to their defaults.

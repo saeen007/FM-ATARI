@@ -115,6 +115,35 @@ key 24 up
 tap HOME
 wait 50
 turn SELECT 1
+wait 6000
+# TRENCH: SELECT and K1 steer, K4 is the speed, any lit key fires
+expect cart 2
+shot trench.png
+tap PLAY
+wait 200
+expect hulls 3
+expect subx 120
+turn SELECT 1
+turn K1 1
+wait 300
+expect subx 134
+turn K4 1
+expect gear 2
+key 26 down
+wait 200
+expect shots >0
+wait 3000
+key 26 up
+shot trench_play.png
+wait 90000
+expect state 3
+expect score >10
+shot trench_over.png
+expect store_writes >2
+tap HOME
+wait 300
+shot trench_best.png
+turn SELECT 1
 wait 50
 expect cart 0
 # the settings after a power-off

@@ -7,9 +7,10 @@
 /* ================================================================ the games === */
 #include "games/comet.c"
 #include "games/moths.c"
+#include "games/trench.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
-static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART};
+static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -395,6 +396,10 @@ static void draw(void)
 static void end_tune(uint32_t now)       /* up for a win, down for a loss */
 {
     static const uint16_t UP[5] = {392, 494, 587, 740, 988}, DOWN[5] = {392, 370, 330, 247, 165};
+    if (ui.st == ST_OVER && ui.tune == 5u && now - ui.tune_at > 400u) {
+        settings_save();                 /* a best score, once the tune is over */
+        ui.tune++;
+    }
     if (ui.st != ST_OVER || ui.tune >= 5u || (int32_t)(now - ui.tune_at) < 0)
         return;
     tone((ui.won ? UP : DOWN)[ui.tune], ui.tune == 4u ? 300u : 90u);
