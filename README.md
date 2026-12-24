@@ -65,6 +65,28 @@ One player. Sink a submarine down a trench that narrows and darkens, for as long
 - Bubbles give air, and 5 points. With no air left you lose a hull.
 - Pearls lie in trails: 2 points, then 4, 6 and so on up to 20, until you miss one.
 
+## KILN
+
+![KILN's title page](arcade/docs/img/kiln.png) ![A firing](arcade/docs/img/kiln_play.png)
+
+One player. A round drum of 12 columns turns in front of you, and pieces of coloured glass fall in the middle. Four or more of a colour that touch melt, and what falls after may melt too: a chain, worth more each time. It ends when glass is left over the drum's edge. The best score is kept.
+
+| Control | On the title page | While playing |
+|---|---|---|
+| SELECT | Change game | Turn the drum |
+| K1 | LEVEL: EASY, NORMAL, HARD | Turn the drum |
+| K2 | COLOURS: 3, 4, 5 | Turn the piece |
+| K3 | | Turn the piece |
+| K4 | | Clockwise: the piece down a row a click |
+| Lowest two white keys | | Turn the piece left, right |
+| Second highest white key | | Hold: fall fast |
+| Highest white key | | Drop |
+
+- Every cell of a piece falls as far as it can by itself. The outlines show where.
+- The back of the drum is out of sight: the bars at the bottom right show every column's height, the one in front lit.
+- An ember (orange) melts every cell of the colour it lands on.
+- Every 30 cells melted turn the HEAT up, and the glass falls faster.
+
 ## Install
 There is no release yet. A development build is `builds/arcade-dev.fwsc` once `sync.sh build` has pushed one. **Not tested on an FM-1 yet: back up your firmware first, and use it at your own risk.**
 Settings are kept in the flash at 0xFC000, where other fm1-base firmwares may keep theirs, so those may go back to their defaults.

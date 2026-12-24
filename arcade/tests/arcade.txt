@@ -143,6 +143,49 @@ expect store_writes >2
 tap HOME
 wait 300
 shot trench_best.png
+# KILN: SELECT and K1 the drum, K2 the piece, K4 down; the high key drops it
+turn SELECT 1
+wait 12000
+expect cart 3
+shot kiln.png
+expect stale 0
+tap PLAY
+wait 200
+expect col 0
+turn SELECT 2
+turn K1 -3
+expect col 11
+turn K2 1
+expect turn 1
+expect stale 0
+turn K4 3
+expect row >3
+tapkey 26
+wait 100
+expect cells >0
+tapkey 0
+wait 60
+turn K1 3
+tapkey 26
+wait 100
+turn K1 2
+tapkey 26
+wait 100
+turn K1 -4
+tapkey 26
+wait 600
+shot kiln_play.png
+expect stale 0
+tap PLAY
+wait 50
+expect stale 0
+tap PLAY
+wait 250000
+expect state 3
+expect stale 0
+shot kiln_over.png
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

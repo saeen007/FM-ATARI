@@ -3,6 +3,7 @@
 #include "../games/comet_rules.h"
 #include "../games/moths_rules.h"
 #include "../games/trench_rules.h"
+#include "../games/kiln_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -11,6 +12,7 @@ int main(void)
     comet_t c;
     moths_t m;
     static trench_t t;
+    static kiln_t k;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -104,6 +106,37 @@ int main(void)
       tr_add(&t, OB_PEARL, t.x + 60.0f, tr_row(t.top) + 1);
       for (int i = 0; i < 700; i++) tr_step(&t);
       CHECK(t.streak == 0); }
+    for (int nc = 3; nc <= 5; nc++) {
+        double pts = 0, pcs = 0; int deep = 0, ended = 0, chains = 0;
+        for (uint32_t s = 1; s <= 100; s++) {
+            int n = 0;
+            ki_new(&k, 1, nc, s * 2654435761u);
+            while (k.st != KS_OVER && n < 600) {
+                uint32_t ev;
+                if (k.st == KS_FALL) { int c = k.p.c, u = 0; ki_plan(&k, &c, &u); k.p.c = (int8_t)c; k.p.turn = (uint8_t)u; ev = ki_land(&k); n++; }
+                else ev = ki_step(&k);
+                if (ev & KEV_MELT) { if (k.chain > deep) deep = k.chain; chains += k.chain == 2; }
+                for (int c = 0; c < KI_W; c++) for (int r = 1; r < KI_H; r++) CHECK(!k.g[r - 1][c] || k.g[r][c]);   /* nothing hangs */
+            }
+            ended += k.st == KS_OVER; pts += k.points; pcs += n;
+        }
+        printf("KILN   %d colours: %.0f pieces, %.0f points, %d chains, the longest %d; %d of 100 ended by piece 600\n", nc, pcs / 100, pts / 100, chains, deep, ended);
+    }
+    ki_new(&k, 1, 4, 3);                                 /* four that touch round the drum's back melt; three don't */
+    k.g[13][11] = k.g[13][0] = k.g[13][1] = 2;
+    CHECK(ki_heat(&k) == 0);
+    k.g[13][10] = 2;
+    CHECK(ki_heat(&k) == 4);
+    k.g[12][5] = KI_EMBER; k.g[13][5] = 3; k.g[13][7] = 3; k.g[13][3] = 1;   /* an ember: every cell of what it is on */
+    CHECK(ki_heat(&k) == 7 && k.hot[13][7] && !k.hot[13][3]);
+    ki_new(&k, 1, 4, 3);                                 /* a chain of two: 4 x 10, then 4 x 10 x 2 */
+    k.p.shape = 0; k.p.n = 2; k.p.turn = 0; k.p.c = 0; k.p.r = 1; k.p.col[0] = 1; k.p.col[1] = 2;
+    k.g[13][1] = k.g[13][2] = k.g[13][3] = 1; k.g[13][11] = k.g[13][10] = k.g[13][9] = 2;
+    CHECK((ki_land(&k) & KEV_MELT) && k.points == 40);
+    { int two = 0; for (int i = 0; i < 400; i++) { ki_step(&k); two |= k.chain == 2; } CHECK(two && k.points == 120); }
+    ki_new(&k, 0, 4, 8);                                 /* twelve turns of the drum is all the way round */
+    for (int i = 0; i < 12; i++) CHECK(ki_spin(&k, 1));
+    CHECK(k.p.c == 0);
     printf("ok\n");
     return 0;
 }
