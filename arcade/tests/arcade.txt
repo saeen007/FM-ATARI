@@ -186,7 +186,7 @@ expect stale 0
 shot kiln_over.png
 tap HOME
 wait 50
-# DRONE: any knob turns it, a low key flies it back, a high key fires
+# DRONE: any knob turns it, the highest key fires, the one beside it flies it back
 turn SELECT 1
 wait 9000
 expect cart 4
@@ -198,10 +198,14 @@ wait 1400
 expect state 1
 expect drones 3
 expect back 0
+tapkey 0
 tapkey 2
+wait 60
+expect back 0
+tapkey 24
 wait 100
 expect back 1
-tapkey 0
+tapkey 24
 wait 100
 expect back 0
 key 26 down

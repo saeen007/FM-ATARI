@@ -29,6 +29,7 @@ typedef struct {
     void (*changes)(void);               /* note what the screen should show now, and dirty() what differs */
     void (*scene)(void);                 /* draw all of it, as noted by the last changes() */
     int (*expect)(const char *what, int *got);   /* the simulator's checks */
+    uint32_t keys;                       /* the keys it uses, lit while playing; 0: all four */
 } cart_t;
 
 /* the simulator's checks are left out of the FM-1's build (it has no strcmp): expect goes inside #ifdef PLAT_HOST */

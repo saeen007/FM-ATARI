@@ -203,4 +203,4 @@ static int kiln_expect(const char *what, int *got)
 static const cart_t KILN_CART = {
     "KILN", RGB(255, 130, 60),
     {{"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}}, {"COLOURS", 3, 1, {"3", "4", "5"}}},
-    kiln_start, kiln_step, kiln_knob, kiln_changes, kiln_scene, CART_EXPECT(kiln_expect)};
+    kiln_start, kiln_step, kiln_knob, kiln_changes, kiln_scene, CART_EXPECT(kiln_expect), 0};

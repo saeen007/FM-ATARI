@@ -99,8 +99,8 @@ One player, from an idea of Junaid Syed's. A drone flies on by itself through na
 | K1 | LEVEL: EASY, NORMAL, HARD | The same |
 | K2 | DRONES: 1, 3, 5 | The same |
 | K3, K4 | | The same |
-| Lowest two white keys | | Fly backwards, and forwards again |
-| Highest two white keys | | Fire; hold to keep firing |
+| Second highest white key | | Fly backwards, and forwards again |
+| Highest white key | | Fire; hold to keep firing |
 
 - HARD is faster, in narrower tunnels, with one more enemy, and they hunt harder.
 - Shots leave from the nose, also while it flies backwards.

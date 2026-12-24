@@ -56,8 +56,8 @@ static void drone_step(float dt)
     uint32_t k = keys_down(), hit = k & ~d_keys;
     float lead, tx, ty;
     d_keys = k;
-    if (!d_demo) dg.fire = (k & (KEY_R1 | KEY_R2)) != 0u;                 /* the high pair fires, the low pair flies back */
-    if (!d_demo && (hit & (KEY_L1 | KEY_L2)) && dr_back(&dg)) beep(dg.back ? 220 : 330, 40);
+    if (!d_demo) dg.fire = (k & KEY_R2) != 0u;    /* the highest white key fires, the one beside it flies back */
+    if (!d_demo && (hit & KEY_R1) && dr_back(&dg)) beep(dg.back ? 220 : 330, 40);
     if (d_two && (int32_t)(plat_ms() - d_two_at) >= 0) { beep(d_two == 1 ? 1319 : 988, d_two == 1 ? 70 : 260); d_two = 0; }
     for (d_owed += dt; d_owed >= STEP; d_owed -= STEP) {
         uint32_t ev;
@@ -232,8 +232,8 @@ static void drone_scene(void)
         centred(120, 34, 3, line, C_WHITE);
         if (!dg.round && !dg.points) {                   /* the first drone: what does what */
             centred(120, 60, 2, "ANY KNOB TURNS", RGB(200, 205, 215));
-            centred(120, 76, 2, "LOW KEYS FLY BACK", RGB(200, 205, 215));
-            centred(120, 92, 2, "HIGH KEYS FIRE", RGB(200, 205, 215));
+            centred(120, 76, 2, "LEFT LIT KEY REVERSES", RGB(200, 205, 215));
+            centred(120, 92, 2, "RIGHT LIT KEY FIRES", RGB(200, 205, 215));
         }
     }
     if (dg.st == DS_CLEAR) {
@@ -259,4 +259,4 @@ static int drone_expect(const char *what, int *got)
 static const cart_t DRONE_CART = {
     "DRONE", RGB(120, 235, 225),
     {{"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}}, {"DRONES", 3, 1, {"1", "3", "5"}}},
-    drone_start, drone_step, drone_knob, drone_changes, drone_scene, CART_EXPECT(drone_expect)};
+    drone_start, drone_step, drone_knob, drone_changes, drone_scene, CART_EXPECT(drone_expect), KEY_R1 | KEY_R2};

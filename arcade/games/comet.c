@@ -165,4 +165,4 @@ static const cart_t COMET_CART = {
     "COMET", RGB(255, 200, 60),
     {{"VERSUS", 2, 0, {"FM-1", "PLAYER"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
      {"POINTS", 4, 1, {"3", "7", "11", "15"}}, {"SUN", 3, SUN_STILL, {"STILL", "DRIFT", "OFF"}}},
-    comet_start, comet_step, comet_knob, comet_changes, comet_scene, CART_EXPECT(comet_expect)};
+    comet_start, comet_step, comet_knob, comet_changes, comet_scene, CART_EXPECT(comet_expect), 0};

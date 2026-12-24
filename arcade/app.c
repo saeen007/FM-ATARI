@@ -434,7 +434,7 @@ void app_frame(void)
     ann_tick(now);
     plat_glow(1);
     plat_leds(1u << B_PLAY | (ui.st == ST_PAUSE || ui.st == ST_OVER ? 1u << B_HOME : 0u),
-              ui.st == ST_PLAY ? KEY_L1 | KEY_L2 | KEY_R1 | KEY_R2 : 0u);
+              ui.st != ST_PLAY ? 0u : cart->keys ? cart->keys : KEY_L1 | KEY_L2 | KEY_R1 | KEY_R2);
     draw();
 }
 

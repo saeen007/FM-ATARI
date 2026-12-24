@@ -151,4 +151,4 @@ static int trench_expect(const char *what, int *got)
 static const cart_t TRENCH_CART = {
     "TRENCH", RGB(110, 215, 245),
     {{"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}}, {"HULLS", 2, 0, {"3", "5"}}},
-    trench_start, trench_step, trench_knob, trench_changes, trench_scene, CART_EXPECT(trench_expect)};
+    trench_start, trench_step, trench_knob, trench_changes, trench_scene, CART_EXPECT(trench_expect), 0};

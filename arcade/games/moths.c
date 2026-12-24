@@ -185,4 +185,4 @@ static const cart_t MOTHS_CART = {
     "MOTHS", RGB(205, 160, 255),
     {{"VERSUS", 2, 0, {"FM-1", "PLAYER"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
      {"SECONDS", 3, 1, {"60", "90", "120"}}, {"WASPS", 3, 1, {"NONE", "ONE", "TWO"}}},
-    moths_start, moths_step, moths_knob, moths_changes, moths_scene, CART_EXPECT(moths_expect)};
+    moths_start, moths_step, moths_knob, moths_changes, moths_scene, CART_EXPECT(moths_expect), 0};
