@@ -140,6 +140,7 @@ static void comet_scene(void)
     }
 }
 
+#ifdef PLAT_HOST
 static int comet_expect(const char *what, int *got)
 {
     if (!strcmp(what, "left")) *got = cg.score[0];
@@ -149,9 +150,10 @@ static int comet_expect(const char *what, int *got)
     else return 0;
     return 1;
 }
+#endif
 
 static const cart_t COMET_CART = {
     "COMET", RGB(255, 200, 60),
     {{"PLAYERS", 2, 0, {"1", "2"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
      {"POINTS", 4, 1, {"3", "7", "11", "15"}}, {"SUN", 3, SUN_STILL, {"STILL", "DRIFT", "OFF"}}},
-    comet_start, comet_step, comet_knob, comet_changes, comet_scene, comet_expect};
+    comet_start, comet_step, comet_knob, comet_changes, comet_scene, CART_EXPECT(comet_expect)};

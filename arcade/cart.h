@@ -29,6 +29,13 @@ typedef struct {
     int (*expect)(const char *what, int *got);   /* the simulator's checks */
 } cart_t;
 
+/* the simulator's checks are left out of the FM-1's build (it has no strcmp): expect goes inside #ifdef PLAT_HOST */
+#ifdef PLAT_HOST
+#define CART_EXPECT(fn) fn
+#else
+#define CART_EXPECT(fn) 0
+#endif
+
 /* the shell's side */
 static int opt(int k);                                          /* the value chosen for setting k */
 static uint32_t keys_down(void);                                /* the keys down: bit 0 is the lowest */
