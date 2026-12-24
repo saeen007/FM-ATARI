@@ -184,16 +184,14 @@ Two spinning tops on a round table that shrinks. Shove the other one over the ed
 
 ![TANDEM's title page](arcade/docs/img/tandem.png) ![In the cave](arcade/docs/img/tandem_play.png)
 
-Two players on the same side. Two moles in propeller hats carry a plank of eggs through a cave, one at each end. Alone, the FM-1 carries the other end. The best score is kept.
+Two moles in propeller hats carry a plank of eggs through a cave, one at each end. Play it alone with a hand for each end, or with a friend at the other one. The best score is kept.
 
 | Control | On the title page | While carrying |
 |---|---|---|
-| SELECT | Change game | A crew of two: the **left** end up and down. With the FM-1: yours. Clockwise is up |
-| K1 | CREW: FM-1 or PLAYER | A crew of two: the **right** end. With the FM-1: yours |
-| K2 | LEVEL: EASY, NORMAL, HARD | With the FM-1: also your end |
-| K3, K4 | | With the FM-1: also your end |
+| SELECT | Change game | The **left** end up and down; clockwise is up |
+| K1 | LEVEL: EASY, NORMAL, HARD | The **right** end; K2, K3 and K4 do the same |
 | Lowest two white keys | | The left end down, up |
-| Highest two white keys | | A crew of two: the right end down, up. With the FM-1: also yours |
+| Highest two white keys | | The right end down, up |
 
 - On a sloping plank the eggs roll, and one that rolls off is lost. So is one each time a mole or the plank touches rock. With no eggs left it is over.
 - A grub is 10 points, for either mole. An egg on a leaf is 15 and one more to carry, five at most: meet it with the plank.

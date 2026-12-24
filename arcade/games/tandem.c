@@ -3,7 +3,7 @@
  * The whole view moves, so it is drawn whole, 30 times a second. */
 #include "tandem_rules.h"
 
-enum { TN_CREW, TN_LEVEL };
+enum { TN_LEVEL };
 static tandem_t ng;
 static uint8_t n_demo, n_force;
 static float n_owed, n_age;
@@ -16,7 +16,7 @@ static void tandem_start(int demo)
     n_force = 1;
     n_splat = n_leg = 0;
     if (demo) tn_new(&ng, 22.0f, (float)DEMO_H - 4.0f, 3, 1, seed());
-    else tn_new(&ng, 28.0f, 236.0f, opt(TN_CREW) ? 0 : 2, opt(TN_LEVEL), seed());
+    else tn_new(&ng, 28.0f, 236.0f, 0, opt(TN_LEVEL), seed());
 }
 
 static void tandem_event(uint32_t ev)
@@ -50,7 +50,6 @@ static void tandem_step(float dt)
     if (!n_demo) {                       /* the keys carry too: of a pair, the lower one down */
         uint32_t k = keys_down();
         int l = !!(k & KEY_L1) - !!(k & KEY_L2), r = !!(k & KEY_R1) - !!(k & KEY_R2);
-        if (!opt(TN_CREW)) { l = l ? l : r; r = 0; }
         if (l) tn_move(&ng, 0, (float)l * 110.0f * dt);
         if (r) tn_move(&ng, 1, (float)r * 110.0f * dt);
     }
@@ -61,10 +60,9 @@ static void tandem_step(float dt)
     }
 }
 
-static void tandem_knob(int k, int32_t d, int fast)      /* a crew of two: SELECT and K1; with the FM-1: any knob. Clockwise is up */
+static void tandem_knob(int k, int32_t d, int fast)      /* SELECT the left end, K1 (or any of K2..K4) the right: one player's two hands, or two players. Clockwise is up */
 {
-    if (opt(TN_CREW) && k != KNOB_SEL && k != 0) return;
-    tn_move(&ng, opt(TN_CREW) && k == 0, -6.0f * (float)d * (fast ? 1.6f : 1.0f));
+    tn_move(&ng, k != KNOB_SEL, -6.0f * (float)d * (fast ? 1.6f : 1.0f));
 }
 
 static void tandem_changes(void)
@@ -170,7 +168,7 @@ static void tandem_scene(void)
     }
     if (n_age < 3.5f) {
         bar(12, 196, 216, 40, C_BLACK);
-        centred(120, 202, 2, opt(TN_CREW) ? "SELECT AND K1 LIFT AN END" : "ANY KNOB LIFTS YOUR END", C_WHITE);
+        centred(120, 202, 2, "SELECT LEFT - K1 RIGHT", C_WHITE);
         centred(120, 218, 2, "KEEP THE EGGS LEVEL", RGB(250, 240, 214));
     } else if (n_leg && n_drawn - n_leg < 1500u) {
         char line[12] = "BURROW ";
@@ -194,5 +192,5 @@ static int tandem_expect(const char *what, int *got)
 
 static const cart_t TANDEM_CART = {
     "TANDEM", RGB(178, 150, 235),
-    {{"CREW", 2, 0, {"FM-1", "PLAYER"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}}},
+    {{"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}}},
     tandem_start, tandem_step, tandem_knob, tandem_changes, tandem_scene, CART_EXPECT(tandem_expect), 0};
