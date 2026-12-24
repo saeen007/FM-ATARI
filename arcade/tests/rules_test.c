@@ -5,6 +5,7 @@
 #include "../games/trench_rules.h"
 #include "../games/kiln_rules.h"
 #include "../games/drone_rules.h"
+#include "../games/brood_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -15,6 +16,7 @@ int main(void)
     static trench_t t;
     static kiln_t k;
     static drone_t d;
+    static brood_t b;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -201,6 +203,54 @@ int main(void)
           for (int i = 0; i < 200; i++) ev |= dr_step(&d);
           CHECK(k ? (ev & DEV_FIRE) && (ev & DEV_KILL) && d.drones == 3 && d.points >= 25 : (ev & DEV_CRASH) && d.drones == 2);
       } }
+    for (int lv = 0; lv < 3; lv++) {
+        double secs[12] = {0}; int hits = 0, chicks = 0, rails = 0, kinds = 0;
+        for (uint32_t s = 1; s <= 60; s++) {             /* every stage can be crossed, by a hen that looks */
+            br_new(&b, BR_ROWS, lv, 250, s * 2654435761u);
+            while (b.stage < 12) {
+                uint32_t ev;
+                int st = b.stage;
+                br_pilot(&b, 0.15f);
+                ev = br_step(&b);
+                if (b.st == BS_GO) secs[st] += STEP;
+                hits += !!(ev & BEV_HIT); chicks += !!(ev & BEV_CHICK);
+                CHECK(b.clock < 200.0f && b.c >= 0 && b.c < BR_COLS && b.r >= 0 && b.r < BR_ROWS);
+                if (ev & BEV_STAGE)
+                    for (int r = 1; r < BR_ROWS; r++) {
+                        const lane_t *l = &b.l[r];
+                        rails += l->kind == BL_RAIL;
+                        if (l->kind != BL_ROAD) continue;
+                        CHECK(l->n >= 3 && l->loop >= 304.0f);
+                        for (int i = 0; i < l->n; i++) {
+                            float next = i + 1 < l->n ? l->at[i + 1] : l->loop;
+                            kinds |= 1 << l->car[i];
+                            CHECK(next - l->at[i] - br_len(l->car[i]) >= 48.0f);
+                        }
+                    }
+            }
+        }
+        printf("BROOD  %-6s a stage takes the pilot %.0f s (1st), %.0f s (6th), %.0f s (12th); hit %d times in 720 stages\n", N[lv], secs[0] / 60, secs[5] / 60, secs[11] / 60, hits);
+        CHECK(hits < 72 && rails > 700 && kinds == 15);
+    }
+    { int warned = 0, hit = 0;                           /* a hen on the line has the whole warning to get off it */
+      br_new(&b, BR_ROWS, 1, 3, 4);
+      for (int r = 0; r < BR_ROWS; r++) if (b.l[r].kind == BL_RAIL) { b.r = (int8_t)r; b.y = br_y(r); b.l[r].off = 0.0f; }
+      b.clock = 4.0f;
+      while (!hit && warned < 5000) { hit = !!(br_step(&b) & BEV_HIT); if (br_warn(&b.l[b.r], b.clock)) warned++; }
+      CHECK(hit && (float)warned * STEP > BR_WARN); }
+    { uint32_t ev = 0;                                   /* a chick follows, a cell behind, and home is worth more with it */
+      br_new(&b, BR_ROWS, 1, 3, 4);
+      for (int r = 1; r < BR_ROWS; r++) { b.l[r].kind = BL_GRASS; b.l[r].bales = 0; }
+      b.nk = 1; b.k[0].hc = b.c; b.k[0].hr = 9; br_start(&b);
+      for (int i = 0; i < 11; i++) { br_ask(&b, 1); for (int j = 0; j < 40; j++) ev |= br_step(&b); if (i == 5) CHECK(b.k[0].with == 1 && b.k[0].r == b.r + 1); }
+      CHECK((ev & BEV_CHICK) && (ev & BEV_CROSS) && b.points == 55 + 100 + 50 + 100); }
+    br_new(&b, BR_ROWS, 1, 3, 4);                        /* a bale and the edge stop her */
+    b.l[10].kind = BL_GRASS; b.l[10].bales = 0xFFF;
+    br_ask(&b, 1);
+    for (int i = 0; i < 60; i++) br_step(&b);
+    CHECK(b.r == 11);
+    for (int j = 0; j < 9; j++) { br_ask(&b, 3); for (int i = 0; i < 40; i++) br_step(&b); }
+    CHECK(b.c == 0);
     printf("ok\n");
     return 0;
 }

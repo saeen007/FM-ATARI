@@ -10,9 +10,10 @@
 #include "games/trench.c"
 #include "games/kiln.c"
 #include "games/drone.c"
+#include "games/brood.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
-static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART};
+static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 

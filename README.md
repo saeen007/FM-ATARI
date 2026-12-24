@@ -110,6 +110,26 @@ One player, from an idea of Junaid Syed's. A drone flies on by itself through na
 - The map at the bottom right shows the tunnels flown, gold where some was left behind, and dimly the forks not tried yet.
 - A nugget is 10 points, and a round 50 times its number. The next drone starts at the nearest fork.
 
+## BROOD
+
+![BROOD's title page](arcade/docs/img/brood.png) ![A stage](arcade/docs/img/brood_play.png)
+
+One player. A hen crosses roads and railway lines to her henhouse. Getting across wins the stage, and the next one is busier. Her chicks are lost on the verges: hop to one and it follows in her steps. The best score is kept.
+
+| Control | On the title page | While playing |
+|---|---|---|
+| SELECT | Change game | Clockwise: hop on. Back: hop back |
+| K1 | LEVEL: EASY, NORMAL, HARD | Hop right and left |
+| K2 | HENS: 3 or 5 | |
+| K3, K4 | | The same as SELECT and K1, further apart |
+| Lowest two white keys | | Hop left, right |
+| Highest two white keys | | Hop back, on |
+
+- Cars, vans, log trucks and buses keep their lanes. A railway's lights flash and its bell rings for a second and a half before a train.
+- A new row is 5 points, a crossing 100. One chick brought home is 50, two 150, three 300, four 500, and all of a stage's chicks 100 more.
+- The line of chicks can be hit too: a chick that is goes back to where it was lost.
+- Hay bales are in the way.
+
 ## Install
 There is no release yet. A development build is `builds/arcade-dev.fwsc` once `sync.sh build` has pushed one. **Not tested on an FM-1 yet: back up your firmware first, and use it at your own risk.**
 Settings are kept in the flash at 0xFC000, where other fm1-base firmwares may keep theirs, so those may go back to their defaults.
