@@ -473,7 +473,9 @@ expect wide1 1
 key 26 up
 wait 8000
 shot beacon_play.png
-wait 200000
+turn SELECT -20
+turn K1 20
+wait 160000
 expect state 3
 expect wrecks 0
 tap HOME
