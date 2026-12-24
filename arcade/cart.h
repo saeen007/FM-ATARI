@@ -12,6 +12,7 @@
 #define KEY_R2 (1u << 26)
 
 #define KNOB_SEL 4
+#define KEYS_LIVE 0xFFFFFFFFu
 
 typedef struct {                         /* a setting on the title page, on knob K1..K4; no name: that knob has none */
     const char *name;                    /* 7 letters at most, as are its values */
@@ -29,7 +30,7 @@ typedef struct {
     void (*changes)(void);               /* note what the screen should show now, and dirty() what differs */
     void (*scene)(void);                 /* draw all of it, as noted by the last changes() */
     int (*expect)(const char *what, int *got);   /* the simulator's checks */
-    uint32_t keys;                       /* the keys it uses, lit while playing; 0: all four */
+    uint32_t keys;                       /* the keys it uses, lit while playing; 0: all four; KEYS_LIVE: as light() says */
 } cart_t;
 
 /* the simulator's checks are left out of the FM-1's build (it has no strcmp): expect goes inside #ifdef PLAT_HOST */
@@ -44,6 +45,9 @@ static int opt(int k);                                          /* the value cho
 static uint32_t keys_down(void);                                /* the keys down: bit 0 is the lowest */
 static uint32_t seed(void);
 static void beep(uint32_t hz, uint32_t ms);                     /* a square wave (silent on the title page) */
+static void note(uint32_t hz10, int voice);                     /* a bell that fades: tenths of a hertz; voice 0 soft, 1 bright */
+static void light(uint32_t keys);                               /* the keys lit now (KEYS_LIVE) */
+static uint32_t ui_lit(void);
 static void say(const char *a, const char *b);                  /* to a screen reader */
 static void game_over(const char *line, const char *under, int won);   /* the end: 14 letters, 28 letters, the tune */
 static uint32_t best(uint32_t score);                           /* keeps the best score, and returns it */

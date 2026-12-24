@@ -266,6 +266,45 @@ expect hens 2
 shot brood_play.png
 tap HOME
 wait 50
+# ECHO, two players: the lights show whose turn it is; a call, a right answer, then a wrong one
+turn SELECT 1
+wait 7000
+expect cart 6
+shot echo.png
+turn K1 1
+wait 100
+tap PLAY
+wait 300
+shot echo_start.png
+wait 2200
+expect state 1
+expect phase 1
+expect notes 2
+expect lit >0
+wait 20000
+expect phase 1
+tap HOME
+wait 100
+# alone, on EASY, saying nothing: it lights the next note, and each silence costs a heart
+turn K1 -1
+turn K2 -1
+wait 50
+tap PLAY
+wait 2300
+expect phase 1
+wait 200
+shot echo_play.png
+wait 5200
+expect phase 2
+expect hearts0 3
+shot echo_answer.png
+wait 5000
+expect hearts0 2
+wait 40000
+expect state 3
+expect hearts0 0
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

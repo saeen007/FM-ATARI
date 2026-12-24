@@ -138,6 +138,24 @@ One player. A hen crosses roads and railway lines to her henhouse. Getting acros
 - The line of chicks can be hit too: a chick that is goes back to where it was lost.
 - Hay bales are in the way.
 
+## ECHO
+
+*In the code, and in the next version.*
+
+![ECHO's title page](arcade/docs/img/echo.png) ![Two players](arcade/docs/img/echo_play.png)
+
+Two owls on facing cliffs. One calls a tune, and the other sings it back. The left owl has the lowest twelve keys, from F to E, and the right owl has the same notes an octave up.
+
+- **Two players** call in turn. A wrong note, or silence, costs the one answering a heart. Once both have called, the tunes get a note longer. The last one with hearts wins. If a caller thinks for too long, the FM-1 finishes the tune.
+- **Against the FM-1**, it calls one tune that grows by a note each time you get it right. Sing on either half. After a mistake it calls the same tune again.
+
+| Knob on the title page | What it sets |
+|---|---|
+| K1 | VERSUS: FM-1 or PLAYER |
+| K2 | LEVEL: on EASY the next key lights up if you hesitate; on NORMAL the keys light as the tune is called; on HARD you have only your ears |
+| K3 | HEARTS: 1, 3, 5 |
+| K4 | KEYS: WHITE only, or ALL |
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

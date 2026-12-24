@@ -6,6 +6,7 @@
 #include "../games/kiln_rules.h"
 #include "../games/drone_rules.h"
 #include "../games/brood_rules.h"
+#include "../games/echo_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -17,6 +18,7 @@ int main(void)
     static kiln_t k;
     static drone_t d;
     static brood_t b;
+    static echo_t e;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -251,6 +253,50 @@ int main(void)
     CHECK(b.r == 11);
     for (int j = 0; j < 9; j++) { br_ask(&b, 3); for (int i = 0; i < 40; i++) br_step(&b); }
     CHECK(b.c == 0);
+    for (int w = 0; w < 2; w++) {                        /* alone, never wrong: the tune grows to its end, only on keys it may use */
+        for (uint32_t s = 1; s <= 200; s++) {
+            long n = 0; int calls = 0;
+            ec_new(&e, 0, 1, 3, w, s * 2654435761u);
+            while (e.st != EK_OVER && n++ < 4000000) {
+                uint32_t ev = ec_step(&e);
+                if ((ev & HEV_NOTE) && e.side == 1) { CHECK(ec_ok(&e, e.last)); calls++; }
+                if (e.st == EK_ANSWER) { int at = e.at; CHECK(ec_press(&e, 0, e.tune[at]) & HEV_NOTE); }
+                CHECK(e.n <= EC_MAX);
+            }
+            CHECK(e.win == 1 && e.n == EC_MAX && e.hearts[0] == 3 && e.points == 5270 && calls == 527);
+        }
+    }
+    { uint32_t ev = 0; uint8_t was[EC_MAX]; int p;       /* a wrong note costs a heart, and the same tune comes again; silence too */
+      ec_new(&e, 0, 1, 3, 1, 9);
+      while (e.st != EK_ANSWER) ec_step(&e);
+      for (int i = 0; i < e.n; i++) was[i] = e.tune[i];
+      p = e.tune[0] ? 0 : 2;
+      CHECK((ec_press(&e, 0, p) & HEV_MISS) && e.hearts[0] == 2 && e.n == 2);
+      CHECK(!ec_press(&e, 0, 0));
+      while (e.st != EK_ANSWER) ec_step(&e);
+      CHECK(e.n == 2 && e.tune[0] == was[0] && e.tune[1] == was[1]);
+      CHECK(!ec_press(&e, 0, 1));                        /* a black key is dead on WHITE */
+      for (int i = 0; i < 20000 && e.st != EK_OVER; i++) ev |= ec_step(&e);
+      CHECK((ev & HEV_END) && e.hearts[0] == 0 && e.win == 2); }
+    { int called[2] = {0, 0}, c0;                        /* two: they call in turn, only one may sing, a note longer when both have called */
+      ec_new(&e, 1, 1, 3, 0, 5);
+      c0 = e.caller;
+      for (int k = 0; k < 6; k++) {
+          int c = e.caller, n = e.n;
+          CHECK(c == ((c0 + k) & 1) && n == 2 + k / 2);
+          while (e.st != EK_CALL) ec_step(&e);
+          CHECK(!ec_press(&e, !c, 5));
+          for (int i = 0; i < n; i++) CHECK(ec_press(&e, c, (i * 5 + k) % 12) & HEV_NOTE);
+          CHECK(e.st == EK_ANSWER && !ec_press(&e, c, 5));
+          for (int i = 0; i < n; i++) CHECK(ec_press(&e, !c, (i * 5 + k) % 12) & HEV_NOTE);
+          CHECK(e.st == EK_GOOD);
+          called[c]++;
+          while (e.st != EK_READY) ec_step(&e);
+      }
+      CHECK(called[0] == 3 && called[1] == 3);
+      while (e.st != EK_ANSWER) ec_step(&e);             /* nobody calls: the FM-1 fills it in */
+      for (int i = 0; i < e.n; i++) CHECK(e.tune[i] < 12); }
+    printf("ECHO   ok\n");
     printf("ok\n");
     return 0;
 }

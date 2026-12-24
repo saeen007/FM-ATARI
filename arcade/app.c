@@ -11,9 +11,10 @@
 #include "games/kiln.c"
 #include "games/drone.c"
 #include "games/brood.c"
+#include "games/echo.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
-static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART};
+static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART, &ECHO_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -64,15 +65,16 @@ static void settings_save(void)          /* only where nothing moves: a save sto
 }
 
 /* ================================================================== sound === */
-/* one square wave. The main loop sets a tone and bumps tone_seq; the audio interrupt plays it */
-static volatile uint32_t tone_hz, tone_len, tone_seq;
-static uint32_t tone_seen, tone_left, tone_phase, tone_inc;
-static float gain_now, tone_level;
+/* one voice: a square wave, or a bell (note()). The main loop sets a tone and bumps tone_seq; the audio interrupt plays it */
+static volatile uint32_t tone_new, tone_len, tone_kind, tone_seq;   /* its phase step, its length, 0 square, 1 and 2 the bells */
+static uint32_t tone_seen, tone_left, tone_phase, tone_inc, tone_wave;
+static float gain_now, tone_level, tone_ring;
 
 static void tone(uint32_t hz, uint32_t ms)
 {
-    tone_hz = hz;
+    tone_new = hz * 97391u;              /* 2^32 / 44100 */
     tone_len = ms * 441u / 10u;
+    tone_kind = 0;
     tone_seq++;
 }
 
@@ -85,7 +87,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     if (tone_seq != tone_seen) {
         tone_seen = tone_seq;
         tone_left = tone_len;
-        tone_inc = tone_hz * 97391u;     /* 2^32 / 44100 */
+        tone_inc = tone_new;
+        tone_wave = tone_kind;
+        tone_ring = 1.0f;
     }
     for (i = 0; i < n; i++) {
         float s;
@@ -94,7 +98,15 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         if (tone_left)
             tone_left--;
         tone_phase += tone_inc;
-        s = (tone_phase >> 31 ? 1.0f : -1.0f) * tone_level * gain_now;
+        if (!tone_wave)
+            s = tone_phase >> 31 ? 1.0f : -1.0f;
+        else {                           /* a triangle, and its octave: louder in the bright voice */
+            int32_t a = (int32_t)tone_phase, b = (int32_t)(tone_phase << 1);
+            float hi = tone_wave == 2u ? 0.8f : 0.25f;
+            s = ((float)(a < 0 ? ~a : a) * 9.313e-10f - 1.0f + ((float)(b < 0 ? ~b : b) * 9.313e-10f - 1.0f) * hi * tone_ring) * tone_ring * 1.7f;
+            tone_ring *= 0.99990f;
+        }
+        s *= tone_level * gain_now;
         lr[2 * i] = lr[2 * i + 1] = (int32_t)s;
     }
 }
@@ -117,7 +129,7 @@ static struct {
     uint8_t st, all, won, tune;          /* all: draw the whole screen; the last game's end, and its tune's next note */
     uint8_t nd;
     int16_t d[NDIRTY][4];                /* the parts of the screen to draw */
-    uint32_t last, btn, keys, turned[5], tune_at, msg_until;
+    uint32_t lit, last, btn, keys, turned[5], tune_at, msg_until;
     const char *line, *under;            /* how the game ended */
     char msg[2][24];                     /* the platform's messages */
     char spoken[64];                     /* what a screen reader that starts listening hears */
@@ -125,6 +137,17 @@ static struct {
 
 static uint32_t keys_down(void) { return ui.keys; }
 static uint32_t seed(void) { return (plat_ms() + 1u) * 2654435761u | 1u; }
+static void light(uint32_t keys) { ui.lit = keys; }
+static uint32_t ui_lit(void) { return ui.lit; }
+static void note(uint32_t hz10, int voice)
+{
+    if (ui.st == ST_TITLE)
+        return;
+    tone_new = hz10 * 9739u;             /* 2^32 / 441000 */
+    tone_len = 44100u;
+    tone_kind = voice ? 2u : 1u;
+    tone_seq++;
+}
 static void beep(uint32_t hz, uint32_t ms) { if (ui.st != ST_TITLE) tone(hz, ms); }
 
 static void put(char *d, uint32_t room, const char *s)
@@ -337,7 +360,7 @@ static void menu(void)
         centred(30 + 60 * k, 202, 2, cart->opt[k].val[opt(k)], C_WHITE);
         centred(30 + 60 * k, 224, 2, KNOB[k], GREY);
     }
-    if (set.top[set.cart]) {                             /* a game with a best score has knobs to spare */
+    if (set.top[set.cart] && !cart->opt[2].n && !cart->opt[3].n) {   /* where there is room */
         char t[8];
         num(t, set.top[set.cart]);
         centred(180, 184, 2, "BEST", GREY);
@@ -510,7 +533,7 @@ void app_frame(void)
     ann_tick(now);
     plat_glow(1);
     plat_leds(1u << B_PLAY | (ui.st == ST_PAUSE || ui.st == ST_OVER ? 1u << B_HOME : 0u),
-              ui.st != ST_PLAY ? 0u : cart->keys ? cart->keys : KEY_L1 | KEY_L2 | KEY_R1 | KEY_R2);
+              ui.st != ST_PLAY ? 0u : cart->keys == KEYS_LIVE ? ui.lit : cart->keys ? cart->keys : KEY_L1 | KEY_L2 | KEY_R1 | KEY_R2);
     draw();
 }
 
