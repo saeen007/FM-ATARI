@@ -91,17 +91,20 @@ One player. A round drum of 12 columns turns in front of you, and pieces of colo
 
 ![DRONE's title page](arcade/docs/img/drone.png) ![In the tunnels](arcade/docs/img/drone_play.png)
 
-One player, from an idea of Junaid Syed's. A drone flies on by itself through narrow forking tunnels. Turn it, slide it, and take the gold: there is some in every tunnel, and at every dead end. All of it taken ends the round, and the next tunnels are bigger. Touch a wall and the drone is wrecked. The best score is kept.
+One player, from an idea of Junaid Syed's. A drone flies on by itself through narrow forking tunnels. Turn it, shoot the enemy drones on patrol, and take the gold: there is some in every tunnel, and at every dead end. All of it taken ends the round, and the next tunnels are bigger. Touch a wall or an enemy and the drone is wrecked. The best score is kept.
 
 | Control | On the title page | While flying |
 |---|---|---|
 | SELECT | Change game | Turn the drone; clockwise is clockwise |
-| K1 | LEVEL: EASY, NORMAL, HARD | Slide it left and right |
-| K2 | DRONES: 1, 3, 5 | |
-| K3, K4 | | The same as SELECT and K1, further apart |
-| Lowest and highest two white keys | | Fly backwards, and forwards again |
+| K1 | LEVEL: EASY, NORMAL, HARD | The same |
+| K2 | DRONES: 1, 3, 5 | The same |
+| K3, K4 | | The same |
+| Lowest two white keys | | Fly backwards, and forwards again |
+| Highest two white keys | | Fire; hold to keep firing |
 
-- HARD is faster, in narrower tunnels.
+- HARD is faster, in narrower tunnels, with one more enemy, and they hunt harder.
+- Shots leave from the nose, also while it flies backwards.
+- An enemy is 25 points, and another takes its place after a while. Each later round has more of them. The red dots on the map are the near ones.
 - The dots show the way it is going: green forwards, red backwards.
 - The map at the bottom right shows the tunnels flown, gold where some was left behind, and dimly the forks not tried yet.
 - A nugget is 10 points, and a round 50 times its number. The next drone starts at the nearest fork.

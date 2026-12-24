@@ -140,16 +140,16 @@ int main(void)
     for (int i = 0; i < 12; i++) CHECK(ki_spin(&k, 1));
     CHECK(k.p.c == 0);
     for (int lv = 0; lv < 3; lv++) {
-        double secs[10] = {0}; int wrecks = 0, dead = 0, backs = 0;
+        double secs[10] = {0}; int wrecks = 0, dead = 0, backs = 0, kills = 0;
         for (uint32_t s = 1; s <= 40; s++) {             /* the pilot clears ten rounds: every bit of gold can be reached */
             long n = 0;
-            dr_new(&d, lv, 200, s * 2654435761u);
+            dr_new(&d, lv, 250, s * 2654435761u);
             while (d.round < 10 && n < 4000000) {
                 uint8_t was = d.back;
                 dr_pilot(&d);
                 backs += d.back != was;
                 if (d.st == DS_FLY) secs[d.round] += STEP;
-                wrecks += !!(dr_step(&d) & DEV_CRASH);
+                { uint32_t ev = dr_step(&d); wrecks += !!(ev & DEV_CRASH); kills += !!(ev & DEV_KILL); }
                 if (d.st == DS_FLY) CHECK(dr_tile(&d, (int)d.x / DR_TILE, (int)d.y / DR_TILE) == DT_FLOOR);
                 n++;
             }
@@ -158,15 +158,15 @@ int main(void)
             CHECK((d.nx[d.nn - 1] + 40.0f) / DR_TILE < DR_MAP && (d.ny[d.nn - 1] + 40.0f) / DR_TILE < DR_MAP);
             CHECK(d.ne <= DR_EDGES && d.ng <= DR_GOLD);
         }
-        printf("DRONE  %-6s a round takes the pilot %.0f s (1st), %.0f s (5th), %.0f s (10th); %d wrecks in 400 rounds; %.0f dead ends in the last\n",
-               N[lv], secs[0] / 40, secs[4] / 40, secs[9] / 40, wrecks, dead / 40.0);
-        CHECK(backs > 400 && wrecks < 20);
+        printf("DRONE  %-6s a round takes the pilot %.0f s (1st), %.0f s (5th), %.0f s (10th); %.2f wrecks and %.1f kills a round; %.0f dead ends in the last\n",
+               N[lv], secs[0] / 40, secs[4] / 40, secs[9] / 40, wrecks / 400.0, kills / 400.0, dead / 40.0);
+        CHECK(backs > 400 && kills > 400 && wrecks < (lv == 2 ? 480 : 240));
     }
     { uint32_t ev = 0;                                   /* hands off: it flies into a wall. One drone: the end */
       dr_new(&d, 1, 1, 6);
       for (int i = 0; i < 10000; i++) ev |= dr_step(&d);
       CHECK((ev & DEV_END) && d.st == DS_OVER); }
-    { float x, y;                                        /* there and back; a slide goes sideways */
+    { float x, y;                                        /* there and back; a shot stops an enemy, an enemy stops a drone */
       dr_new(&d, 1, 3, 6);
       while (d.st == DS_HOVER) dr_step(&d);
       x = d.x; y = d.y;
@@ -175,12 +175,19 @@ int main(void)
       dr_back(&d);
       for (int i = 0; i < 205; i++) dr_step(&d);
       CHECK((d.x - x) * (d.x - x) + (d.y - y) * (d.y - y) < 60.0f && d.drones == 3);
-      dr_new(&d, 1, 3, 6);
-      while (d.st == DS_HOVER) dr_step(&d);
-      d.a = d.want = 0.0f; x = d.x;
-      dr_slide(&d, 10.0f);
-      for (int i = 0; i < 60; i++) dr_step(&d);
-      CHECK(u_abs(d.x - x - 10.0f) < 0.5f); }
+      for (int k = 0; k < 2; k++) {
+          uint32_t ev = 0;
+          dr_new(&d, 1, 3, 6);
+          while (d.st == DS_HOVER) dr_step(&d);
+          d.nfoe = 1;                                    /* one coming down the tunnel it faces */
+          d.foe[0].away = 0.0f;
+          d.foe[0].x = d.x + dr_sin(d.a) * 60.0f;
+          d.foe[0].y = d.y - dr_cos(d.a) * 60.0f;
+          d.foe[0].from = d.foe[0].to = 0;
+          d.fire = (uint8_t)k;
+          for (int i = 0; i < 200; i++) ev |= dr_step(&d);
+          CHECK(k ? (ev & DEV_FIRE) && (ev & DEV_KILL) && d.drones == 3 && d.points >= 25 : (ev & DEV_CRASH) && d.drones == 2);
+      } }
     printf("ok\n");
     return 0;
 }

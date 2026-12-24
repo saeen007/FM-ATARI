@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * DRONE (an idea of Junaid Syed's): the rules. A drone flies on by itself through forking tunnels seen from above. One
- * knob turns it, one slides it sideways, a key flies it backwards out of a dead end. Gold lies in every tunnel; all of
- * it taken ends the round, and the next tunnels are bigger. Touching a wall wrecks the drone.
+ * DRONE (an idea of Junaid Syed's): the rules. A drone flies on by itself through forking tunnels seen from above. A
+ * knob turns it, a key flies it backwards out of a dead end, another fires. Gold lies in every tunnel; all of it taken
+ * ends the round, and the next tunnels are bigger. Touching a wall wrecks the drone, and so do the enemy drones on
+ * patrol: they fly from node to node, and the nearer a way brings them, the likelier they take it.
  * Units: pixels, seconds, degrees; heading 0 is up the screen, clockwise. */
 #pragma once
 #include "../util.h"
@@ -15,20 +16,26 @@
 #define DR_MAP 160                       /* cells a side */
 #define DR_R 5.0f                        /* the drone's radius, a little less than it looks */
 enum { DS_HOVER, DS_FLY, DS_CLEAR, DS_OVER };
-enum { DEV_GOLD = 1, DEV_CRASH = 2, DEV_CLEAR = 4, DEV_ROUND = 8, DEV_END = 16 };
+enum { DEV_GOLD = 1, DEV_CRASH = 2, DEV_CLEAR = 4, DEV_ROUND = 8, DEV_END = 16, DEV_FIRE = 32, DEV_KILL = 64 };
+#define DR_FOES 6
+#define DR_SHOTS 3
 enum { DT_ROCK, DT_RIM, DT_FLOOR };
 
+typedef struct { float x, y, dx, dy, away; uint8_t from, to; } foe_t;   /* away: until it comes back; dx, dy: its way */
+typedef struct { float x, y, dx, dy; uint8_t on; } bolt_t;
 typedef struct {
+    foe_t foe[DR_FOES];
+    bolt_t bolt[DR_SHOTS];
     float nx[DR_NODES], ny[DR_NODES];    /* the nodes, and the tunnels between them */
     uint8_t ea[DR_EDGES], eb[DR_EDGES], seen[DR_EDGES];
     float gx[DR_GOLD], gy[DR_GOLD];      /* the gold, and the tunnel it is in */
     uint8_t gon[DR_GOLD], ge[DR_GOLD];
     uint8_t map[DR_MAP * DR_MAP / 4];    /* DT_*, two bits a cell */
-    float x, y, a, want, v, slide, t;    /* heading, and where it is turning to; the speed; sideways still to go */
+    float x, y, a, want, v, cool, t;     /* heading, and where it is turning to; the speed; until the next shot */
     float wide;                          /* half a tunnel's width */
-    int nn, ne, ng, left, cols, rows;
+    int nn, ne, ng, left, cols, rows, nfoe;
     uint32_t points, rnd;
-    uint8_t st, back, level, drones, round;
+    uint8_t st, back, level, drones, round, fire;
     int8_t at, to;                       /* the pilot's */
 } drone_t;
 
@@ -112,12 +119,122 @@ static void dr_place(drone_t *g, int n)  /* a drone at a node, facing a tunnel w
         g->a = dr_face(g->nx[o] - g->x, g->ny[o] - g->y);
     }
     g->want = g->a;
-    g->v = g->slide = 0.0f;
+    g->v = g->cool = 0.0f;
     g->back = 0;
     g->st = DS_HOVER;
     g->t = 1.6f;
     g->at = (int8_t)n;
     g->to = -1;
+    for (int i = 0; i < DR_SHOTS; i++) g->bolt[i].on = 0;
+    for (int i = 0; i < g->nfoe; i++) {                  /* no enemy waits on top of it */
+        float dx = g->foe[i].x - g->x, dy = g->foe[i].y - g->y;
+        if (g->foe[i].away <= 0.0f && dx * dx + dy * dy < 130.0f * 130.0f) g->foe[i].away = 2.0f;
+    }
+}
+
+static int dr_next(const drone_t *g, int n, int e)       /* the node at a tunnel's other end, or -1: it isn't here */
+{
+    return g->ea[e] == n ? g->eb[e] : g->eb[e] == n ? g->ea[e] : -1;
+}
+
+static void dr_foe_way(drone_t *g, foe_t *f)             /* at a node: which tunnel next. Back only from a dead end */
+{
+    static const float KEEN[3] = {-0.6f, -0.2f, 0.1f};    /* how often it takes the way nearest the player: 1 in 5, 2 in 5, about half */
+    int ways[8], n = 0, pick, at = f->to;
+    float top = 1e9f;
+    for (int e = 0; e < g->ne && n < 8; e++) {
+        int o = dr_next(g, at, e);
+        if (o >= 0 && o != f->from) ways[n++] = o;
+    }
+    pick = n ? ways[(u_next(&g->rnd) >> 9) % (uint32_t)n] : f->from;
+    if (n > 1 && u_rand(&g->rnd) < KEEN[g->level])
+        for (int i = 0; i < n; i++) {
+            float dx = g->nx[ways[i]] - g->x, dy = g->ny[ways[i]] - g->y;
+            if (dx * dx + dy * dy < top) { top = dx * dx + dy * dy; pick = ways[i]; }
+        }
+    f->from = (uint8_t)at;
+    f->to = (uint8_t)pick;
+}
+
+static int dr_foe_come(drone_t *g, foe_t *f)             /* an enemy enters at a node out of the player's sight */
+{
+    for (int tries = 0; tries < 12; tries++) {
+        int n = (int)((u_next(&g->rnd) >> 9) % (uint32_t)g->nn);
+        float dx = g->nx[n] - g->x, dy = g->ny[n] - g->y;
+        if (dx * dx + dy * dy < 165.0f * 165.0f) continue;
+        f->x = g->nx[n];
+        f->y = g->ny[n];
+        f->from = f->to = (uint8_t)n;
+        f->dx = f->dy = 0.0f;
+        f->away = 0.0f;
+        return 1;
+    }
+    f->away = 1.0f;                                      /* (none: a little later) */
+    return 0;
+}
+
+static uint32_t dr_fight(drone_t *g)     /* the shots and the enemies, one step; DEV_CRASH: one has hit the drone */
+{
+    static const float FAST[3] = {20.0f, 26.0f, 31.0f};
+    uint32_t ev = 0;
+    float m = FAST[g->level] * STEP;
+    if (g->cool > 0.0f) g->cool -= STEP;
+    if (g->fire && g->cool <= 0.0f)
+        for (int i = 0; i < DR_SHOTS; i++) {
+            bolt_t *b = &g->bolt[i];
+            if (b->on) continue;
+            b->on = 1;                                   /* always from the nose, whichever way it flies */
+            b->dx = dr_sin(g->a);
+            b->dy = -dr_cos(g->a);
+            b->x = g->x + b->dx * 9.0f;
+            b->y = g->y + b->dy * 9.0f;
+            g->cool = 0.3f;
+            ev |= DEV_FIRE;
+            break;
+        }
+    for (int i = 0; i < DR_SHOTS; i++) {
+        bolt_t *b = &g->bolt[i];
+        if (!b->on) continue;
+        b->x += b->dx * 220.0f * STEP;
+        b->y += b->dy * 220.0f * STEP;
+        if (dr_tile(g, (int)b->x / DR_TILE, (int)b->y / DR_TILE) != DT_FLOOR) b->on = 0;
+    }
+    for (int i = 0; i < g->nfoe; i++) {
+        foe_t *f = &g->foe[i];
+        float dx, dy, far;
+        if (f->away > 0.0f) {
+            if ((f->away -= STEP) <= 0.0f) dr_foe_come(g, f);
+            continue;
+        }
+        dx = g->nx[f->to] - f->x;
+        dy = g->ny[f->to] - f->y;
+        far = dx * dx + dy * dy;
+        if (far < 4.0f) {
+            dr_foe_way(g, f);
+            dx = g->nx[f->to] - f->x;
+            dy = g->ny[f->to] - f->y;
+            far = dr_face(dx, dy);
+            f->dx = dr_sin(far);
+            f->dy = -dr_cos(far);
+        }
+        far = u_abs(dx) > u_abs(dy) ? u_abs(dx) + 0.4f * u_abs(dy) : u_abs(dy) + 0.4f * u_abs(dx);   /* near enough its length */
+        if (far > 0.01f) { f->x += dx / far * m; f->y += dy / far * m; }
+        for (int k = 0; k < DR_SHOTS; k++) {
+            bolt_t *b = &g->bolt[k];
+            dx = b->x - f->x;
+            dy = b->y - f->y;
+            if (!b->on || dx * dx + dy * dy > 81.0f) continue;
+            b->on = 0;
+            f->away = 9.0f;                              /* another comes in its place, in time */
+            g->points += 25u;
+            ev |= DEV_KILL;
+            break;
+        }
+        dx = g->x - f->x;
+        dy = g->y - f->y;
+        if (f->away <= 0.0f && dx * dx + dy * dy < 144.0f) { f->away = 9.0f; ev |= DEV_CRASH; }
+    }
+    return ev;
 }
 
 static void dr_dig(drone_t *g, float x0, float y0, float x1, float y1, int e, int n)   /* a tunnel's or a node's cells */
@@ -202,7 +319,11 @@ static void dr_make(drone_t *g)          /* a round's tunnels */
             if (dr_tile(g, cx, cy) == DT_ROCK && (dr_tile(g, cx - 1, cy) == DT_FLOOR || dr_tile(g, cx + 1, cy) == DT_FLOOR
                 || dr_tile(g, cx, cy - 1) == DT_FLOOR || dr_tile(g, cx, cy + 1) == DT_FLOOR)) dr_put(g, cx, cy, DT_RIM);
     g->left = g->ng;
+    g->nfoe = 0;
     dr_place(g, 0);
+    g->nfoe = 1 + (g->round + 1) / 2 + (g->level == 2);
+    if (g->nfoe > DR_FOES) g->nfoe = DR_FOES;
+    for (int i = 0; i < g->nfoe; i++) dr_foe_come(g, &g->foe[i]);
 }
 
 static void dr_new(drone_t *g, int level, int drones, uint32_t rnd)
@@ -210,14 +331,13 @@ static void dr_new(drone_t *g, int level, int drones, uint32_t rnd)
     g->rnd = rnd ? rnd : 1u;
     g->level = (uint8_t)level;
     g->drones = (uint8_t)drones;
-    g->round = 0;
+    g->round = g->fire = 0;
     g->points = 0;
     g->a = 0.0f;
     dr_make(g);
 }
 
 static void dr_turn(drone_t *g, float d) { g->want += d; }
-static void dr_slide(drone_t *g, float d) { if (g->st == DS_FLY) g->slide = u_clamp(g->slide + d, -40.0f, 40.0f); }
 static int dr_back(drone_t *g)
 {
     if (g->st != DS_FLY) return 0;
@@ -229,7 +349,7 @@ static uint32_t dr_step(drone_t *g)
 {
     static const float SPEED[3] = {34.0f, 46.0f, 60.0f};
     uint32_t ev = 0;
-    float s, c, m;
+    float s, c;
     if (g->st == DS_OVER) return 0;
     if (g->st == DS_CLEAR) {
         if ((g->t -= STEP) > 0.0f) return 0;
@@ -248,12 +368,11 @@ static uint32_t dr_step(drone_t *g)
         return 0;
     }
     g->v += ((g->back ? -SPEED[g->level] : SPEED[g->level]) - g->v) * 0.025f;
-    m = u_clamp(g->slide, -0.36f, 0.36f);
-    g->slide -= m;
     s = dr_sin(g->a);
     c = dr_cos(g->a);
-    g->x += s * g->v * STEP + c * m;
-    g->y += -c * g->v * STEP + s * m;
+    g->x += s * g->v * STEP;
+    g->y += -c * g->v * STEP;
+    ev |= dr_fight(g);
     for (int i = 0; i < g->ng; i++) {
         float dx = g->gx[i] - g->x, dy = g->gy[i] - g->y;
         if (!g->gon[i] || dx * dx + dy * dy > 13.0f * 13.0f) continue;
@@ -262,7 +381,7 @@ static uint32_t dr_step(drone_t *g)
         g->points += 10u;
         ev |= DEV_GOLD;
     }
-    if (!g->left) {
+    if (!g->left && !(ev & DEV_CRASH)) {
         g->points += 50u * (g->round + 1u);
         g->st = DS_CLEAR;
         g->t = 2.2f;
@@ -274,7 +393,7 @@ static uint32_t dr_step(drone_t *g)
             float dx = (ax + bx) * 0.5f - g->x, dy = (ay + by) * 0.5f - g->y;
             if (dx * dx + dy * dy < 24.0f * 24.0f) g->seen[e] = 1;
         }
-    if (!dr_clear(g, g->x, g->y)) {
+    if ((ev & DEV_CRASH) || !dr_clear(g, g->x, g->y)) {
         float top = 1e9f;
         int n = 0;
         if (--g->drones == 0) {
@@ -318,6 +437,8 @@ static int dr_way(const drone_t *g, int from)
 static void dr_pilot(drone_t *g)
 {
     float dx, dy, s, f;
+    int foe = 0;
+    g->fire = 0;
     if (g->st != DS_FLY) return;
     if (g->to >= 0) {
         dx = g->nx[g->to] - g->x;
@@ -329,7 +450,15 @@ static void dr_pilot(drone_t *g)
     dy = g->ny[g->to] - g->y;
     s = g->back ? -1.0f : 1.0f;
     f = (dr_sin(g->a) * dx - dr_cos(g->a) * dy) * s;     /* how far ahead it is */
-    if (f < 0.0f && f * f > 0.4f * (dx * dx + dy * dy)) { g->back ^= 1u; s = -s; }
+    for (int i = 0; i < g->nfoe; i++) {                  /* an enemy that way: go nose first, and fire once it is ahead */
+        float ex = g->foe[i].x - g->x, ey = g->foe[i].y - g->y, e2 = ex * ex + ey * ey, q = ex * dx + ey * dy;
+        if (g->foe[i].away > 0.0f || e2 > 130.0f * 130.0f) continue;
+        if (q > 0.0f && q * q > 0.6f * e2 * (dx * dx + dy * dy)) foe = 1;
+        q = dr_sin(g->a) * ex - dr_cos(g->a) * ey;
+        if (q > 0.0f && q * q > 0.93f * e2) g->fire = 1;
+    }
+    if (foe) { g->back = 0; s = 1.0f; }
+    else if (f < 0.0f && f * f > 0.4f * (dx * dx + dy * dy)) { g->back ^= 1u; s = -s; }
     f = dr_face(dx * s, dy * s) - g->a;
     while (f > 180.0f) f -= 360.0f;
     while (f < -180.0f) f += 360.0f;
