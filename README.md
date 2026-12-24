@@ -12,7 +12,7 @@ Two shields bat a comet back and forth, and the sun in the middle bends its path
 |---|---|---|
 | PLAY | Start | Pause and carry on |
 | HOME | | Back to the title page |
-| SELECT | | Two players: the **left** shield. Against the FM-1: your shield. Clockwise is up |
+| SELECT | Change game | Two players: the **left** shield. Against the FM-1: your shield. Clockwise is up |
 | K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** shield. Against the FM-1: your shield |
 | K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your shield |
 | K3 | POINTS to win: 3, 7, 11, 15 | Against the FM-1: also your shield |
@@ -25,6 +25,26 @@ Two shields bat a comet back and forth, and the sun in the middle bends its path
 - Every third hit of a rally speeds it up.
 - With SUN on DRIFT the sun moves up and down.
 - Settings are saved when a match starts.
+
+## MOTHS
+
+![MOTHS's title page](arcade/docs/img/moths.png) ![A match](arcade/docs/img/moths_play.png)
+
+Two geckos on their posts, and a lantern full of moths between them. Climb with your knob, and hold a key to shoot your tongue: it grows until you let go. The most points when the time is up wins.
+
+| Control | On the title page | While playing |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** gecko climbs. Against the FM-1: yours. Clockwise is up |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** gecko climbs. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your gecko |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your gecko |
+| K4 | WASPS: NONE, ONE, TWO | Against the FM-1: also your gecko |
+| Lowest two white keys | | The left tongue (either key) |
+| Highest two white keys | | Two players: the right tongue. Against the FM-1: also yours |
+
+- A moth is 1 point and a gold moth 3, once it is reeled in.
+- A gecko can't climb while its tongue is out.
+- A wasp (red) dazes a gecko for a second and a half.
 
 ## Install
 There is no release yet. A development build is `builds/arcade-dev.fwsc` once `sync.sh build` has pushed one. **Not tested on an FM-1 yet: back up your firmware first, and use it at your own risk.**

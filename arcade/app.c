@@ -6,9 +6,10 @@
 
 /* ================================================================ the games === */
 #include "games/comet.c"
+#include "games/moths.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
-static const cart_t *const CARTS[] = {&COMET_CART};
+static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -317,10 +318,10 @@ static void menu(void)
     centred(120, 144, 3, "PRESS PLAY", C_WHITE);
     if (NCART > 1) {                                     /* a block for each game, this one lit */
         int32_t x = 120 - (32 + NCART * 10) / 2;
-        bar(x - 5, 108, 32 + NCART * 10 + 6, 18, C_BLACK);
-        blocks(x, 112, 2, "SEL", GREY);
+        bar(x - 5, 4, 32 + NCART * 10 + 6, 18, C_BLACK);
+        blocks(x, 8, 2, "SEL", GREY);
         for (int i = 0; i < NCART; i++)
-            bar(x + 30 + i * 10, 114, 6, 6, i == set.cart ? cart->ink : RGB(70, 70, 80));
+            bar(x + 30 + i * 10, 10, 6, 6, i == set.cart ? cart->ink : RGB(70, 70, 80));
     }
     bar(0, DEMO_H, 240, 68, C_BLACK);
     bar(0, DEMO_H, 240, 2, cart->ink);

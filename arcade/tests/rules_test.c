@@ -1,12 +1,14 @@
 /* The games' rules alone: cc -O2 -Wall arcade/tests/rules_test.c -o /tmp/rules_test && /tmp/rules_test */
 #include <stdio.h>
 #include "../games/comet_rules.h"
+#include "../games/moths_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
 int main(void)
 {
     comet_t c;
+    moths_t m;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -33,6 +35,34 @@ int main(void)
     co_move(&c, 1, 999.0f);
     for (int i = 0; i < 200; i++) co_step(&c);
     CHECK(c.pad[0] < 20.5f && c.pad[1] > 219.5f);
+    for (int lv = 0; lv < 3; lv++) {
+        double sum = 0; int lo = 9999, hi = 0;
+        for (uint32_t s = 1; s <= 200; s++) {
+            mo_new(&m, 240.0f, 1, 1, lv, 90.0f, 1, s * 2654435761u);
+            while (!m.over) {
+                mo_step(&m);
+                for (int k = 0; k < 2; k++) CHECK(m.k[k].len >= 0.0f && m.k[k].len <= MO_REACH + 2.0f && m.k[k].y >= 17.0f && m.k[k].y <= 219.0f);
+            }
+            for (int k = 0; k < 2; k++) { int v = m.k[k].score; sum += v; if (v < lo) lo = v; if (v > hi) hi = v; }
+        }
+        printf("MOTHS  %-6s a computer gecko eats %.0f in 90 s (%d to %d)\n", N[lv], sum / 400, lo, hi);
+        CHECK(lo > 0);
+    }
+    mo_new(&m, 240.0f, 0, 0, 1, 60.0f, 1, 5);            /* a held tongue reaches its end, comes home once, and stops the climb */
+    for (int i = 0; i < MO_NBUG; i++) m.b[i].away = 99.0f;
+    m.k[0].trig = 1;
+    { float far = 0.0f, y = m.k[0].y; int flicks = 0;
+      for (int i = 0; i < 600; i++) { mo_move(&m, 0, m.k[0].out ? 5.0f : 0.0f); flicks += !!(mo_step(&m) & MEV_FLICK); if (m.k[0].len > far) far = m.k[0].len; }
+      CHECK(far >= MO_REACH && far < MO_REACH + 2.0f && flicks == 1 && m.k[0].len == 0.0f && u_abs(m.k[0].y - y) < 1.0f); }
+    mo_new(&m, 240.0f, 0, 0, 1, 60.0f, 1, 5);            /* a gold moth is worth 3 when it is home; a wasp stings */
+    for (int i = 0; i < MO_NBUG; i++) m.b[i].away = 99.0f;
+    m.b[3].away = 0.0f; m.b[3].kind = BUG_GOLD; m.b[3].x = 90.0f; m.b[3].y = m.k[0].y; m.b[3].turn = 9.0f;
+    m.k[0].trig = 1;
+    { int caught = 0; for (int i = 0; i < 400; i++) { uint32_t ev = mo_step(&m); if (ev & MEV_CATCH) { caught = 1; CHECK(m.k[0].score == 0); } } CHECK(caught && m.k[0].score == 3); }
+    m.k[0].trig = 0; mo_step(&m); m.k[0].trig = 1;
+    for (int i = 0; i < MO_NBUG; i++) m.b[i].away = 99.0f;
+    m.b[0].away = 0.0f; m.b[0].x = 90.0f; m.b[0].y = m.k[0].y; m.b[0].turn = 9.0f;
+    { int stung = 0; for (int i = 0; i < 200; i++) stung |= !!(mo_step(&m) & MEV_STING); CHECK(stung && m.k[0].stun > 0.0f && m.k[0].score == 3); }
     printf("ok\n");
     return 0;
 }
