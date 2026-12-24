@@ -145,7 +145,7 @@ Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007
 - Settings and best scores are kept in the flash at 0xFC000, where other fm1-base firmwares may keep their settings, so those may go back to their defaults.
 - FM-ATARI doesn't read other firmwares' projects or samples.
 - Every sound is made in code: there are no samples.
-- Firmware identity: `FM-1_272233...`.
+- Firmware identity: `FM-1_272` and the version: 1.0.1 is `FM-1_272010001` (1.0 was `FM-1_272233010000`).
 
 ## Build
 FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).

@@ -1,6 +1,6 @@
 # FM-ATARI's build settings (fm1-base tools/build.py)
 name = "ARCADE"
-id_prefix = "FM-1_272233"      # "ARCADE" on a phone keypad: dev FM-1_27223300, releases FM-1_272233XXYYZZ
+id_prefix = "FM-1_272"         # dev FM-1_27200, releases FM-1_272XXYYZZ (1.0 was FM-1_272233010000)
 usb_manufacturer = "saeen007"
 usb_product = "FM-ATARI"
 o2 = []
