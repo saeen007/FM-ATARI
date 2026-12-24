@@ -537,7 +537,7 @@ expect cool0 >10
 key 2 up
 shot tank_play.png
 wait 5000
-expect rounds0 10
+expect rounds0 7
 expect special0 0
 tapkey 4
 wait 60

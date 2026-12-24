@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * TANK FIGHT: the rules (an idea of Junaid Syed's). Two tanks among walls. Each has 100 health, ten rounds before the gun
+ * TANK FIGHT: the rules (an idea of Junaid Syed's). Two tanks among walls. Each has 100 health, seven rounds before the gun
  * has to cool for 5 seconds, and one special round every 10. Steel stops everything; brick breaks; bushes hide; water
  * stops a tank but not a shot. The maps are the same for both: turned half round.
  * Units: pixels on the field, seconds, degrees; heading 0 is up, clockwise. */
@@ -14,11 +14,11 @@
 #define TF_H 204.0f
 #define TF_R 5.4f                        /* a tank, for the walls */
 #define TF_SHOTS 14
-#define TF_MAG 10
+#define TF_MAG 7
 #define TF_COOL 5.0f
 #define TF_SPECIAL 10.0f
-#define TF_HURT 8
-#define TF_BIG 35
+#define TF_HURT 5
+#define TF_BIG 20
 #define TF_BLAST 30.0f
 enum { TT_GROUND, TT_STEEL, TT_BRICK, TT_BUSH, TT_WATER };
 enum { FK_READY, FK_FIGHT, FK_WON, FK_OVER };

@@ -505,7 +505,7 @@ int main(void)
             CHECK(left > 12 && left < 48);
         }
     }
-    { int n = 0; float at = 0.0f, back = 0.0f;           /* ten rounds, then 5 seconds of nothing; one special every 10 */
+    { int n = 0; float at = 0.0f, back = 0.0f;           /* seven rounds, then 5 seconds of nothing; one special every 10 */
       tf_new(&tk, 0, 0, 1, 1, 0, 5);
       while (tk.st != FK_FIGHT) tf_step(&tk);
       tk.p[1].x = 220.0f; tk.p[1].y = 20.0f; tk.p[0].a = tk.p[0].want = 180.0f;
@@ -514,22 +514,22 @@ int main(void)
           uint32_t ev = tf_step(&tk);
           if ((ev & FEV_FIRE) && at > 0.0f) back = tk.clock;
           n += !!(ev & FEV_FIRE);
-          if (ev & FEV_HOT) { CHECK(n == 10); at = tk.clock; }
+          if (ev & FEV_HOT) { CHECK(n == 7); at = tk.clock; }
       }
-      CHECK(n == 11 && u_abs(back - at - 5.0f) < 0.05f);
+      CHECK(n == 8 && u_abs(back - at - 5.0f) < 0.05f);
       tk.p[0].fire = 0;
       n = 0;
       for (int i = 0; i < 7000; i++) { tk.p[0].big = (uint8_t)(i & 1); if (tf_step(&tk) & FEV_BIG) { n++; if (n == 2) CHECK(u_abs(tk.clock - at - 10.0f) < 0.05f); at = tk.clock; } }
       CHECK(n == 3 || n == 2);
-      tf_new(&tk, 0, 0, 1, 1, 0, 5);                     /* a hit is 8, a special 35 */
+      tf_new(&tk, 0, 0, 1, 1, 0, 5);                     /* a hit is 5, a special 20 */
       while (tk.st != FK_FIGHT) tf_step(&tk);
       tk.p[0].x = 40.0f; tk.p[0].y = 14.0f; tk.p[1].x = 120.0f; tk.p[1].y = 14.0f;
       tk.p[0].fire = 1; tf_step(&tk); tk.p[0].fire = 0;
       for (int i = 0; i < 300; i++) tf_step(&tk);
-      CHECK(tk.p[1].hp == 92);
+      CHECK(tk.p[1].hp == 95);
       tk.p[0].special = 0.0f; tk.p[0].big = 1;
       for (int i = 0; i < 300; i++) tf_step(&tk);
-      CHECK(tk.p[1].hp == 57 && tk.p[0].hp == 100); }
+      CHECK(tk.p[1].hp == 75 && tk.p[0].hp == 100); }
     printf("ok\n");
     return 0;
 }

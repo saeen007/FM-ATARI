@@ -216,7 +216,7 @@ static void tank_scene(void)
             bar(l, 16, 100, 7, RGB(54, 50, 56));
             bar(s ? l + 100 - (int32_t)(p->cool * 20.0f) : l, 16, (int32_t)(p->cool * 20.0f), 7, RGB(236, 80, 60));
         } else
-            for (i = 0; i < TF_MAG; i++) bar(s ? 229 - i * 10 : 4 + i * 10, 16, 7, 7, i < p->rounds ? RGB(226, 226, 220) : RGB(54, 50, 56));
+            for (i = 0; i < TF_MAG; i++) bar(s ? 224 - i * 88 / 6 : 4 + i * 88 / 6, 16, 12, 7, i < p->rounds ? RGB(226, 226, 220) : RGB(54, 50, 56));
         w = (int32_t)((TF_SPECIAL - p->special) * 10.0f);
         bar(l, 26, 100, 7, RGB(54, 50, 56));             /* the special */
         bar(s ? l + 100 - w : l, 26, w, 7, p->special > 0.0f ? RGB(150, 124, 40) : f_drawn / 160u & 1u ? RGB(255, 240, 110) : RGB(255, 196, 50));
