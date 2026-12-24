@@ -4,6 +4,10 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 ![The opening](arcade/docs/img/intro.png)
 
+**[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
+
+Six games: COMET and MOTHS for one or two players, TRENCH, KILN, DRONE and BROOD for one.
+
 At power-on the name lights up with a short tune; any button skips it.
 
 ## COMET
@@ -135,8 +139,13 @@ One player. A hen crosses roads and railway lines to her henhouse. Getting acros
 - Hay bales are in the way.
 
 ## Install
-There is no release yet. A development build is `builds/arcade-dev.fwsc` once `sync.sh build` has pushed one. **Not tested on an FM-1 yet: back up your firmware first, and use it at your own risk.**
-Settings are kept in the flash at 0xFC000, where other fm1-base firmwares may keep theirs, so those may go back to their defaults.
+Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
+
+- The update loader is in the package, so another firmware can be installed afterwards.
+- Settings and best scores are kept in the flash at 0xFC000, where other fm1-base firmwares may keep their settings, so those may go back to their defaults.
+- FM-ATARI doesn't read other firmwares' projects or samples.
+- Every sound is made in code: there are no samples.
+- Firmware identity: `FM-1_272233...`.
 
 ## Build
 FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).
@@ -152,6 +161,8 @@ FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-bas
 | `~/FM-ATARI/sync.sh host` | Builds the simulator and runs the tests |
 | `~/FM-ATARI/sync.sh release 0.1` | Builds and publishes a release |
 
+The site in `docs/` (GitHub Pages) has the browser version: `tools/build.py arcade --web` in fm1-base (it needs emscripten), then `python3 arcade/tools/make_site.py`. The hub's card is `fmhub.json`.
+
 ## Adding a game
 1. Write `arcade/games/NAME.c` with a `cart_t` (see `arcade/cart.h`): its name, its settings for K1 to K4, and functions to start, step, take a knob, and draw. Keep the rules in a `NAME_rules.h` of their own, so they can be tested alone.
 2. Include it in `arcade/app.c` and add it to the **end** of `CARTS`.
@@ -159,4 +170,4 @@ FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-bas
 The shell does the rest: the title page with the game playing itself, SELECT to change game, pause, sound, saved settings and best scores.
 
 ## Licence
-GPL-3.0 (`LICENSE`). By Junaid Syed. Built on fm1-base by Charles Vestal (MPL-2.0). Not affiliated with M-VAVE or Atari.
+GPL-3.0 (`LICENSE`). By Junaid Syed. Built on fm1-base by Charles Vestal (MPL-2.0); the browser version is its emulator page. The site and the video use the Barlow fonts (SIL OFL 1.1). Not affiliated with M-VAVE or Atari.

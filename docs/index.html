@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM-ATARI: six arcade games for the M-VAVE FM-1</title>
+<meta name="description" content="Six original arcade games played on the knobs of the M-VAVE FM-1 pocket synth. Free and open source.">
+<link rel="stylesheet" href="play/fonts/fonts.css">
+<style>
+:root { color-scheme: dark; --ground: #0B0C14; --ink: #F1EFE6; --muted: #A9AABB; --rule: #2A2C3C; --gold: #FFC83C; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.6 "Barlow", system-ui, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: "Barlow Semi Condensed", "Barlow", sans-serif; font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { margin: 56px 0 20px; } h1 img { display: block; width: min(100%, 620px); }
+.lead { font-size: 1.3rem; max-width: 40ch; margin: 0 0 26px; }
+a { color: #78EBE1; } a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 40px; }
+.go a { padding: 11px 20px; border: 2px solid var(--rule); color: var(--ink); text-decoration: none; font-weight: 600; }
+.go a:hover { border-color: var(--gold); } .go a.first { background: var(--gold); border-color: var(--gold); color: #17130A; }
+video { width: 100%; display: block; border: 2px solid var(--rule); background: #000; }
+section { margin: 72px 0; } h2 { font-size: 1.9rem; margin-bottom: 8px; }
+.games { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 36px 28px; }
+.games img { width: 100%; height: auto; image-rendering: pixelated; display: block; border-bottom: 6px solid var(--c); }
+.games h3 { font-size: 1.45rem; color: var(--c); margin: 14px 0 4px; } .games p { margin: 0; color: var(--muted); }
+.games strong { color: var(--ink); font-weight: 600; }
+.steps { padding-left: 1.2em; max-width: 64ch; } .steps li { margin: 8px 0; }
+p { max-width: 64ch; }
+footer { border-top: 2px solid var(--rule); padding: 24px 0 48px; color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><img src="wordmark.svg" alt="FM-ATARI" width="620" height="100"></h1>
+  <p class="lead">Six original arcade games for the M-VAVE FM-1 pocket synth, played on its knobs.</p>
+  <p class="go"><a class="first" href="play/">Play in your browser</a><a href="https://github.com/saeen007/FM-ATARI/releases/latest">Get the firmware</a><a href="cheatsheet.html">Cheat sheet</a></p>
+  <video controls playsinline preload="metadata" poster="poster.jpg" src="fm-atari-tour.mp4"></video>
+</header>
+<main>
+<section>
+  <h2>The games</h2>
+  <ul class="games">
+    <li style="--c:#FFC83C"><img src="img/comet.png" width="240" height="240" alt="Two curved shields, a comet and a sun"><h3>COMET</h3><p>A paddle duel round a sun that bends every shot. <strong>One or two players.</strong></p></li>
+    <li style="--c:#CDA0FF"><img src="img/moths.png" width="240" height="240" alt="Two geckos beside a lantern, with moths"><h3>MOTHS</h3><p>Two geckos shoot their tongues at the moths round a lantern. Mind the wasp. <strong>One or two players.</strong></p></li>
+    <li style="--c:#6ED7F5"><img src="img/trench.png" width="240" height="240" alt="A yellow submarine above a rock island"><h3>TRENCH</h3><p>Dive a submarine past islands, mines and stone doors, from one bubble of air to the next.</p></li>
+    <li style="--c:#FF823C"><img src="img/kiln.png" width="240" height="240" alt="Coloured glass stacked on a drum"><h3>KILN</h3><p>Turn a round drum under falling glass. Four of a colour melt, and chains score more.</p></li>
+    <li style="--c:#78EBE1"><img src="img/drone.png" width="240" height="240" alt="A drone in a tunnel with gold nuggets"><h3>DRONE</h3><p>Fly forking tunnels for gold, back out of the dead ends, and shoot the drones on patrol.</p></li>
+    <li style="--c:#FFCE54"><img src="img/brood.png" width="240" height="240" alt="A hen beside roads and a railway"><h3>BROOD</h3><p>Lead a hen and her lost chicks over busy roads and railway lines to the henhouse.</p></li>
+  </ul>
+</section>
+<section>
+  <h2>Two players, one FM-1</h2>
+  <p>In COMET and MOTHS, set VERSUS to PLAYER on the title page. The left player takes SELECT and the lowest keys; the right player takes K1 and the highest keys.</p>
+</section>
+<section>
+  <h2>Put it on your FM-1</h2>
+  <ol class="steps">
+    <li>Back up the firmware you have now. You use this one at your own risk.</li>
+    <li>Download the <code>.fwsc</code> file from the <a href="https://github.com/saeen007/FM-ATARI/releases/latest">latest release</a>.</li>
+    <li>Install it with the FM-1 updater, as any firmware.</li>
+  </ol>
+  <p>Settings and best scores are kept when you switch off. FM-ATARI doesn't read other firmwares' projects or samples.</p>
+</section>
+</main>
+<footer>By Junaid Syed. Free and open source (GPL-3.0): <a href="https://github.com/saeen007/FM-ATARI">source on GitHub</a>. Built on fm1-base by Charles Vestal. An independent project, not affiliated with M-VAVE or Atari.</footer>
+</div>
+</body>
+</html>

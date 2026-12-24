@@ -85,6 +85,9 @@ release() {                                # ./sync.sh release X.Y: the package,
     gh release create "v$v" "$HERE/releases/arcade-$v.fwsc" -R saeen007/FM-ATARI -t "FM-ATARI $v" \
        $( [ -f "$notes" ] && echo -F "$notes" || echo -n "--generate-notes" ) && echo "released v$v"
   fi
+  gh api repos/saeen007/FM-ATARI/pages >/dev/null 2>&1 \
+    || gh api -X POST repos/saeen007/FM-ATARI/pages -f 'source[branch]=main' -f 'source[path]=/docs' >/dev/null 2>&1 \
+    || echo "switch GitHub Pages on by hand: the repository's Settings, Pages, branch main, folder /docs"
 }
 
 case "${1:-}" in

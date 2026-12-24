@@ -1,0 +1,13 @@
+{
+  "what": "Six original arcade games played on the FM-1's knobs: a paddle duel round a sun, geckos catching moths, a submarine dive, a glass-melting puzzle, a drone flight through tunnels, and a hen leading her chicks over the road. Two of them are for two players. Best scores are saved.",
+  "author": "Junaid Syed",
+  "kinds": [
+    "other"
+  ],
+  "play": "https://saeen007.github.io/FM-ATARI/play/",
+  "cheat": "https://saeen007.github.io/FM-ATARI/cheatsheet.html",
+  "video": "https://raw.githubusercontent.com/saeen007/FM-ATARI/main/docs/fm-atari-tour.mp4",
+  "image": "docs/card.png",
+  "color": "#FFC83C",
+  "sounds": "none – all synthesised"
+}
