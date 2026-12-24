@@ -62,7 +62,8 @@ One player. Sink a submarine down a trench that narrows and darkens, for as long
 | Lowest and highest two white keys | | Fire torpedoes (hold to keep firing) |
 
 - A row down is 1 point, a mine 10, a jellyfish 15, a stone door 50. A door takes three torpedoes.
-- Bubbles give air, and 5 points. With no air left you lose a hull.
+- The bar along the bottom is your air: 24 seconds of it. A bubble fills it right up, and is 5 points. The bar flashes when it is low; with none left you lose a hull.
+- Islands of rock part the trench into two narrow channels. Pick a side in time: a bubble may be in either.
 - Pearls lie in trails: 2 points, then 4, 6 and so on up to 20, until you miss one.
 
 ## KILN

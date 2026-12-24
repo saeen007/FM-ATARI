@@ -47,6 +47,7 @@ static void trench_step(float dt)
         else if (ev & TEV_AIR) beep(988, 120);
         else if (ev & TEV_PEARL) beep(587u + 59u * tg.streak, 45);
         else if (ev & TEV_KNOCK) beep(175, 60);
+        else if (ev & TEV_LOW) { beep(440, 60); if (tg.air > TR_LOW - 1.1f) say("LOW AIR", ""); }
         else if (ev & TEV_SHOT) beep(622, 30);
     }
 }
@@ -93,6 +94,11 @@ static void trench_scene(void)
         bar(l - 3, y, 3, TR_ROW, edge);
         bar(w, y, 3, TR_ROW, edge);
         bar(w + 3, y, 237 - w, TR_ROW, rock);
+        if (tg.ir[r % TR_NROW]) {                        /* an island */
+            int32_t a = tg.il[r % TR_NROW], q = tg.ir[r % TR_NROW];
+            bar(a, y, q - a, TR_ROW, edge);
+            if (q - a > 6) bar(a + 3, y, q - a - 6, TR_ROW, rock);
+        }
     }
     for (i = 0; i < TR_NOBJ; i++) {
         const ob_t *o = &tg.o[i];
@@ -118,7 +124,9 @@ static void trench_scene(void)
         bar(x - 3, y + 11, 6, 3, C_WHITE);
     }
     if (!t_demo) {                                       /* points, hulls, and the air along the foot */
-        int32_t w = (int32_t)(tg.air / TR_AIR * 196.0f);
+        int32_t w = (int32_t)(tg.air / TR_AIR * 174.0f);
+        int low = tg.air < TR_LOW, lit = !low || now / 200u & 1u;
+        uint16_t ink = low ? RGB(255, 70, 60) : tg.air < TR_AIR * 0.6f ? RGB(250, 205, 70) : RGB(90, 220, 200);
         num(t, tg.points);
         bar(0, 0, 240, 22, C_BLACK);
         blocks(8, 4, 3, t, C_WHITE);
@@ -128,10 +136,17 @@ static void trench_scene(void)
             blocks(124, 6, 2, t, RGB(255, 170, 215));
         }
         for (i = 0; i < tg.hulls; i++) bar(224 - i * 14, 6, 10, 10, RGB(255, 205, 60));
-        bar(0, 226, 240, 14, C_BLACK);
-        blocks(4, 229, 2, "AIR", GREY);
-        bar(36, 229, 196, 8, RGB(40, 44, 54));
-        bar(36, 229, w, 8, tg.air < 6.0f ? RGB(255, 80, 70) : RGB(120, 220, 245));
+        bar(0, 216, 240, 24, C_BLACK);                   /* the air: a tank that empties, and flashes when it is low */
+        blocks(6, 221, 3, "AIR", lit ? ink : GREY);
+        bar(52, 219, 182, 18, lit ? ink : GREY);
+        bar(54, 221, 178, 14, C_BLACK);
+        bar(56, 223, 174, 10, RGB(34, 38, 48));
+        bar(56, 223, w, 10, ink);
+        for (i = 1; i < 6; i++) bar(56 + i * 29, 223, 2, 10, C_BLACK);
+        if (low && lit) {
+            bar(62, 194, 116, 18, C_BLACK);
+            centred(120, 198, 2, "FIND A BUBBLE", C_WHITE);
+        }
     }
 }
 
@@ -140,6 +155,7 @@ static int trench_expect(const char *what, int *got)
 {
     if (!strcmp(what, "score")) *got = (int)tg.points;
     else if (!strcmp(what, "hulls")) *got = tg.hulls;
+    else if (!strcmp(what, "air")) *got = (int)tg.air;
     else if (!strcmp(what, "gear")) *got = tg.gear;
     else if (!strcmp(what, "subx")) *got = (int)(tg.x + 0.5f);
     else if (!strcmp(what, "shots")) *got = tg.s[0].on + tg.s[1].on + tg.s[2].on;
