@@ -86,12 +86,14 @@ static void tone(uint32_t hz, uint32_t ms)
     tone_seq++;
 }
 
+#include "screen.h"
+
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     float gain = (float)master_q12 / 4096.0f * 8300000.0f * 0.22f;
     uint32_t i, pkt;
-    while (plat_midi_in(&pkt, 0))        /* nothing here listens to MIDI: the queue is only emptied */
-        ;
+    while (plat_midi_in(&pkt, 0))        /* only the big screen's page is listened to */
+        bs_midi(pkt);
     if (tone_seq != tone_seen) {
         tone_seen = tone_seq;
         tone_left = tone_len;
@@ -290,7 +292,7 @@ static void input(void)
     (void)plat_enc(EN_PRESET);
 }
 
-void app_input_only(void) { if (ui.intro != 1u) input(); }
+void app_input_only(void) { if (ui.intro != 1u && !bs.on) input(); }
 
 /* ================================================================ drawing === */
 /* Everything is rectangles. The parts that changed are drawn again, each on a small canvas: ox, oy is its corner. */
@@ -408,6 +410,20 @@ static void intro_scene(int lit)         /* the firmware's name; the letters fro
     if (lit >= 8) centred(120, 160, 2, "GAMES FOR THE KNOBS", GREY);
 }
 
+static void screen_scene(void)           /* what this screen shows while the page has the game */
+{
+    static const uint16_t INK[5] = {RGB(255, 200, 60), RGB(255, 130, 60), RGB(255, 90, 90), RGB(205, 120, 255), RGB(110, 170, 255)};
+    bar(0, 0, 240, 240, C_BLACK);
+    bar(48, 34, 144, 88, RGB(120, 120, 135));            /* a big screen, a small FM-1 under it */
+    bar(52, 38, 136, 80, RGB(16, 18, 34));
+    for (int i = 0; i < 5; i++) bar(66 + i * 22, 98 - i * 10, 18, 12 + i * 10, INK[i]);
+    bar(108, 122, 24, 10, RGB(120, 120, 135));
+    bar(88, 132, 64, 5, RGB(120, 120, 135));
+    centred(120, 156, 3, "BIG SCREEN", C_WHITE);
+    centred(120, 184, 2, "PLAY WITH THESE CONTROLS", RGB(255, 200, 60));
+    centred(120, 202, 2, "LOOK AT THE COMPUTER", GREY);
+}
+
 void app_splash(void)                    /* before anything runs: the same screen, unlit */
 {
     ox = 0;
@@ -428,6 +444,11 @@ static void piece(int32_t x, int32_t y, int32_t w, int32_t h)   /* this part of 
     cv_begin((uint32_t)w, (uint32_t)h, C_BLACK);
     if (ui.intro == 1u) {
         intro_scene(ui.notes);
+        cv_blit((uint32_t)x, (uint32_t)y);
+        return;
+    }
+    if (bs.on) {
+        screen_scene();
         cv_blit((uint32_t)x, (uint32_t)y);
         return;
     }
@@ -515,6 +536,37 @@ void app_ui_init(void)
     title();
 }
 
+static int screen(void)                  /* the page has the game: this FM-1 is its controls */
+{
+    uint32_t now = plat_ms(), keys, btn;
+    int live = bs_live(now), first = live && !bs.on;
+    if (live != bs.on) {
+        bs.on = (uint8_t)live;
+        if (live) {
+            app_panic();
+            settings_save();
+            if (ui.st == ST_PLAY) ui.st = ST_PAUSE;      /* a game under way waits */
+            ui.msg_until = 0;
+        } else {
+            for (int k = 0; k < NE; k++) (void)plat_enc(k);
+            ui.btn = plat_buttons();
+            ui.last = now;
+        }
+        whole();
+        say(live ? "BIG SCREEN" : "FM-ATARI", live ? "LOOK AT THE COMPUTER" : "");
+    }
+    if (ann_on() && ann_where())
+        ann_say(ui.spoken, 0, ANN_NOW);
+    if (!live) return 0;
+    ann_tick(now);
+    bs_controls(now, first);
+    keys = bs_in[0] | bs_in[1] << 7 | bs_in[2] << 14 | bs_in[3] << 21;
+    btn = bs_in[4] | bs_in[5] << 7;
+    plat_glow(1);
+    plat_leds(btn, keys);
+    return 1;
+}
+
 void app_frame(void)
 {
     uint32_t now, ms;
@@ -526,6 +578,7 @@ void app_frame(void)
         if (intro(now))
             return;
     }
+    if (screen()) return;
     input();
     now = plat_ms();
     ms = now - ui.last;

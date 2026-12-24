@@ -271,6 +271,18 @@ From an idea of Junaid Syed's. Two tanks among walls, for two players or one aga
 - The special is loaded every 10 seconds. A direct hit costs 35, and a near one less, your own tank included. It flattens brick and bushes.
 - Steel stops everything. Brick breaks after three rounds. Bushes hide a tank but don't stop a shot. Water stops a tank but not a shot.
 
+## The big screen
+
+*In the code, and in the next version.*
+
+The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug the FM-1 in over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.
+
+- With two FM-1s plugged in, each player takes one.
+- Without one, most games play on the computer's keyboard.
+- Closing the page gives the FM-1 its own games back. The page keeps its own settings and best scores.
+
+How they talk is in [`arcade/screen.h`](arcade/screen.h): plain MIDI control changes on channel 16. After a change to a game, `tools/build.py arcade --web` in fm1-base and `arcade/tools/make_site.py --screen` bring the page up to date.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

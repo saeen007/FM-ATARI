@@ -2,7 +2,7 @@
 """The site in docs/ (GitHub Pages): play/ is fm1-base's browser emulator with this firmware in it
 (tools/build.py arcade --web, in arcade/build/emu), and the pictures, the wordmark and the hub's card are drawn from
 captures of the FM-1's screen. index.html and cheatsheet.html are written by hand.
-Usage, from the repository's root: python3 arcade/tools/make_site.py [path/to/fm1-base]"""
+Usage, from the repository's root: python3 arcade/tools/make_site.py [path/to/fm1-base] [--screen: the big screen only]"""
 import re, shutil, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -34,6 +34,13 @@ HOW = """<section class="how"><h2>Playing here</h2><ul>
 
 if not (EMU / "app.wasm").exists():
     raise SystemExit(f"no emulator build in {EMU}: run tools/build.py arcade --web in fm1-base first")
+# the big screen (docs/screen, its page written by hand): the same firmware, its pictures sent as soon as they are drawn
+w = (EMU / "worklet.js").read_text()
+assert w.count(">= 1 / 30") == 1
+(ROOT / "docs" / "screen" / "worklet.js").write_text(w.replace(">= 1 / 30", ">= 1 / 120"))
+shutil.copyfile(EMU / "app.wasm", ROOT / "docs" / "screen" / "app.wasm")
+if "--screen" in sys.argv:
+    raise SystemExit(print("docs/screen"))
 (OUT / "fonts").mkdir(parents=True, exist_ok=True)
 for f in ["app.js", "app.wasm", "app_worklet.js", "worklet.js"]:
     shutil.copyfile(EMU / f, OUT / f)
