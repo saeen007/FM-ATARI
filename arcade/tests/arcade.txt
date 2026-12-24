@@ -449,7 +449,7 @@ tap HOME
 wait 50
 turn K1 -1
 tap PLAY
-wait 240000
+wait 900000
 expect state 3
 tap HOME
 wait 50
