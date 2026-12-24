@@ -9,5 +9,6 @@
   "video": "https://raw.githubusercontent.com/saeen007/FM-ATARI/main/docs/fm-atari-tour.mp4",
   "image": "docs/card.png",
   "color": "#FFC83C",
-  "sounds": "none – all synthesised"
+  "sounds": "none – all synthesised",
+  "verify": "hub-a220e341"
 }
