@@ -27,17 +27,36 @@ section { margin: 72px 0; } h2 { font-size: 1.9rem; margin-bottom: 8px; }
 .steps { padding-left: 1.2em; max-width: 64ch; } .steps li { margin: 8px 0; }
 p { max-width: 64ch; }
 footer { border-top: 2px solid var(--rule); padding: 24px 0 48px; color: var(--muted); font-size: .95rem; }
+.big { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; align-items: center; } .big img { width: 100%; height: auto; display: block; }
+.big ul { padding-left: 1.1em; } .big li { margin: 8px 0; } .big .small { color: var(--muted); font-size: .95rem; }
+.big .open { display: inline-block; padding: 11px 20px; background: var(--gold); color: #17130A; font-weight: 600; text-decoration: none; }
+@media (max-width: 760px) { .big { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1><img src="wordmark.svg" alt="FM-ATARI" width="620" height="100"></h1>
-  <p class="lead">Eighteen original arcade games for the M-VAVE FM-1 pocket synth, played on its knobs. Thirteen are for one or two players.</p>
+  <p class="lead">Eighteen original arcade games for the M-VAVE FM-1 pocket synth, played on its knobs. Thirteen are for one or two players. Play on the FM-1, or plug it in and play on a big screen.</p>
   <p class="go"><a class="first" href="play/">Play in your browser</a><a href="screen/">Big screen</a><a href="https://github.com/saeen007/FM-ATARI/releases/latest">Get the firmware</a><a href="cheatsheet.html">Cheat sheet</a></p>
   <video controls playsinline preload="metadata" poster="poster.jpg" src="fm-atari-tour.mp4"></video>
 </header>
 <main>
+<section class="big">
+  <img src="img/bigscreen.jpg" width="1020" height="1050" alt="A game on a large monitor, with two FM-1s plugged into it as the controllers">
+  <div>
+    <h2>Play it on a big screen</h2>
+    <p>Plug the FM-1 in over USB and open one web page. The games fill your screen, and the FM-1 becomes the controller: real knobs, real keys, and nothing to install on a computer.</p>
+    <ul>
+      <li><strong>Computer:</strong> Chrome, Edge or Firefox. Connect a TV and everybody can see.</li>
+      <li><strong>Android phone or tablet:</strong> Chrome.</li>
+      <li><strong>iPhone or iPad:</strong> a browser app with MIDI, such as the free <a href="https://apps.apple.com/app/midiweb-browser/id6757226617">MIDIWeb Browser</a>.</li>
+      <li><strong>Two FM-1s:</strong> plug in both, and each player holds one.</li>
+    </ul>
+    <p><a class="open" href="screen/">Open the big screen</a></p>
+    <p class="small">The FM-1 needs FM-ATARI 2.0 or later.</p>
+  </div>
+</section>
 <section>
   <h2>The games</h2>
   <ul class="games">
@@ -60,11 +79,6 @@ footer { border-top: 2px solid var(--rule); padding: 24px 0 48px; color: var(--m
     <li style="--c:#AAA0FF"><img src="img/orbit.png" width="240" height="240" alt="Two ships fighting round a planet with a moon"><h3>ORBIT</h3><p>Two ships duel round a planet that bends every shot. Your own may come back to you. <strong>One or two players.</strong></p></li>
     <li style="--c:#FF8240"><img src="img/forge.png" width="240" height="240" alt="A badger and a fox hammering hot iron"><h3>FORGE</h3><p>A badger and a fox race to hammer the same patterns out of hot iron. <strong>One or two players.</strong></p></li>
   </ul>
-</section>
-<section>
-  <h2>Play on a big screen</h2>
-  <p>The FM-1's screen is small for two. Plug it into a computer over USB, open <a href="screen/">the big screen page</a> in Chrome, Edge or Firefox, and the games fill the computer's screen. The FM-1 is the controller. It needs FM-ATARI 2.0 or later.</p>
-  <p>With two FM-1s plugged in, each player holds one.</p>
 </section>
 <section>
   <h2>Two players, one FM-1</h2>

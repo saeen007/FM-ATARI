@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FM-ATARI on the big screen</title>
-<meta name="description" content="Play the FM-ATARI games on a computer's screen, with an FM-1 on its USB cable as the controller.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Play the FM-ATARI games on a computer, tablet or phone, with an FM-1 on its USB cable as the controller.">
 <link rel="icon" href="../card.png">
 <link rel="stylesheet" href="../play/fonts/fonts.css">
 <style>
 :root { color-scheme: dark; --ground: #0B0C14; --ink: #F1EFE6; --muted: #A9AABB; --rule: #2A2C3C; --gold: #FFC83C; --teal: #78EBE1; }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
-html, body { height: 100%; }
+html, body { height: 100%; } #stage { height: 100dvh; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.55 "Barlow", system-ui, sans-serif; }
 a { color: var(--teal); } :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 button, select { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 2px solid var(--rule); padding: 9px 18px; cursor: pointer; }
@@ -24,12 +25,14 @@ ol { padding-left: 1.2em; } li { margin: 6px 0; }
 table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); } th { color: var(--muted); font-weight: 600; }
 kbd { font: inherit; font-weight: 600; } .note { color: var(--muted); }
 #bad { color: #FF8A7A; font-weight: 600; }
-#stage { height: 100%; display: flex; flex-direction: column; background: #000; }
+#stage { display: flex; flex-direction: column; background: #000; }
 #room { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 canvas { display: block; }
 #foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 16px; background: var(--ground); }
 #state { flex: 1; min-width: 14em; } #state::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 9px; background: #FF5A5A; } #state.on::before { background: #5ADC8C; }
 #foot button, #foot select { padding: 5px 14px; }
+@media (pointer: coarse) { #foot { padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); font-size: .9rem; } #state { min-width: 9em; } }
+@media (pointer: coarse) and (max-height: 480px) { #foot { position: fixed; left: 0; bottom: 0; max-width: calc((100vw - 100vh) / 2); padding: 6px 8px; background: transparent; } #state { min-width: 0; font-size: .75rem; } }
 :fullscreen #foot.quiet { display: none; } :fullscreen.quiet { cursor: none; }
 </style>
 </head>
@@ -39,17 +42,24 @@ canvas { display: block; }
   <h1>The big screen</h1>
   <p>The games run here, as large as your screen. Your FM-1 is the controller.</p>
   <ol>
-    <li>Plug the FM-1 into this computer with a USB cable. It needs FM-ATARI with big screen support on it.</li>
+    <li>Plug the FM-1 into this computer, tablet or phone with a USB cable. It needs FM-ATARI 2.0 or later.</li>
     <li>Press Start. If the browser asks about MIDI devices, allow it: that is how the FM-1 talks to this page.</li>
     <li>The FM-1 shows BIG SCREEN, and its knobs and keys play the game here.</li>
   </ol>
   <p><button class="first" id="start">Start</button></p>
   <p id="bad" role="alert"></p>
-  <p class="note">Works in Chrome, Edge and Firefox on a computer. The sound comes from the computer, and MASTER on the FM-1 sets how loud.</p>
+  <p class="note">The sound comes from here, and MASTER on the FM-1 sets how loud.</p>
+  <h2>Which browser</h2>
+  <table>
+    <tr><td>Computer</td><td>Chrome, Edge or Firefox</td></tr>
+    <tr><td>Android</td><td>Chrome</td></tr>
+    <tr><td>iPhone, iPad</td><td>A browser app with MIDI, such as the free <a href="https://apps.apple.com/app/midiweb-browser/id6757226617">MIDIWeb Browser</a>: open this page in it. Safari has no MIDI</td></tr>
+  </table>
+  <p class="note">A phone needs a USB cable that carries data. An iPhone with a Lightning socket needs Apple's Lightning to USB adapter.</p>
   <h2>Two FM-1s</h2>
   <p>Plug in both and take one each. The left player uses SELECT and the low keys on theirs, the right player K1 and the high keys on the other.</p>
   <h2>No FM-1 here?</h2>
-  <p>Most of the games also play on this computer's keyboard:</p>
+  <p>Most of the games also play on a computer's keyboard. On a phone, try <a href="../play/">the FM-1 on the screen</a>.</p>
   <table>
     <tr><th></th><th>Left player</th><th>Right player</th></tr>
     <tr><td>Turn</td><td><kbd>Q</kbd> <kbd>W</kbd> (SELECT)</td><td><kbd>O</kbd> <kbd>P</kbd> (K1)</td></tr>
@@ -76,7 +86,7 @@ let node = null, access = null, picked = "", lit = [0, 0, 0, 0, 0, 0], started =
 const units = new Map();                             // every FM-1 heard: its input's id -> its state
 
 // ------------------------------------------------------------------------------- the picture: sharp at any size
-const view = $("screen"), small = new OffscreenCanvas(240, 240), sg = small.getContext("2d"), img = sg.createImageData(240, 240);
+const view = $("screen"), small = Object.assign(document.createElement("canvas"), { width: 240, height: 240 }), sg = small.getContext("2d"), img = sg.createImageData(240, 240);
 const px = new Uint32Array(img.data.buffer);
 function show() {
   const g = view.getContext("2d");
@@ -259,7 +269,8 @@ $("start").addEventListener("click", async () => {
   }
 });
 addEventListener("pagehide", () => tell(HERE, 0));
-if (!navigator.requestMIDIAccess) $("bad").textContent = "This browser can't talk to an FM-1 (no Web MIDI). Use Chrome, Edge or Firefox on a computer. The keyboard still works here.";
+if (!navigator.requestMIDIAccess) $("bad").textContent = "This browser can't talk to an FM-1: it has no MIDI. " + (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)) ? "On an iPhone or iPad, open this page in a browser app with MIDI, such as MIDIWeb Browser." : "Use Chrome, Edge or Firefox. The keyboard still works here.");
+if (!document.documentElement.requestFullscreen) $("full").hidden = true;
 </script>
 </body>
 </html>

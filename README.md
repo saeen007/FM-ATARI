@@ -8,9 +8,26 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 Eighteen games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT and FORGE. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
-The FM-1 can also be the controller for [the big screen](#the-big-screen): the games on your computer, over USB.
-
 At power-on the name lights up with a short tune; any button skips it.
+
+## The big screen
+
+![A game on a monitor, with two FM-1s as the controllers](docs/img/bigscreen.jpg)
+
+Play on a computer, a tablet, a phone or a TV, with the FM-1 as the controller. There is nothing to install on a computer: plug the FM-1 in over USB, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)**, press Start and allow MIDI. The FM-1 needs FM-ATARI 2.0 or later.
+
+| On | Use |
+|---|---|
+| A computer | Chrome, Edge or Firefox |
+| Android | Chrome |
+| iPhone, iPad | A browser app with MIDI, such as the free [MIDIWeb Browser](https://apps.apple.com/app/midiweb-browser/id6757226617). Safari has no MIDI |
+
+- The games fill the screen, with its sound. The FM-1 shows BIG SCREEN, and lights the keys the game wants.
+- With two FM-1s plugged in, each player takes one.
+- Without one, most games play on a computer's keyboard.
+- Closing the page gives the FM-1 its own games back. The page keeps its own settings and best scores.
+
+How they talk is in [`arcade/screen.h`](arcade/screen.h): plain MIDI control changes on channel 16. After a change to a game, `tools/build.py arcade --web` in fm1-base and `arcade/tools/make_site.py --screen` bring the page up to date.
 
 ## COMET
 
@@ -341,16 +358,6 @@ A badger and a fox race to hammer the same row of patterns out of hot iron, for 
 - Below the mark on the heat bar a blow takes one less, and cold iron doesn't give at all. Held in the fire at full heat, iron burns, which is a flaw.
 - Too much taken off is a flaw too. No flaws is three stars, one or two is two stars, more is one.
 - A blow that lands exactly on the line is perfect. After eight of them, throw sparks at the other smith: smoke hides their pattern for three seconds, and their iron cools.
-
-## The big screen
-
-The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug in an FM-1 with FM-ATARI 2.0 or later over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.
-
-- With two FM-1s plugged in, each player takes one.
-- Without one, most games play on the computer's keyboard.
-- Closing the page gives the FM-1 its own games back. The page keeps its own settings and best scores.
-
-How they talk is in [`arcade/screen.h`](arcade/screen.h): plain MIDI control changes on channel 16. After a change to a game, `tools/build.py arcade --web` in fm1-base and `arcade/tools/make_site.py --screen` bring the page up to date.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
