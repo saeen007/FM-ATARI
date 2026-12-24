@@ -22,8 +22,8 @@ header nav a, .how a { color: var(--teal); }
 """
 HEADER = """<header>
   <h1>FM-ATARI</h1>
-  <p>Six arcade games for the M-VAVE FM-1, in your browser. Press Switch on, turn SELECT to choose a game, then press PLAY.</p>
-  <nav><a href="../">About</a><a href="../cheatsheet.html">Cheat sheet</a><a href="https://github.com/saeen007/FM-ATARI">Source</a></nav>
+  <p>Fourteen arcade games for the M-VAVE FM-1, in your browser. Press Switch on, turn SELECT to choose a game, then press PLAY.</p>
+  <nav><a href="../">About</a><a href="../screen/">Big screen</a><a href="../cheatsheet.html">Cheat sheet</a><a href="https://github.com/saeen007/FM-ATARI">Source</a></nav>
 </header>"""
 HOW = """<section class="how"><h2>Playing here</h2><ul>
   <li>Drag a knob up or down, or scroll over it. The up and down arrow keys turn SELECT.</li>
@@ -68,10 +68,11 @@ for k, (ch, ink) in enumerate(zip("FM-ATARI", INK)):
         for c in range(3):
             if int(o) >> (2 - c) & 1:
                 d.rectangle([12 + k * 28 + c * 7, 16 + r * 7, 18 + k * 28 + c * 7, 22 + r * 7], fill=ink)
-AT = {"comet": (84, 84), "moths": (2, 84), "trench": (54, 28), "kiln": (62, 146), "drone": (66, 84), "brood": (56, 106)}
+for f in IMG.glob("*_play.png"):
+    Image.open(f).convert("RGB").quantize(256).save(ROOT / "docs" / "img" / f.name.replace("_play", ""))
+AT = {"comet": (84, 84), "tank": (4, 96), "saucer": (96, 84), "trench": (54, 28), "echo": (14, 104), "brood": (56, 106)}
 for i, (name, at) in enumerate(AT.items()):
     im = Image.open(IMG / f"{name}_play.png").convert("RGB")
-    im.quantize(256).save(ROOT / "docs" / "img" / f"{name}.png", optimize=True)
     x, y = 5 + i % 3 * 78, 68 + i // 3 * 86
     card.paste(im.crop((at[0], at[1], at[0] + 74, at[1] + 82)), (x, y))
 card.quantize(256).save(ROOT / "docs" / "card.png", optimize=True)

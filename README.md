@@ -1,12 +1,14 @@
 # FM-ATARI
 
-Original arcade games for the M-VAVE FM-1, in the spirit of the early home consoles. They are played on the knobs, with block graphics and one square wave for sound.
+Original arcade games for the M-VAVE FM-1, in the spirit of the early home consoles. They are played on the knobs, with block graphics and simple sounds made in code.
 
 ![The opening](arcade/docs/img/intro.png)
 
-**[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
+**[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Six games: COMET and MOTHS for one or two players, TRENCH, KILN, DRONE and BROOD for one.
+Fourteen games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON and TANK FIGHT. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+
+The FM-1 can also be the controller for [the big screen](#the-big-screen): the games on your computer, over USB.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -140,9 +142,7 @@ One player. A hen crosses roads and railway lines to her henhouse. Getting acros
 
 ## ECHO
 
-*In the code, and in the next version.*
-
-![ECHO's title page](arcade/docs/img/echo.png) ![Two players](arcade/docs/img/echo_play.png)
+![ECHO's title page](arcade/docs/img/echo.png) ![Singing back](arcade/docs/img/echo_play.png)
 
 Two owls on facing cliffs. One calls a tune, and the other sings it back. The left owl has the lowest twelve keys, from F to E, and the right owl has the same notes an octave up.
 
@@ -157,8 +157,6 @@ Two owls on facing cliffs. One calls a tune, and the other sings it back. The le
 | K4 | KEYS: WHITE only, or ALL |
 
 ## SUMO
-
-*In the code, and in the next version.*
 
 ![SUMO's title page](arcade/docs/img/sumo.png) ![A round](arcade/docs/img/sumo_play.png)
 
@@ -180,8 +178,6 @@ Two spinning tops on a round table that shrinks. Shove the other one over the ed
 
 ## TANDEM
 
-*In the code, and in the next version.*
-
 ![TANDEM's title page](arcade/docs/img/tandem.png) ![In the cave](arcade/docs/img/tandem_play.png)
 
 Two moles in propeller hats carry a plank of eggs through a cave, one at each end. Play it alone with a hand for each end, or with a friend at the other one. The best score is kept.
@@ -199,8 +195,6 @@ Two moles in propeller hats carry a plank of eggs through a cave, one at each en
 
 ## INK
 
-*In the code, and in the next version.*
-
 ![INK's title page](arcade/docs/img/ink.png) ![A match](arcade/docs/img/ink_play.png)
 
 Two beetles dipped in ink run over a sheet of paper and leave it their colour. The most paper when the time is up wins. SELECT steers the left beetle and K1 the right; against the FM-1, any knob steers yours. A key (a low one for the left, a high one for the right) throws a blot ahead, which also covers the other's ink and dazes a beetle it lands on. Two blots are ready at most, and they come back in time. A beetle is slower in the other's ink.
@@ -209,17 +203,13 @@ Title page: K1 VERSUS, K2 LEVEL, K3 SECONDS (30, 60, 90), K4 POTS (ink pots to r
 
 ## MORTAR
 
-*In the code, and in the next version.*
-
-![MORTAR's title page](arcade/docs/img/mortar.png) ![Winding up](arcade/docs/img/mortar_play.png)
+![MORTAR's title page](arcade/docs/img/mortar.png) ![A shot in the air](arcade/docs/img/mortar_play.png)
 
 Two snails lob slime at each other over a mountain, in turn. SELECT aims the left snail and K1 the right (clockwise is steeper); against the FM-1, any knob aims yours. Hold a key to wind up, and let go to fire. Every hit digs a hole. A turn is 25 seconds.
 
 Title page: K1 VERSUS, K2 LEVEL, K3 WINS (1, 2, 3), K4 WIND (CALM, BREEZE, GALE; it changes every turn).
 
 ## BEACON
-
-*In the code, and in the next version.*
 
 ![BEACON's title page](arcade/docs/img/beacon.png) ![A night](arcade/docs/img/beacon_play.png)
 
@@ -229,9 +219,7 @@ Title page: K1 CREW, K2 LEVEL.
 
 ## SAUCER
 
-*In the code, and in the next version.*
-
-![SAUCER's title page](arcade/docs/img/saucer.png) ![Taking off](arcade/docs/img/saucer_play.png)
+![SAUCER's title page](arcade/docs/img/saucer.png) ![Near a ruby](arcade/docs/img/saucer_play.png)
 
 One player, from an idea of Junaid Syed's. Fly a saucer among the mountains, take every ruby, and land on the platform you came from before the fuel runs out. The saucer has weight: the engine takes a moment to build up, and it goes on rising for a while when you let go. The best score is kept.
 
@@ -250,8 +238,6 @@ One player, from an idea of Junaid Syed's. Fly a saucer among the mountains, tak
 - A ruby is 25 points. A stage is 100 and more, with a point for each percent of fuel left. The stages are the same every time.
 
 ## TANK FIGHT
-
-*In the code, and in the next version.*
 
 ![TANK FIGHT's title page](arcade/docs/img/tank.png) ![A round](arcade/docs/img/tank_play.png)
 
@@ -273,9 +259,7 @@ From an idea of Junaid Syed's. Two tanks among walls, for two players or one aga
 
 ## The big screen
 
-*In the code, and in the next version.*
-
-The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug the FM-1 in over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.
+The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug in an FM-1 with FM-ATARI 2.0 or later over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.
 
 - With two FM-1s plugged in, each player takes one.
 - Without one, most games play on the computer's keyboard.
@@ -290,7 +274,7 @@ Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007
 - Settings and best scores are kept in the flash at 0xFC000, where other fm1-base firmwares may keep their settings, so those may go back to their defaults.
 - FM-ATARI doesn't read other firmwares' projects or samples.
 - Every sound is made in code: there are no samples.
-- Firmware identity: `FM-1_272` and the version: 1.0.1 is `FM-1_272010001` (1.0 was `FM-1_272233010000`).
+- Firmware identity: `FM-1_272` and the version: 2.0 is `FM-1_272020000`, 1.0.1 was `FM-1_272010001` (1.0 was `FM-1_272233010000`).
 
 ## Build
 FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).
