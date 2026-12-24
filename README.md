@@ -257,6 +257,30 @@ From an idea of Junaid Syed's. Two tanks among walls, for two players or one aga
 - The special is loaded every 10 seconds. A direct hit costs 20, and a near one less, your own tank included. It flattens brick and bushes.
 - Steel stops everything. Brick breaks after three rounds. Bushes hide a tank but don't stop a shot. Water stops a tank but not a shot.
 
+## HARPOON
+
+*In the code, and in the next version.*
+
+![HARPOON's title page](arcade/docs/img/harpoon.png) ![A ping](arcade/docs/img/harpoon_play.png)
+
+Two submarines hunt each other in the dark, for two players or one against the FM-1. Neither sub is seen, not even by its own captain, until something gives it away. The dial at the top shows which way each one points.
+
+| Control | On the title page | While hunting |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** sub turns. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** sub turns. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your sub |
+| K3 | HULLS: 1, 3 or 5 hits to sink | Against the FM-1: also your sub |
+| K4 | SEA: DUSK, with a glimpse of both subs every 5 seconds, or DARK, without | Against the FM-1: also your sub |
+| Three lowest white keys | | The left sub: engine (hold), ping, harpoon |
+| Three highest white keys | | The right sub, in the same order. Against the FM-1: also yours |
+
+- A sub always glides on, slowly and silently. The engine is three times as fast, but leaves bubbles, and is heard when it runs into a rock.
+- A ping's ring lights up the other sub if it reaches it. It always shows whoever sent it. The next is ready after 4 seconds.
+- A shot gives you away for a moment too. The next harpoon is ready about 2.6 seconds after the last one has hit something. Rocks stop harpoons.
+- Against the FM-1 your own sub is dimly there all the time. The FM-1 doesn't look: it knows only what the screen has shown.
+- After 90 seconds both subs are glimpsed every 2.5 seconds.
+
 ## The big screen
 
 The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug in an FM-1 with FM-ATARI 2.0 or later over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.

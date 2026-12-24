@@ -14,6 +14,7 @@
 #include "../games/beacon_rules.h"
 #include "../games/saucer_rules.h"
 #include "../games/tank_rules.h"
+#include "../games/harpoon_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -33,6 +34,7 @@ int main(void)
     static beacon_t be;
     static saucer_t sc;
     static fight_t tk;
+    static hunt_t hu;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -530,6 +532,45 @@ int main(void)
       tk.p[0].special = 0.0f; tk.p[0].big = 1;
       for (int i = 0; i < 300; i++) tf_step(&tk);
       CHECK(tk.p[1].hp == 75 && tk.p[0].hp == 100); }
+    for (int lv = 0; lv < 3; lv++)                       /* HARPOON: fair charts, nobody stuck in a rock, a hunt that ends */
+        for (int dusk = 0; dusk < 2; dusk++) {
+            double secs = 0, longest = 0; int left = 0; long shots = 0, hits = 0, pings = 0, bumps = 0;
+            for (uint32_t s = 1; s <= 200; s++) {
+                hp_new(&hu, 1, 1, lv, 3, dusk, s * 2654435761u);
+                CHECK(hu.rocks >= 5 && !hp_in(&hu, hu.p[0].x, hu.p[0].y, HP_R + 4.0f) && !hp_in(&hu, hu.p[1].x, hu.p[1].y, HP_R + 4.0f));
+                for (long q = 0; hu.st != HK_OVER; q++) {
+                    uint32_t ev = hp_step(&hu);
+                    CHECK(q < 1000000);
+                    shots += !!(ev & HUV_FIRE); hits += !!(ev & HUV_HIT); pings += !!(ev & HUV_PING); bumps += !!(ev & HUV_BUMP);
+                    CHECK(!hp_in(&hu, hu.p[0].x, hu.p[0].y, HP_R - 0.1f) && !hp_in(&hu, hu.p[1].x, hu.p[1].y, HP_R - 0.1f));
+                }
+                left += hu.win == 1; secs += hu.clock; if (hu.clock > longest) longest = hu.clock;
+            }
+            printf("HARPOON %-6s %s: %.0f s, the longest %.0f; %.0f%% of the shots hit, %.1f pings, %.1f bumps; left wins %d of 200\n", N[lv], dusk ? "dusk" : "dark", secs / 200, longest, 100.0 * hits / shots, pings / 200.0, bumps / 200.0, left);
+            CHECK(left > 70 && left < 130);
+        }
+    for (int lv = 0; lv < 3; lv++) {                     /* the FM-1 finds and sinks one who does nothing */
+        double secs = 0, longest = 0;
+        for (uint32_t s = 1; s <= 200; s++) {
+            hp_new(&hu, 0, 1, lv, 3, 1, s * 2654435761u);
+            while (hu.st != HK_OVER && hu.clock < 900.0f) hp_step(&hu);
+            CHECK(hu.win == 2);
+            secs += hu.clock; if (hu.clock > longest) longest = hu.clock;
+        }
+        printf("HARPOON %-6s against one who does nothing: %.0f s, the longest %.0f\n", N[lv], secs / 200, longest);
+    }
+    { hp_new(&hu, 0, 0, 1, 3, 0, 7);                     /* silent: never shown. A ping shows both; a hit costs one hull */
+      while (hu.st != HK_HUNT) hp_step(&hu);
+      for (int i = 0; i < 1500; i++) hp_step(&hu);
+      CHECK(hu.p[0].show <= 0.0f && hu.p[1].show <= 0.0f);
+      hu.rocks = 0; hu.p[0].x = 60.0f; hu.p[0].y = 100.0f; hu.p[1].x = 120.0f; hu.p[1].y = 100.0f;
+      hu.p[0].a = hu.p[0].want = hu.p[1].a = hu.p[1].want = 90.0f;
+      hu.p[0].call = 1; hp_step(&hu); CHECK(hu.p[0].show > 1.0f && hu.p[1].show <= 0.0f);
+      for (int i = 0; i < 125; i++) hp_step(&hu);
+      CHECK(hu.p[1].show > 0.5f);
+      hu.p[0].trig = 1;
+      for (int i = 0; i < 250; i++) hp_step(&hu);
+      CHECK(hu.p[1].hull == 2 && hu.p[0].hull == 3); }
     printf("ok\n");
     return 0;
 }
