@@ -304,6 +304,29 @@ Two anglers on one lake, for two players or one against the FM-1. The knob is th
 - A minnow is 1 point, a perch 2, a carp 4, a catfish 8 and a gold fish 10. A boot is nothing.
 - Steal a fish off the other's line: bring your hook to it and strike. For the first second after it is hooked it can't be stolen.
 
+## ORBIT
+
+*In the code, and in the next version.*
+
+![ORBIT's title page](arcade/docs/img/orbit.png) ![With a moon](arcade/docs/img/orbit_play.png)
+
+Two ships fight round a planet, for two players or one against the FM-1. Its gravity pulls on everything: with the engine off a ship falls round it, and every shot bends. The last one with ships left wins.
+
+| Control | On the title page | While flying |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** ship turns. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** ship turns. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your ship |
+| K3 | SHIPS: 3, 5, 7 | Against the FM-1: also your ship |
+| K4 | SKY: ONE planet, one with a MOON, or TWINS | Against the FM-1: also your ship |
+| Three lowest white keys | | The left ship: thrust, fire, shield |
+| Three highest white keys | | The right ship, in the same order. Against the FM-1: also yours |
+
+- The dots ahead of a ship show where it is drifting. Touching a planet or the moon wrecks it.
+- The shield lasts a second and throws shots back; then they are yours. It is ready again 7 seconds later. You can't fire from inside it.
+- A shot lives for 7 seconds, and can come round and hit the ship that fired it.
+- A new ship starts in orbit, and can't be shot for 2 seconds.
+
 ## The big screen
 
 The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug in an FM-1 with FM-ATARI 2.0 or later over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.

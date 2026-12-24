@@ -16,6 +16,7 @@
 #include "../games/tank_rules.h"
 #include "../games/harpoon_rules.h"
 #include "../games/reel_rules.h"
+#include "../games/orbit_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -37,6 +38,7 @@ int main(void)
     static fight_t tk;
     static hunt_t hu;
     static lake_t lg2;
+    static space_t sp;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -607,6 +609,30 @@ int main(void)
             }
         printf("REEL   fish of %d points: %d%% landed by winding on, %d%% with care\n", RL_PTS[kind], blunt, care);
         CHECK(care >= 95 && (kind > 1 || blunt >= 95) && (kind != RF_CAT || blunt <= 5));
+    }
+    for (int sky = 0; sky < 3; sky++) {                  /* ORBIT: with the engine off a ship goes round and round */
+        ob_new(&sp, 0, 0, 1, 3, sky, 5);
+        while (sp.clock < 120.0f) ob_step(&sp);
+        CHECK(sp.p[0].lives == 3 && sp.p[1].lives == 3);
+        for (int lv = 0; lv < 3; lv++) {
+            double secs = 0, idle = 0; int left = 0, ties = 0; long shots = 0, hits = 0, crashes = 0, backs = 0;
+            for (uint32_t s = 1; s <= 100; s++) {
+                ob_new(&sp, 1, 1, lv, 5, sky, s * 2654435761u);
+                while (sp.st != OK_OVER) {
+                    uint32_t ev = ob_step(&sp);
+                    CHECK(sp.clock < 600.0f);
+                    shots += !!(ev & OBV_FIRE); hits += !!(ev & OBV_BOOM); crashes += !!(ev & OBV_CRASH); backs += !!(ev & OBV_BACK);
+                    for (int k = 0; k < 2; k++) CHECK(sp.p[k].x > -20.0f && sp.p[k].x < 260.0f && sp.p[k].y > -20.0f && sp.p[k].y < 236.0f);
+                }
+                left += sp.win == 1; ties += sp.win == 3; secs += sp.clock;
+                ob_new(&sp, 0, 1, lv, 5, sky, s * 2654435761u);  /* and one who does nothing loses */
+                while (sp.st != OK_OVER && sp.clock < 900.0f) ob_step(&sp);
+                CHECK(sp.win == 2);
+                idle += sp.clock;
+            }
+            printf("ORBIT  %-6s sky %d: %.0f s, %.0f shots, %.1f hits, %.1f crashes, %.1f thrown back; left wins %d of 100, %d draws; one who does nothing lasts %.0f s\n", N[lv], sky, secs / 100, shots / 100.0, hits / 100.0, crashes / 100.0, backs / 100.0, left, ties, idle / 100);
+            CHECK(left > 30 && left < 70);
+        }
     }
     printf("ok\n");
     return 0;
