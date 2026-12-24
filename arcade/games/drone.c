@@ -194,7 +194,7 @@ static void drone_scene(void)
             float q = way * (16.0f + 7.0f * (float)i);
             drone_dot(x + (int32_t)(s * q), y - (int32_t)(c * q), i == 0, dg.back ? RGB(200, 80, 70) : RGB(90, 200, 190));
         }
-        for (i = -5; i <= 5; i++) {                      /* the arms, the rotors, the body and its nose */
+        for (i = -5; i <= 5; i++) {                      /* the arms, the rotors, the body and its gun */
             float q = (float)i;
             drone_dot(x + (int32_t)((s + c) * q), y + (int32_t)((s - c) * q), 1, RGB(150, 160, 175));
             drone_dot(x + (int32_t)((s - c) * q), y + (int32_t)((-s - c) * q), 1, RGB(150, 160, 175));
@@ -210,7 +210,7 @@ static void drone_scene(void)
             bar(rx - (spin ? 3 : 0), ry - (spin ? 0 : 3), spin ? 7 : 1, spin ? 1 : 7, ink);
         }
         drone_dot(x, y, 2, RGB(235, 240, 245));
-        drone_dot(x + (int32_t)(s * 5.0f), y - (int32_t)(c * 5.0f), 1, C_WHITE);
+        drone_dot(x + (int32_t)(s * way * 7.0f), y - (int32_t)(c * way * 7.0f), 1, C_WHITE);   /* the gun, the way it flies */
     }
     if (d_demo) return;
     drone_map();

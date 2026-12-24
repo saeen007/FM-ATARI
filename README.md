@@ -104,7 +104,7 @@ One player, from an idea of Junaid Syed's. A drone flies on by itself through na
 | Highest white key | | Fire; hold to keep firing |
 
 - HARD is faster, in narrower tunnels, with one more enemy, and they hunt harder.
-- Shots leave from the nose, also while it flies backwards.
+- Shots go the way the drone is flying: in reverse, the gun fires backwards.
 - An enemy is 25 points, and another takes its place after a while. Each later round has more of them. The red dots on the map are the near ones.
 - The dots show the way it is going: green forwards, red backwards.
 - The map at the bottom right shows the tunnels flown, gold where some was left behind, and dimly the forks not tried yet.

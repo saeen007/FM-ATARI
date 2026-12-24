@@ -183,9 +183,9 @@ static uint32_t dr_fight(drone_t *g)     /* the shots and the enemies, one step;
         for (int i = 0; i < DR_SHOTS; i++) {
             bolt_t *b = &g->bolt[i];
             if (b->on) continue;
-            b->on = 1;                                   /* always from the nose, whichever way it flies */
-            b->dx = dr_sin(g->a);
-            b->dy = -dr_cos(g->a);
+            b->on = 1;                                   /* the way it flies: backwards in reverse */
+            b->dx = g->back ? -dr_sin(g->a) : dr_sin(g->a);
+            b->dy = g->back ? dr_cos(g->a) : -dr_cos(g->a);
             b->x = g->x + b->dx * 9.0f;
             b->y = g->y + b->dy * 9.0f;
             g->cool = 0.3f;
@@ -437,7 +437,6 @@ static int dr_way(const drone_t *g, int from)
 static void dr_pilot(drone_t *g)
 {
     float dx, dy, s, f;
-    int foe = 0;
     g->fire = 0;
     if (g->st != DS_FLY) return;
     if (g->to >= 0) {
@@ -450,15 +449,12 @@ static void dr_pilot(drone_t *g)
     dy = g->ny[g->to] - g->y;
     s = g->back ? -1.0f : 1.0f;
     f = (dr_sin(g->a) * dx - dr_cos(g->a) * dy) * s;     /* how far ahead it is */
-    for (int i = 0; i < g->nfoe; i++) {                  /* an enemy that way: go nose first, and fire once it is ahead */
-        float ex = g->foe[i].x - g->x, ey = g->foe[i].y - g->y, e2 = ex * ex + ey * ey, q = ex * dx + ey * dy;
+    for (int i = 0; i < g->nfoe; i++) {                  /* fire at an enemy that is ahead, the way it flies */
+        float ex = g->foe[i].x - g->x, ey = g->foe[i].y - g->y, e2 = ex * ex + ey * ey, q = (dr_sin(g->a) * ex - dr_cos(g->a) * ey) * s;
         if (g->foe[i].away > 0.0f || e2 > 130.0f * 130.0f) continue;
-        if (q > 0.0f && q * q > 0.6f * e2 * (dx * dx + dy * dy)) foe = 1;
-        q = dr_sin(g->a) * ex - dr_cos(g->a) * ey;
         if (q > 0.0f && q * q > 0.93f * e2) g->fire = 1;
     }
-    if (foe) { g->back = 0; s = 1.0f; }
-    else if (f < 0.0f && f * f > 0.4f * (dx * dx + dy * dy)) { g->back ^= 1u; s = -s; }
+    if (f < 0.0f && f * f > 0.4f * (dx * dx + dy * dy)) { g->back ^= 1u; s = -s; }
     f = dr_face(dx * s, dy * s) - g->a;
     while (f > 180.0f) f -= 360.0f;
     while (f < -180.0f) f += 360.0f;

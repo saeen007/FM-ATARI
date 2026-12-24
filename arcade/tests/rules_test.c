@@ -179,6 +179,15 @@ int main(void)
       dr_back(&d);
       for (int i = 0; i < 205; i++) dr_step(&d);
       CHECK((d.x - x) * (d.x - x) + (d.y - y) * (d.y - y) < 60.0f && d.drones == 3);
+      for (int k = 0; k < 2; k++) {                      /* the gun points the way it flies */
+          dr_new(&d, 1, 3, 6);
+          while (d.st == DS_HOVER) dr_step(&d);
+          for (int i = 0; i < 100; i++) dr_step(&d);
+          if (k) dr_back(&d);
+          d.fire = 1;
+          dr_step(&d);
+          CHECK(d.bolt[0].on && (d.bolt[0].dx * dr_sin(d.a) - d.bolt[0].dy * dr_cos(d.a)) * (k ? -1.0f : 1.0f) > 0.9f);
+      }
       for (int k = 0; k < 2; k++) {
           uint32_t ev = 0;
           dr_new(&d, 1, 3, 6);
