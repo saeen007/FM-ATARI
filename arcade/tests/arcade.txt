@@ -1,0 +1,76 @@
+# the shell and COMET in the host simulator
+wait 2600
+expect state 0
+expect cart 0
+shot comet.png
+expect stale 0
+wait 6000
+expect stale 0
+# COMET, one player: any knob, and the keys; clockwise is up
+tap PLAY
+wait 200
+expect state 1
+expect pad0 120
+turn K1 3
+wait 200
+expect pad0 93
+turn K3 -2
+wait 200
+expect pad0 111
+key 0 down
+wait 200
+key 0 up
+wait 100
+expect pad0 >145
+wait 1500
+expect stale 0
+shot comet_play.png
+tap PLAY
+wait 50
+expect state 2
+expect stale 0
+shot paused.png
+tap PLAY
+wait 50
+expect state 1
+tap HOME
+wait 50
+expect state 0
+# two players, first to 3, the sun drifting; nobody plays, so it ends
+turn K1 1
+turn K3 -1
+turn K4 1
+wait 50
+tap PLAY
+wait 100
+expect store_writes 1
+turn K1 3
+turn K4 -3
+turn K2 5
+wait 300
+expect pad0 93
+expect pad1 147
+wav match.wav
+wait 6000
+wavstop
+expect peak_db_min -30
+expect stale 0
+wait 90000
+expect state 3
+expect stale 0
+shot over.png
+tap HOME
+wait 50
+# the settings after a power-off
+tap PLAY
+wait 100
+power
+wait 1500
+expect state 0
+expect cart 0
+expect opt1 1
+expect opt3 0
+expect opt4 1
+listen
+wait 100
+said COMET PRESS PLAY

@@ -1,0 +1,448 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * ARCADE for the M-VAVE FM-1: the shell the games run in. A title page for each game (SELECT turns through them) with
+ * its settings on K1..K4, PLAY to start and pause, HOME to go back, the sound, the drawing and the saved settings.
+ * Part of the unity build (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in scope. */
+#include "cart.h"
+
+/* ================================================================ the games === */
+#include "games/comet.c"
+
+/* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
+static const cart_t *const CARTS[] = {&COMET_CART};
+#define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
+#define MAX_CARTS 32
+
+/* =============================================================== settings === */
+#define SET_MAGIC 0x41524331u            /* "ARC1" */
+typedef struct {
+    uint32_t magic;
+    uint32_t top[MAX_CARTS];             /* each game's best score */
+    uint8_t opt[MAX_CARTS][4];           /* each game's settings, plus one; 0: never set, its default */
+    uint8_t cart, rsv[3];                /* the game last played */
+} settings_t;
+static settings_t set;
+static uint8_t set_dirty;
+static const cart_t *cart;               /* the game on the screen */
+
+static int opt(int k)
+{
+    uint32_t v = set.opt[set.cart][k];
+    return v && v <= cart->opt[k].n ? (int)v - 1 : cart->opt[k].def;
+}
+
+static uint32_t best(uint32_t score)
+{
+    if (score > set.top[set.cart]) {
+        set.top[set.cart] = score;
+        set_dirty = 1;
+    }
+    return set.top[set.cart];
+}
+
+static void settings_load(void)
+{
+    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC) {
+        uint8_t *p = (uint8_t *)&set;
+        for (uint32_t i = 0; i < sizeof set; i++)
+            p[i] = 0;
+        set.magic = SET_MAGIC;
+    }
+    if (set.cart >= NCART)
+        set.cart = 0;
+    cart = CARTS[set.cart];
+}
+
+static void settings_save(void)          /* only where nothing moves: a save stops the screen for a moment */
+{
+    if (set_dirty && plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0)
+        set_dirty = 0;
+}
+
+/* ================================================================== sound === */
+/* one square wave. The main loop sets a tone and bumps tone_seq; the audio interrupt plays it */
+static volatile uint32_t tone_hz, tone_len, tone_seq;
+static uint32_t tone_seen, tone_left, tone_phase, tone_inc;
+static float gain_now, tone_level;
+
+static void tone(uint32_t hz, uint32_t ms)
+{
+    tone_hz = hz;
+    tone_len = ms * 441u / 10u;
+    tone_seq++;
+}
+
+void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
+{
+    float gain = (float)master_q12 / 4096.0f * 8300000.0f * 0.22f;
+    uint32_t i, pkt;
+    while (plat_midi_in(&pkt, 0))        /* nothing here listens to MIDI: the queue is only emptied */
+        ;
+    if (tone_seq != tone_seen) {
+        tone_seen = tone_seq;
+        tone_left = tone_len;
+        tone_inc = tone_hz * 97391u;     /* 2^32 / 44100 */
+    }
+    for (i = 0; i < n; i++) {
+        float s;
+        gain_now += (gain - gain_now) * 0.004f;
+        tone_level += ((tone_left ? 1.0f : 0.0f) - tone_level) * 0.03f;   /* ~1 ms edges: no clicks */
+        if (tone_left)
+            tone_left--;
+        tone_phase += tone_inc;
+        s = (tone_phase >> 31 ? 1.0f : -1.0f) * tone_level * gain_now;
+        lr[2 * i] = lr[2 * i + 1] = (int32_t)s;
+    }
+}
+
+void app_panic(void)
+{
+    tone_seen = tone_seq;
+    tone_left = 0;
+    tone_level = 0.0f;
+}
+
+void app_init(void) { settings_load(); }
+
+/* =============================================================== the state === */
+enum { ST_TITLE, ST_PLAY, ST_PAUSE, ST_OVER };
+#define NDIRTY 24
+static struct {
+    uint8_t st, all, won, tune;          /* all: draw the whole screen; the last game's end, and its tune's next note */
+    uint8_t nd;
+    int16_t d[NDIRTY][4];                /* the parts of the screen to draw */
+    uint32_t last, btn, keys, turned[4], tune_at, msg_until;
+    const char *line, *under;            /* how the game ended */
+    char msg[2][24];                     /* the platform's messages */
+    char spoken[64];                     /* what a screen reader that starts listening hears */
+} ui;
+
+static uint32_t keys_down(void) { return ui.keys; }
+static uint32_t seed(void) { return (plat_ms() + 1u) * 2654435761u | 1u; }
+static void beep(uint32_t hz, uint32_t ms) { if (ui.st != ST_TITLE) tone(hz, ms); }
+
+static void put(char *d, uint32_t room, const char *s)
+{
+    uint32_t i = 0;
+    while (d[i])
+        i++;
+    for (; *s && i + 1u < room; i++)
+        d[i] = *s++;
+    d[i] = 0;
+}
+static void num(char *d, uint32_t v)
+{
+    char t[8];
+    int n = 0;
+    do t[n++] = (char)('0' + v % 10u); while ((v /= 10u) && n < 6);
+    while (n) *d++ = t[--n];
+    *d = 0;
+}
+
+static void say(const char *a, const char *b)
+{
+    ui.spoken[0] = 0;
+    put(ui.spoken, sizeof ui.spoken, a);
+    if (b[0]) {
+        put(ui.spoken, sizeof ui.spoken, " ");
+        put(ui.spoken, sizeof ui.spoken, b);
+    }
+    if (ann_on())
+        ann_say(ui.spoken, 0, ANN_NOW);
+}
+
+void app_say(const char *a, const char *b)
+{
+    ui.msg[0][0] = ui.msg[1][0] = 0;
+    put(ui.msg[0], sizeof ui.msg[0], a ? a : "");
+    put(ui.msg[1], sizeof ui.msg[1], b ? b : "");
+    ui.msg_until = plat_ms() + 1300u;
+    ui.all = 1;
+    say(ui.msg[0], ui.msg[1]);
+}
+
+static void title(void)
+{
+    ui.st = ST_TITLE;
+    ui.all = 1;
+    cart->start(1);
+    say(cart->name, "PRESS PLAY");
+}
+
+static void play(void)
+{
+    settings_save();
+    ui.st = ST_PLAY;
+    ui.all = 1;
+    ui.last = plat_ms();
+    cart->start(0);
+    beep(392, 60);
+    say("START", "");
+}
+
+static void game_over(const char *line, const char *under, int won)
+{
+    if (ui.st != ST_PLAY)
+        return;
+    ui.st = ST_OVER;
+    ui.all = 1;
+    ui.line = line;
+    ui.under = under;
+    ui.won = (uint8_t)won;
+    ui.tune = 0;
+    ui.tune_at = plat_ms() + 450u;
+    say(line, under);
+}
+
+/* =============================================================== controls === */
+static void menu_turn(int k, int32_t d)
+{
+    int was, v;
+    if (!cart->opt[k].n)
+        return;
+    was = opt(k);
+    v = clamp(was + (d > 0 ? 1 : -1), 0, cart->opt[k].n - 1);
+    if (v == was)
+        return;
+    set.opt[set.cart][k] = (uint8_t)(v + 1);
+    set_dirty = 1;
+    ui.all = 1;
+    tone(392, 16);
+    say(cart->opt[k].name, cart->opt[k].val[v]);
+}
+
+static void input(void)
+{
+    uint32_t btn = plat_buttons(), hit = btn & ~ui.btn, now = plat_ms();
+    int32_t d;
+    ui.btn = btn;
+    ui.keys = plat_keys();
+    if (hit >> B_PLAY & 1u) {
+        if (ui.st == ST_TITLE || ui.st == ST_OVER)
+            play();
+        else {
+            ui.st = ui.st == ST_PLAY ? ST_PAUSE : ST_PLAY;
+            ui.all = 1;
+            say(ui.st == ST_PAUSE ? "PAUSED" : "PLAY", "");
+        }
+    } else if ((hit >> B_HOME & 1u) && ui.st != ST_TITLE) {
+        settings_save();                 /* (a best score) */
+        title();
+    }
+    d = plat_enc(EN_SELECT);
+    if (d && NCART > 1 && ui.st == ST_TITLE) {           /* the next game's title page */
+        set.cart = (uint8_t)((set.cart + (d > 0 ? 1 : NCART - 1)) % NCART);
+        cart = CARTS[set.cart];
+        set_dirty = 1;
+        tone(392, 16);
+        title();
+    }
+    for (int k = 0; k < 4; k++) {
+        if ((d = plat_enc(EN_K1 + k)) == 0)
+            continue;
+        if (ui.st == ST_TITLE)
+            menu_turn(k, d);
+        else if (ui.st == ST_PLAY)
+            cart->knob(k, d, now - ui.turned[k] < 30u);
+        ui.turned[k] = now;
+    }
+    (void)plat_enc(EN_ALGO);
+    (void)plat_enc(EN_PRESET);
+}
+
+void app_input_only(void) { input(); }
+
+/* ================================================================ drawing === */
+/* Everything is rectangles. The parts that changed are drawn again, each on a small canvas: ox, oy is its corner. */
+static int32_t ox, oy;
+static void bar(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_rect(x - ox, y - oy, w, h, c); }
+
+/* rows of w bits, the highest bit leftmost, s pixels a bit; flip: mirrored */
+static void sprite(int32_t x, int32_t y, int32_t s, const uint16_t *rows, int32_t w, int32_t h, int flip, uint16_t c)
+{
+    if (x - ox >= (int32_t)cv_w || x + w * s <= ox || y - oy >= (int32_t)cv_h || y + h * s <= oy)
+        return;
+    for (int32_t r = 0; r < h; r++)
+        for (int32_t i = 0; i < w; i++)
+            if (rows[r] >> (flip ? i : w - 1 - i) & 1)
+                bar(x + i * s, y + r * s, s, s, c);
+}
+
+/* 3 x 5 blocks a character, an octal digit a row from the top: 0-9, A-Z */
+static const uint16_t BLOCK[36] = {
+    075557, 026227, 071747, 071717, 055711, 074717, 074757, 071111, 075757, 075717,
+    025755, 065656, 034443, 065556, 074647, 074644, 034553, 055755, 072227, 011152, 055655, 044447, 057755,
+    065555, 075557, 065644, 025573, 065655, 034216, 072222, 055557, 055552, 055775, 055255, 055222, 071247};
+
+static int32_t blocks(int32_t x, int32_t y, int32_t s, const char *t, uint16_t c)   /* returns where it ends */
+{
+    if (y - oy >= (int32_t)cv_h || y + 5 * s <= oy)
+        return x;
+    for (; *t; t++, x += 4 * s) {
+        uint32_t m = *t >= '0' && *t <= '9' ? BLOCK[*t - '0'] : *t >= 'A' && *t <= 'Z' ? BLOCK[*t - 'A' + 10]
+                     : *t == '-' ? 000700u : *t == '.' ? 000002u : 0u;
+        for (int32_t i = 0; i < 15; i++)
+            if (m >> (14 - i) & 1u)
+                bar(x + i % 3 * s, y + i / 3 * s, s, s, c);
+    }
+    return x - s;
+}
+static int32_t blocks_w(const char *t, int32_t s)
+{
+    int32_t n = 0;
+    while (t[n])
+        n++;
+    return n ? (4 * n - 1) * s : 0;
+}
+static void centred(int32_t cx, int32_t y, int32_t s, const char *t, uint16_t c) { blocks(cx - blocks_w(t, s) / 2, y, s, t, c); }
+
+static void sign(const char *t, const char *u)           /* a message over the game, on black */
+{
+    int32_t s = blocks_w(t, 4) > 220 ? 3 : 4, w = blocks_w(t, s), v = blocks_w(u, 2);
+    if (v > w) w = v;
+    bar(120 - w / 2 - 8, 96, w + 16, 54, C_BLACK);
+    centred(120, 104, s, t, C_WHITE);
+    centred(120, 132, 2, u, RGB(170, 170, 180));
+}
+
+static void menu(void)
+{
+    static const char *const KNOB[4] = {"K1", "K2", "K3", "K4"};
+    int32_t s = blocks_w(cart->name, 10) > 200 ? 8 : 10;
+    centred(123, 33, s, cart->name, C_BLACK);            /* its shadow */
+    centred(120, 30, s, cart->name, cart->ink);
+    centred(122, 146, 3, "PRESS PLAY", C_BLACK);
+    centred(120, 144, 3, "PRESS PLAY", C_WHITE);
+    if (NCART > 1) {                                     /* a block for each game, this one lit */
+        int32_t x = 120 - (32 + NCART * 10) / 2;
+        bar(x - 5, 108, 32 + NCART * 10 + 6, 18, C_BLACK);
+        blocks(x, 112, 2, "SEL", GREY);
+        for (int i = 0; i < NCART; i++)
+            bar(x + 30 + i * 10, 114, 6, 6, i == set.cart ? cart->ink : RGB(70, 70, 80));
+    }
+    bar(0, DEMO_H, 240, 68, C_BLACK);
+    bar(0, DEMO_H, 240, 2, cart->ink);
+    for (int k = 0; k < 4; k++) {
+        if (!cart->opt[k].n)
+            continue;
+        centred(30 + 60 * k, 184, 2, cart->opt[k].name, GREY);
+        centred(30 + 60 * k, 202, 2, cart->opt[k].val[opt(k)], C_WHITE);
+        centred(30 + 60 * k, 224, 2, KNOB[k], GREY);
+    }
+    if (set.top[set.cart]) {                             /* a game with a best score has knobs to spare */
+        char t[8];
+        num(t, set.top[set.cart]);
+        centred(180, 184, 2, "BEST", GREY);
+        centred(180, 202, 2, t, cart->ink);
+    }
+}
+
+static void dirty(int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > 240) w = 240 - x;
+    if (y + h > 240) h = 240 - y;
+    if (w <= 0 || h <= 0)
+        return;
+    if (ui.nd == NDIRTY) {                               /* too many pieces: all of it */
+        ui.all = 1;
+        return;
+    }
+    ui.d[ui.nd][0] = (int16_t)x;
+    ui.d[ui.nd][1] = (int16_t)y;
+    ui.d[ui.nd][2] = (int16_t)w;
+    ui.d[ui.nd++][3] = (int16_t)h;
+}
+
+static void piece(int32_t x, int32_t y, int32_t w, int32_t h)   /* this part of the screen, drawn */
+{
+    ox = x;
+    oy = y;
+    cv_begin((uint32_t)w, (uint32_t)h, C_BLACK);
+    cart->scene();
+    if (ui.st == ST_TITLE) menu();
+    if (ui.st == ST_PAUSE) sign("PAUSED", "PLAY OR HOME");
+    if (ui.st == ST_OVER) sign(ui.line, ui.under);
+    if (ui.msg_until) sign(ui.msg[0], ui.msg[1]);
+    cv_blit((uint32_t)x, (uint32_t)y);
+}
+
+static void whole(void)
+{
+    piece(0, 0, 240, 120);
+    piece(0, 120, 240, 120);
+}
+
+static void draw(void)
+{
+    ui.nd = 0;
+    cart->changes();
+    if (ui.all) {
+        ui.all = 0;
+        whole();
+        return;
+    }
+    for (int i = 0; i < ui.nd; i++)
+        for (int32_t y = ui.d[i][1], end = y + ui.d[i][3]; y < end; y += 120)   /* (a canvas holds 144 full rows) */
+            piece(ui.d[i][0], y, ui.d[i][2], end - y < 120 ? end - y : 120);
+}
+
+/* =============================================================== the loop === */
+static void end_tune(uint32_t now)       /* up for a win, down for a loss */
+{
+    static const uint16_t UP[5] = {392, 494, 587, 740, 988}, DOWN[5] = {392, 370, 330, 247, 165};
+    if (ui.st != ST_OVER || ui.tune >= 5u || (int32_t)(now - ui.tune_at) < 0)
+        return;
+    tone((ui.won ? UP : DOWN)[ui.tune], ui.tune == 4u ? 300u : 90u);
+    ui.tune++;
+    ui.tune_at = now + 120u;
+}
+
+void app_ui_init(void)
+{
+    ui.last = plat_ms();
+    ui.btn = plat_buttons();
+    title();
+}
+
+void app_frame(void)
+{
+    uint32_t now, ms;
+    input();
+    now = plat_ms();
+    ms = now - ui.last;
+    ui.last = now;
+    if (ui.st == ST_TITLE || ui.st == ST_PLAY)
+        cart->step((float)(ms > 50u ? 50u : ms) * 0.001f);       /* after a stop (a save): no leap */
+    end_tune(now);
+    if (ui.msg_until && (int32_t)(now - ui.msg_until) >= 0) {
+        ui.msg_until = 0;
+        ui.all = 1;
+    }
+    if (ann_on() && ann_where())
+        ann_say(ui.spoken, 0, ANN_NOW);
+    ann_tick(now);
+    plat_glow(1);
+    plat_leds(1u << B_PLAY | (ui.st == ST_PAUSE || ui.st == ST_OVER ? 1u << B_HOME : 0u),
+              ui.st == ST_PLAY ? KEY_L1 | KEY_L2 | KEY_R1 | KEY_R2 : 0u);
+    draw();
+}
+
+#ifdef PLAT_HOST
+int app_expect(const char *what, int *got)
+{
+    if (!strcmp(what, "state")) *got = ui.st;            /* 0 title, 1 play, 2 pause, 3 over */
+    else if (!strcmp(what, "cart")) *got = set.cart;
+    else if (!strncmp(what, "opt", 3)) *got = opt(what[3] - '1');   /* opt1 .. opt4 */
+    else if (!strcmp(what, "stale")) {                   /* pixels the piecemeal drawing left wrong */
+        static uint16_t was[240 * 240];
+        memcpy(was, fb, sizeof was);
+        whole();
+        *got = 0;
+        for (uint32_t i = 0; i < 240u * 240u; i++)
+            *got += was[i] != ((uint16_t *)fb)[i];
+    } else
+        return cart->expect ? cart->expect(what, got) : 0;
+    return 1;
+}
+#endif

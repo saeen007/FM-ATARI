@@ -1,0 +1,17 @@
+# ARCADE build settings (fm1-base tools/build.py)
+name = "ARCADE"
+id_prefix = "FM-1_272233"      # "ARCADE" on a phone keypad: dev FM-1_27223300, releases FM-1_272233XXYYZZ
+usb_manufacturer = "saeen007"
+usb_product = "ARCADE FM-1"
+o2 = []
+words = "words.tsv"
+# the site and firmware.json
+tagline = "arcade games, played on the knobs"
+repo = "https://github.com/saeen007/FM-ATARI"
+licence = "GPL-3.0"
+credits = "Built on fm1-base by Charles Vestal."
+author = "Junaid Syed"
+description = "Original arcade games for the FM-1. The first is COMET, a paddle duel around a sun that bends every shot: play the FM-1, or two players on one FM-1 with a knob each. Block graphics and square-wave sound."
+tags = ["game"]
+install = "https://github.com/saeen007/FM-ATARI"
+screenshot = "docs/img/comet.png"
