@@ -281,6 +281,29 @@ Two submarines hunt each other in the dark, for two players or one against the F
 - Against the FM-1 your own sub is dimly there all the time. The FM-1 doesn't look: it knows only what the screen has shown.
 - After 90 seconds both subs are glimpsed every 2.5 seconds.
 
+## REEL
+
+*In the code, and in the next version.*
+
+![REEL's title page](arcade/docs/img/reel.png) ![Fishing](arcade/docs/img/reel_play.png)
+
+Two anglers on one lake, for two players or one against the FM-1. The knob is the reel. The most points when the time is up wins.
+
+| Control | On the title page | While fishing |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** reel. Against the FM-1: yours. Clockwise winds in |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** reel. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your reel |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your reel |
+| K4 | LAKE: CALM or WILD, where the fish fight harder | Against the FM-1: also your reel |
+| Three lowest white keys | | The left angler: row left, row right, strike |
+| Three highest white keys | | The right angler, in the same order. Against the FM-1: also yours |
+
+- A fish that finds the hook nibbles for three quarters of a second. Strike in time, or it is gone.
+- The bar at the top is the line's tension. Winding tightens it, and a fish on a run tightens it more: stop winding until the run is over, or hold strike to give line. Full, the line snaps. Slack for about a second, the fish gets off.
+- A minnow is 1 point, a perch 2, a carp 4, a catfish 8 and a gold fish 10. A boot is nothing.
+- Steal a fish off the other's line: bring your hook to it and strike. For the first second after it is hooked it can't be stolen.
+
 ## The big screen
 
 The FM-1's screen is small for two. On a computer, open **[the big screen page](https://saeen007.github.io/FM-ATARI/screen/)** in Chrome, Edge or Firefox, plug in an FM-1 with FM-ATARI 2.0 or later over USB, press Start and allow MIDI. The games run in the page, as large as the screen, with the computer's sound; the FM-1 shows BIG SCREEN and is the controller, its keys lit as the game wants them.

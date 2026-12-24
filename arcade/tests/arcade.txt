@@ -656,6 +656,46 @@ wait 420000
 expect state 3
 tap HOME
 wait 50
+# REEL, two players: the knob is the reel, three keys each
+turn SELECT 1
+wait 6000
+expect cart 15
+shot reel.png
+turn K1 1
+tap PLAY
+wait 300
+shot reel_start.png
+turn SELECT -3
+turn K1 -2
+wait 60
+expect depth0 >30
+expect depth1 >27
+turn SELECT 2
+wait 60
+expect depth0 <33
+key 2 down
+key 23 down
+wait 500
+expect x0 >65
+expect x1 <175
+key 2 up
+key 23 up
+tap HOME
+wait 50
+# alone, doing nothing: the FM-1 fishes and wins
+turn K1 -1
+tap PLAY
+wait 9000
+shot reel_a.png
+wait 12000
+shot reel_b.png
+wait 14000
+shot reel_c.png
+wait 60000
+expect state 3
+expect points1 >4
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

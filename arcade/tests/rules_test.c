@@ -15,6 +15,7 @@
 #include "../games/saucer_rules.h"
 #include "../games/tank_rules.h"
 #include "../games/harpoon_rules.h"
+#include "../games/reel_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -35,6 +36,7 @@ int main(void)
     static saucer_t sc;
     static fight_t tk;
     static hunt_t hu;
+    static lake_t lg2;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -571,6 +573,41 @@ int main(void)
       hu.p[0].trig = 1;
       for (int i = 0; i < 250; i++) hp_step(&hu);
       CHECK(hu.p[1].hull == 2 && hu.p[0].hull == 3); }
+    for (int lv = 0; lv < 3; lv++)                       /* REEL: even, busy, and better on the harder levels */
+        for (int wild = 0; wild < 2; wild++) {
+            static double was[2]; double pts = 0; long landed = 0, snapped = 0, stolen = 0; int left = 0, ties = 0;
+            for (uint32_t s = 1; s <= 200; s++) {
+                rl_new(&lg2, 1, 1, lv, 90.0f, wild, s * 2654435761u);
+                while (!lg2.over) {
+                    uint32_t ev = rl_step(&lg2);
+                    landed += !!(ev & RLV_LAND); snapped += !!(ev & RLV_SNAP); stolen += !!(ev & RLV_STEAL);
+                    for (int k = 0; k < 2; k++) CHECK(lg2.p[k].hy >= RL_TOP && lg2.p[k].hy <= RL_DEEP && lg2.p[k].hx > -20.0f && lg2.p[k].hx < 260.0f);
+                    for (int k = 0; k < RL_FISH; k++) if (lg2.f[k].on) CHECK(lg2.p[lg2.f[k].on - 1].fish == k && lg2.p[lg2.f[k].on - 1].st != RA_IDLE);
+                }
+                left += lg2.p[0].points > lg2.p[1].points; ties += lg2.p[0].points == lg2.p[1].points; pts += lg2.p[0].points + lg2.p[1].points;
+            }
+            printf("REEL   %-6s %s: %.1f points each, %.1f fish, %.1f snaps, %.1f stolen; left wins %d of 200, %d draws\n", N[lv], wild ? "wild" : "calm", pts / 400, landed / 400.0, snapped / 400.0, stolen / 400.0, left, ties);
+            CHECK(left + ties / 2 > 72 && left + ties / 2 < 128 && (!lv || pts > was[wild]));
+            was[wild] = pts;
+        }
+    for (int kind = 0; kind < 5; kind++) {               /* winding on whatever happens lands the small ones and snaps on the big ones; with care all of them come up */
+        int blunt = 0, care = 0;
+        for (int how = 0; how < 2; how++)
+            for (uint32_t s = 1; s <= 100; s++) {
+                float c = 0.0f; uint32_t ev = 0;
+                rl_new(&lg2, 0, 0, 1, 90.0f, 0, s * 2654435761u);
+                for (int k = 1; k < RL_FISH; k++) lg2.f[k].on = 1;       /* out of the way */
+                lg2.f[0].kind = (uint8_t)kind; lg2.p[0].hy = 90.0f; rl_hook(&lg2, 0, 0);
+                lg2.p[0].cpu = lg2.p[1].cpu = 0; lg2.p[1].hy = RL_TOP;
+                while (lg2.p[0].st == RA_ON && !lg2.over) {
+                    if ((c += 8.0f * STEP) >= 1.0f) { c -= 1.0f; if (!how || (lg2.p[0].run <= 0.0f && lg2.p[0].tight < 0.75f)) rl_wind(&lg2, 0, 1, 0); }
+                    ev = rl_step(&lg2);
+                }
+                if (ev & RLV_LAND) { if (how) care++; else blunt++; }
+            }
+        printf("REEL   fish of %d points: %d%% landed by winding on, %d%% with care\n", RL_PTS[kind], blunt, care);
+        CHECK(care >= 95 && (kind > 1 || blunt >= 95) && (kind != RF_CAT || blunt <= 5));
+    }
     printf("ok\n");
     return 0;
 }
