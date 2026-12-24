@@ -1,6 +1,10 @@
-# ARCADE
+# FM-ATARI
 
 Original arcade games for the M-VAVE FM-1, in the spirit of the early home consoles. They are played on the knobs, with block graphics and one square wave for sound.
+
+![The opening](arcade/docs/img/intro.png)
+
+At power-on the name lights up with a short tune; any button skips it.
 
 ## COMET
 
@@ -135,7 +139,7 @@ There is no release yet. A development build is `builds/arcade-dev.fwsc` once `s
 Settings are kept in the flash at 0xFC000, where other fm1-base firmwares may keep theirs, so those may go back to their defaults.
 
 ## Build
-ARCADE builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).
+FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).
 
     git -C ~/fm1-base pull && git -C ~/fm1-base submodule update --init --recursive
     git clone https://github.com/saeen007/FM-ATARI ~/FM-ATARI

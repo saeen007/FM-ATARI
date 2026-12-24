@@ -30,7 +30,7 @@ copy() {                                   # this repo's arcade/ into fm1-base/a
   mkdir -p "$APP"
   find "$APP" -mindepth 1 -maxdepth 1 ! -name build ! -name web -exec rm -rf {} +
   cp -r "$HERE/arcade/." "$APP/"
-  echo "synced: ARCADE $(git -C "$HERE" log -1 --format='%h %s')"
+  echo "synced: FM-ATARI $(git -C "$HERE" log -1 --format='%h %s')"
 }
 
 build() {
@@ -82,7 +82,7 @@ release() {                                # ./sync.sh release X.Y: the package,
   fi
   if gh release view "v$v" -R saeen007/FM-ATARI >/dev/null 2>&1; then echo "the release v$v exists already"
   else
-    gh release create "v$v" "$HERE/releases/arcade-$v.fwsc" -R saeen007/FM-ATARI -t "ARCADE $v" \
+    gh release create "v$v" "$HERE/releases/arcade-$v.fwsc" -R saeen007/FM-ATARI -t "FM-ATARI $v" \
        $( [ -f "$notes" ] && echo -F "$notes" || echo -n "--generate-notes" ) && echo "released v$v"
   fi
 }

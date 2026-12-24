@@ -1,5 +1,17 @@
 # the shell and its games in the host simulator
-wait 2600
+# the name lights up with its tune, then the title page
+expect intro 1
+wav intro.wav
+wait 500
+shot intro_half.png
+wait 500
+shot intro.png
+wait 700
+wavstop
+expect peak_db_min -30
+expect intro 2
+expect state 0
+wait 900
 expect state 0
 expect cart 0
 shot comet.png
@@ -261,7 +273,12 @@ expect cart 0
 tap PLAY
 wait 100
 power
-wait 1500
+wait 300
+tap PLAY
+wait 200
+expect intro 2
+expect state 0
+wait 1000
 expect state 0
 expect cart 0
 expect opt1 1

@@ -1,8 +1,8 @@
-# ARCADE build settings (fm1-base tools/build.py)
+# FM-ATARI's build settings (fm1-base tools/build.py)
 name = "ARCADE"
 id_prefix = "FM-1_272233"      # "ARCADE" on a phone keypad: dev FM-1_27223300, releases FM-1_272233XXYYZZ
 usb_manufacturer = "saeen007"
-usb_product = "ARCADE FM-1"
+usb_product = "FM-ATARI"
 o2 = []
 words = "words.tsv"
 # the site and firmware.json

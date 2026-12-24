@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * ARCADE for the M-VAVE FM-1: the shell the games run in. A title page for each game (SELECT turns through them) with
+ * FM-ATARI for the M-VAVE FM-1: the shell the games run in. A title page for each game (SELECT turns through them) with
  * its settings on K1..K4, PLAY to start and pause, HOME to go back, the sound, the drawing and the saved settings.
  * Part of the unity build (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in scope. */
 #include "cart.h"
@@ -106,12 +106,14 @@ void app_panic(void)
     tone_level = 0.0f;
 }
 
-void app_init(void) { settings_load(); }
 
 /* =============================================================== the state === */
 enum { ST_TITLE, ST_PLAY, ST_PAUSE, ST_OVER };
 #define NDIRTY 24
+#define INTRO_MS 1500u                   /* the name lighting up at power-on, a note a letter */
 static struct {
+    uint8_t intro, notes;                /* 0 not yet, 1 showing, 2 done; the letters lit */
+    uint32_t intro_at;
     uint8_t st, all, won, tune;          /* all: draw the whole screen; the last game's end, and its tune's next note */
     uint8_t nd;
     int16_t d[NDIRTY][4];                /* the parts of the screen to draw */
@@ -257,7 +259,7 @@ static void input(void)
     (void)plat_enc(EN_PRESET);
 }
 
-void app_input_only(void) { input(); }
+void app_input_only(void) { if (ui.intro != 1u) input(); }
 
 /* ================================================================ drawing === */
 /* Everything is rectangles. The parts that changed are drawn again, each on a small canvas: ox, oy is its corner. */
@@ -361,11 +363,42 @@ static void dirty(int32_t x, int32_t y, int32_t w, int32_t h)
     ui.d[ui.nd++][3] = (int16_t)h;
 }
 
+static void intro_scene(int lit)         /* the firmware's name; the letters from `lit` on still dark */
+{
+    static const uint16_t INK[8] = {RGB(255, 200, 60), RGB(255, 200, 60), GREY, RGB(255, 130, 60), RGB(255, 90, 90),
+                                    RGB(205, 120, 255), RGB(110, 170, 255), RGB(120, 235, 225)};
+    static const char NAME[] = APP_NAME;
+    for (int i = 0; NAME[i]; i++) {
+        char t[2] = {NAME[i], 0};
+        blocks(12 + i * 28, 96, 7, t, i < lit ? INK[i & 7] : RGB(38, 38, 48));
+        if (i < lit) bar(12 + i * 28, 140, 21, 4, INK[i & 7]);
+    }
+    if (lit >= 8) centred(120, 160, 2, "GAMES FOR THE KNOBS", GREY);
+}
+
+void app_splash(void)                    /* before anything runs: the same screen, unlit */
+{
+    ox = 0;
+    oy = 0;
+    cv_begin(240, 120, C_BLACK);
+    intro_scene(0);
+    cv_blit(0, 0);
+    oy = 120;
+    cv_begin(240, 120, C_BLACK);
+    intro_scene(0);
+    cv_blit(0, 120);
+}
+
 static void piece(int32_t x, int32_t y, int32_t w, int32_t h)   /* this part of the screen, drawn */
 {
     ox = x;
     oy = y;
     cv_begin((uint32_t)w, (uint32_t)h, C_BLACK);
+    if (ui.intro == 1u) {
+        intro_scene(ui.notes);
+        cv_blit((uint32_t)x, (uint32_t)y);
+        return;
+    }
     cart->scene();
     if (ui.st == ST_TITLE) menu();
     if (ui.st == ST_PAUSE) sign("PAUSED", "PLAY OR HOME");
@@ -409,8 +442,42 @@ static void end_tune(uint32_t now)       /* up for a win, down for a loss */
     ui.tune_at = now + 120u;
 }
 
+/* the name and its tune, once a power-on. False when it is over, or a button cuts it short */
+static int intro(uint32_t now)
+{
+    static const uint16_t NOTE[8] = {262, 392, 0, 330, 494, 440, 587, 784};
+    uint32_t ms = now - ui.intro_at, n;
+    if (ui.intro != 1u)
+        return 0;
+    if (ms >= INTRO_MS || plat_buttons() & ~ui.btn) {
+        ui.intro = 2;
+        ui.all = 1;
+        ui.btn = plat_buttons();         /* (that press starts nothing) */
+        ui.last = now;
+        return 0;
+    }
+    n = ms < 150u ? 0u : (ms - 150u) / 85u + 1u;         /* (the output has come up by then) */
+    if (n > 8u) n = 8u;
+    if (n != ui.notes) {
+        ui.notes = (uint8_t)n;
+        if (NOTE[n - 1u]) tone(NOTE[n - 1u], n == 8u ? 420u : 70u);
+        whole();
+    }
+    return 1;
+}
+
+void app_init(void)                      /* once a power-on, before app_ui_init */
+{
+    settings_load();
+    ui.intro = ui.notes = 0;
+}
+
 void app_ui_init(void)
 {
+    if (!ui.intro) {                     /* (the platform calls this again after a restore) */
+        ui.intro = 1;
+        ui.intro_at = plat_ms();
+    }
     ui.last = plat_ms();
     ui.btn = plat_buttons();
     title();
@@ -419,6 +486,14 @@ void app_ui_init(void)
 void app_frame(void)
 {
     uint32_t now, ms;
+    if (ui.intro == 1u) {
+        now = plat_ms();
+        if (ann_on() && ann_where())
+            ann_say(ui.spoken, 0, ANN_NOW);
+        ann_tick(now);
+        if (intro(now))
+            return;
+    }
     input();
     now = plat_ms();
     ms = now - ui.last;
@@ -443,6 +518,7 @@ void app_frame(void)
 int app_expect(const char *what, int *got)
 {
     if (!strcmp(what, "state")) *got = ui.st;            /* 0 title, 1 play, 2 pause, 3 over */
+    else if (!strcmp(what, "intro")) *got = ui.intro;
     else if (!strcmp(what, "cart")) *got = set.cart;
     else if (!strncmp(what, "opt", 3)) *got = opt(what[3] - '1');   /* opt1 .. opt4 */
     else if (!strcmp(what, "stale")) {                   /* pixels the piecemeal drawing left wrong */
