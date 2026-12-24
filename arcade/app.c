@@ -110,7 +110,7 @@ static struct {
     uint8_t st, all, won, tune;          /* all: draw the whole screen; the last game's end, and its tune's next note */
     uint8_t nd;
     int16_t d[NDIRTY][4];                /* the parts of the screen to draw */
-    uint32_t last, btn, keys, turned[4], tune_at, msg_until;
+    uint32_t last, btn, keys, turned[5], tune_at, msg_until;
     const char *line, *under;            /* how the game ended */
     char msg[2][24];                     /* the platform's messages */
     char spoken[64];                     /* what a screen reader that starts listening hears */
@@ -235,6 +235,9 @@ static void input(void)
         set_dirty = 1;
         tone(392, 16);
         title();
+    } else if (d && ui.st == ST_PLAY) {
+        cart->knob(KNOB_SEL, d, now - ui.turned[KNOB_SEL] < 30u);
+        ui.turned[KNOB_SEL] = now;
     }
     for (int k = 0; k < 4; k++) {
         if ((d = plat_enc(EN_K1 + k)) == 0)

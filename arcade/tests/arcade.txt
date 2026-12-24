@@ -14,7 +14,7 @@ expect pad0 120
 turn K1 3
 wait 200
 expect pad0 93
-turn K3 -2
+turn SELECT -2
 wait 200
 expect pad0 111
 key 0 down
@@ -44,9 +44,12 @@ wait 50
 tap PLAY
 wait 100
 expect store_writes 1
-turn K1 3
-turn K4 -3
+shot comet_two.png
+expect stale 0
+turn SELECT 3
+turn K1 -3
 turn K2 5
+turn K4 5
 wait 300
 expect pad0 93
 expect pad1 147

@@ -11,6 +11,8 @@
 #define KEY_R1 (1u << 24)
 #define KEY_R2 (1u << 26)
 
+#define KNOB_SEL 4
+
 typedef struct {                         /* a setting on the title page, on knob K1..K4; no name: that knob has none */
     const char *name;                    /* 7 letters at most, as are its values */
     uint8_t n, def;                      /* how many values, and the first one chosen */
@@ -23,7 +25,7 @@ typedef struct {
     opt_t opt[4];
     void (*start)(int demo);             /* a new game; demo: the title page's, which plays itself */
     void (*step)(float dt);              /* dt seconds go by (50 ms at most) */
-    void (*knob)(int k, int32_t d, int fast);   /* K1..K4 (0..3) turned d detents, + clockwise */
+    void (*knob)(int k, int32_t d, int fast);   /* K1..K4 (0..3) or SELECT (KNOB_SEL) turned d detents, + clockwise */
     void (*changes)(void);               /* note what the screen should show now, and dirty() what differs */
     void (*scene)(void);                 /* draw all of it, as noted by the last changes() */
     int (*expect)(const char *what, int *got);   /* the simulator's checks */

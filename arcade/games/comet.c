@@ -5,7 +5,7 @@
 enum { CO_PLAYERS, CO_LEVEL, CO_POINTS, CO_SUN };
 #define NTAIL 4
 static comet_t cg;
-static struct { int32_t x[NTAIL], y[NTAIL], pad[2], sun; uint8_t on, s[2]; uint32_t tail_at; } cv;
+static struct { int32_t x[NTAIL], y[NTAIL], pad[2], sun; uint8_t on, s[2], hint; uint32_t tail_at; } cv;
 static uint8_t c_demo;
 static float c_owed;
 
@@ -57,9 +57,9 @@ static void comet_step(float dt)
 
 static void comet_knob(int k, int32_t d, int fast)
 {
-    if (opt(CO_PLAYERS) && k != 0 && k != 3)
-        return;                          /* two players: K1 and K4; one: any of the four. Clockwise is up */
-    co_move(&cg, opt(CO_PLAYERS) && k == 3, -9.0f * (float)d * (fast ? 1.6f : 1.0f));
+    if (opt(CO_PLAYERS) && k != KNOB_SEL && k != 0)
+        return;                          /* two players: SELECT left, K1 right; one: any of the five. Clockwise is up */
+    co_move(&cg, opt(CO_PLAYERS) && k == 0, -9.0f * (float)d * (fast ? 1.6f : 1.0f));
 }
 
 static void comet_changes(void)
@@ -71,6 +71,11 @@ static void comet_changes(void)
         cv.s[0] = cg.score[0];
         cv.s[1] = cg.score[1];
         if (!c_demo) dirty(36, 8, 168, 20);
+    }
+    {   /* two players: whose knob is whose, until the first comet flies */
+        uint8_t hint = !c_demo && opt(CO_PLAYERS) && cg.wait > 0.0f && !cg.score[0] && !cg.score[1];
+        if (hint != cv.hint) dirty(30, 180, 180, 10);
+        cv.hint = hint;
     }
     if (s != cv.sun) {
         dirty(104, (s < cv.sun ? s : cv.sun) - 16, 32, 32 + (s < cv.sun ? cv.sun - s : s - cv.sun));
@@ -125,6 +130,10 @@ static void comet_scene(void)
         num(t, cv.s[1]);
         blocks(200 - blocks_w(t, 4), 8, 4, t, C_OR);
     }
+    if (cv.hint) {
+        blocks(34, 180, 2, "SELECT", C_CY);
+        blocks(206 - blocks_w("K1", 2), 180, 2, "K1", C_OR);
+    }
     if (cv.on)
         for (i = NTAIL - 1; i >= 0; i--) {
             int32_t r = 4 - i;
@@ -154,6 +163,6 @@ static int comet_expect(const char *what, int *got)
 
 static const cart_t COMET_CART = {
     "COMET", RGB(255, 200, 60),
-    {{"PLAYERS", 2, 0, {"1", "2"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
+    {{"VERSUS", 2, 0, {"FM-1", "PLAYER"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
      {"POINTS", 4, 1, {"3", "7", "11", "15"}}, {"SUN", 3, SUN_STILL, {"STILL", "DRIFT", "OFF"}}},
     comet_start, comet_step, comet_knob, comet_changes, comet_scene, CART_EXPECT(comet_expect)};

@@ -12,10 +12,11 @@ Two shields bat a comet back and forth, and the sun in the middle bends its path
 |---|---|---|
 | PLAY | Start | Pause and carry on |
 | HOME | | Back to the title page |
-| K1 | PLAYERS: 1 or 2 | The left shield; clockwise is up |
-| K2 | LEVEL: EASY, NORMAL, HARD | One player: also your shield |
-| K3 | POINTS to win: 3, 7, 11, 15 | One player: also your shield |
-| K4 | SUN: STILL, DRIFT, OFF | Two players: the right shield. One player: also your shield |
+| SELECT | | Two players: the **left** shield. Against the FM-1: your shield. Clockwise is up |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** shield. Against the FM-1: your shield |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your shield |
+| K3 | POINTS to win: 3, 7, 11, 15 | Against the FM-1: also your shield |
+| K4 | SUN: STILL, DRIFT, OFF | Against the FM-1: also your shield |
 | Lowest two white keys | | The left shield: down, up |
 | Highest two white keys | | Two players: the right shield: down, up. One player: also your shield |
 | MASTER | Volume | Volume |
