@@ -178,6 +178,27 @@ Two spinning tops on a round table that shrinks. Shove the other one over the ed
 - The longer the wind-up, the harder the shove, but a top that is winding up is slow, and is thrown further when it is hit.
 - The table starts to shrink after 5 seconds. On ICE the tops slide on.
 
+## TANDEM
+
+*In the code, and in the next version.*
+
+![TANDEM's title page](arcade/docs/img/tandem.png) ![In the cave](arcade/docs/img/tandem_play.png)
+
+Two players on the same side. Two moles in propeller hats carry a plank of eggs through a cave, one at each end. Alone, the FM-1 carries the other end. The best score is kept.
+
+| Control | On the title page | While carrying |
+|---|---|---|
+| SELECT | Change game | A crew of two: the **left** end up and down. With the FM-1: yours. Clockwise is up |
+| K1 | CREW: FM-1 or PLAYER | A crew of two: the **right** end. With the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | With the FM-1: also your end |
+| K3, K4 | | With the FM-1: also your end |
+| Lowest two white keys | | The left end down, up |
+| Highest two white keys | | A crew of two: the right end down, up. With the FM-1: also yours |
+
+- On a sloping plank the eggs roll, and one that rolls off is lost. So is one each time a mole or the plank touches rock. With no eggs left it is over.
+- A grub is 10 points, for either mole. An egg on a leaf is 15 and one more to carry, five at most: meet it with the plank.
+- Each burrow is 20 points for every egg still on the plank, and the cave goes faster after it.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

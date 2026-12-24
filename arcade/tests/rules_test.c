@@ -8,6 +8,7 @@
 #include "../games/brood_rules.h"
 #include "../games/echo_rules.h"
 #include "../games/sumo_rules.h"
+#include "../games/tandem_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -21,6 +22,7 @@ int main(void)
     static brood_t b;
     static echo_t e;
     static sumo_t u;
+    static tandem_t n;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -334,6 +336,40 @@ int main(void)
           v[k] = u.p[0].vx;
       }
       CHECK(v[1] > v[0] * 1.8f && v[1] > 130.0f); }
+    for (int lv = 0; lv < 3; lv++) {                     /* two careful carriers get a long way; a level plank always fits */
+        double cols = 0, pts = 0; int rolls = 0, hits = 0, legs = 0, lo = 1 << 30;
+        for (uint32_t s = 1; s <= 200; s++) {
+            tn_new(&n, 28.0f, 236.0f, 3, lv, s * 2654435761u);
+            while (!n.over && tn_col(n.top) < 1500) {
+                uint32_t ev = tn_step(&n);
+                rolls += !!(ev & NEV_ROLL); hits += !!(ev & NEV_HIT); legs += !!(ev & NEV_LEG);
+                CHECK(n.ne <= TN_EGGS);
+                if (tn_col(n.top) != tn_col(n.top - 0.3f)) {
+                    int t = 0, b = 999;
+                    for (int c = tn_col(n.top + TN_XL - 8.0f); c <= tn_col(n.top + TN_XR + 8.0f); c++) {
+                        int q = c % TN_NCOL;
+                        CHECK(n.cb[q] - n.ct[q] >= 50);
+                        if (n.ct[q] > t) t = n.ct[q];
+                        if (n.cb[q] < b) b = n.cb[q];
+                    }
+                }
+            }
+            cols += tn_col(n.top); pts += n.points;
+            if (tn_col(n.top) < lo) lo = tn_col(n.top);
+        }
+        printf("TANDEM %-6s the FM-1 at both ends goes %.0f columns (at least %d), %.0f points; %.1f eggs roll off, %.1f lost to rock\n", N[lv], cols / 200, lo, pts / 200, rolls / 200.0, hits / 200.0);
+        CHECK(cols / 200 > 250 && legs > 200);
+    }
+    tn_new(&n, 28.0f, 236.0f, 0, 1, 3);                  /* level, the eggs stay; tilted, they roll to the low end and off */
+    for (int i = 0; i < 700; i++) tn_step(&n);
+    CHECK(n.ne == 3 && u_abs(n.e[0].s + 18.0f) < 1.0f);
+    tn_move(&n, 1, 30.0f);
+    for (int i = 0; i < 150; i++) tn_step(&n);
+    CHECK(n.e[0].v > 5.0f && n.e[2].s > 19.0f);
+    { uint32_t ev = 0; for (int i = 0; i < 700; i++) ev |= tn_step(&n); CHECK(ev & NEV_ROLL); }
+    tn_new(&n, 28.0f, 236.0f, 0, 1, 3);                  /* hands off: the cave takes every egg */
+    for (int i = 0; i < 60000; i++) tn_step(&n);
+    CHECK(n.over && !n.ne);
     printf("ok\n");
     return 0;
 }
