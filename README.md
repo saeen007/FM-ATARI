@@ -156,6 +156,28 @@ Two owls on facing cliffs. One calls a tune, and the other sings it back. The le
 | K3 | HEARTS: 1, 3, 5 |
 | K4 | KEYS: WHITE only, or ALL |
 
+## SUMO
+
+*In the code, and in the next version.*
+
+![SUMO's title page](arcade/docs/img/sumo.png) ![A round](arcade/docs/img/sumo_play.png)
+
+Two spinning tops on a round table that shrinks. Shove the other one over the edge.
+
+| Control | On the title page | While playing |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** top steers. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** top steers. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your top |
+| K3 | WINS: 2, 3 or 5 rounds | Against the FM-1: also your top |
+| K4 | TABLE: WOOD or ICE | Against the FM-1: also your top |
+| Lowest two white keys | | The left shove: hold to wind it up, let go to dart |
+| Highest two white keys | | Two players: the right shove. Against the FM-1: also yours |
+
+- A top always drifts the way it points, so keep steering.
+- The longer the wind-up, the harder the shove, but a top that is winding up is slow, and is thrown further when it is hit.
+- The table starts to shrink after 5 seconds. On ICE the tops slide on.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

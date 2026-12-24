@@ -305,6 +305,50 @@ expect state 3
 expect hearts0 0
 tap HOME
 wait 50
+# SUMO, two players: SELECT and K1 steer, a pair of keys winds up each shove
+turn SELECT 1
+wait 5000
+expect cart 7
+shot sumo.png
+turn K1 1
+wait 100
+tap PLAY
+wait 600
+shot sumo_start.png
+wait 900
+expect state 1
+expect phase 1
+turn SELECT 2
+turn K1 -2
+turn K3 5
+wait 200
+expect head0 120
+expect head1 240
+key 0 down
+key 26 down
+wait 400
+expect wind0 >30
+expect wind1 >30
+shot sumo_wind.png
+key 0 up
+key 26 up
+wait 60
+expect wind0 0
+wait 1500
+shot sumo_two.png
+tap HOME
+wait 50
+# alone, hands off: it drifts over the edge, and the FM-1 wins
+turn K1 -1
+tap PLAY
+wait 9000
+shot sumo_play.png
+wait 170000
+expect state 3
+expect right 3
+shot sumo_over.png
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0

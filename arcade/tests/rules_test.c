@@ -7,6 +7,7 @@
 #include "../games/drone_rules.h"
 #include "../games/brood_rules.h"
 #include "../games/echo_rules.h"
+#include "../games/sumo_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -19,6 +20,7 @@ int main(void)
     static drone_t d;
     static brood_t b;
     static echo_t e;
+    static sumo_t u;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -297,6 +299,41 @@ int main(void)
       while (e.st != EK_ANSWER) ec_step(&e);             /* nobody calls: the FM-1 fills it in */
       for (int i = 0; i < e.n; i++) CHECK(e.tune[i] < 12); }
     printf("ECHO   ok\n");
+    for (int ice = 0; ice < 2; ice++)
+        for (int lv = 0; lv < 3; lv++) {                 /* every match ends; the sides are even; bumps decide most rounds */
+            int left = 0, rounds = 0, bumps = 0, both = 0; double secs = 0;
+            for (uint32_t s = 1; s <= 300; s++) {
+                su_new(&u, 98.0f, 1, 1, lv, 3, ice, s * 2654435761u);
+                for (long n = 0; u.st != SK_OVER; n++) {
+                    uint32_t ev = su_step(&u);
+                    CHECK(n < 400000);
+                    CHECK(u_abs(u.p[0].x) < 900.0f && u_abs(u.p[1].y) < 900.0f && u.r >= 0.0f && u.clock < 66.0f);
+                    bumps += !!(ev & SEV_BUMP);
+                    if (ev & SEV_FALL) { rounds++; secs += u.clock; both += u.p[0].off && u.p[1].off; }
+                }
+                CHECK(u.score[u.win - 1] == 3 && u.score[2 - u.win] < 3);
+                left += u.win == 1;
+            }
+            printf("SUMO   %-6s %s: a round lasts %.0f s with %.1f bumps; left wins %d of 300, both out %d times\n", N[lv], ice ? "ice " : "wood", secs / rounds, (double)bumps / rounds, left, both);
+            CHECK(left > 100 && left < 200 && bumps > rounds);
+        }
+    { int won = 0;                                       /* hands off loses: it drifts over the edge by itself */
+      for (uint32_t s = 1; s <= 50; s++) { su_new(&u, 98.0f, 0, 1, 0, 2, 0, s * 77u); while (u.st != SK_OVER) su_step(&u); won += u.win == 1; }
+      CHECK(won < 15); }
+    su_new(&u, 98.0f, 0, 0, 1, 3, 0, 3);                 /* head to head in the middle: that ends too */
+    { uint32_t ev = 0; for (int i = 0; i < 17500; i++) ev |= su_step(&u); CHECK(ev & SEV_FALL); }
+    { float v[2];                                        /* a longer wind-up darts faster */
+      for (int k = 0; k < 2; k++) {
+          su_new(&u, 98.0f, 0, 0, 1, 3, 0, 3);
+          while (u.st != SK_FIGHT) su_step(&u);
+          u.p[1].x = 500.0f; u.p[1].off = 0; u.r0 = 2000.0f;
+          u.p[0].trig = 1;
+          for (int i = 0; i < (k ? 230 : 40); i++) su_step(&u);
+          u.p[0].trig = 0;
+          CHECK(su_step(&u) & SEV_DART);
+          v[k] = u.p[0].vx;
+      }
+      CHECK(v[1] > v[0] * 1.8f && v[1] > 130.0f); }
     printf("ok\n");
     return 0;
 }
