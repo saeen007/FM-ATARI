@@ -87,6 +87,25 @@ One player. A round drum of 12 columns turns in front of you, and pieces of colo
 - An ember (orange) melts every cell of the colour it lands on.
 - Every 30 cells melted turn the HEAT up, and the glass falls faster.
 
+## DRONE
+
+![DRONE's title page](arcade/docs/img/drone.png) ![In the tunnels](arcade/docs/img/drone_play.png)
+
+One player, from an idea of Junaid Syed's. A drone flies on by itself through narrow forking tunnels. Turn it, slide it, and take the gold: there is some in every tunnel, and at every dead end. All of it taken ends the round, and the next tunnels are bigger. Touch a wall and the drone is wrecked. The best score is kept.
+
+| Control | On the title page | While flying |
+|---|---|---|
+| SELECT | Change game | Turn the drone; clockwise is clockwise |
+| K1 | LEVEL: EASY, NORMAL, HARD | Slide it left and right |
+| K2 | DRONES: 1, 3, 5 | |
+| K3, K4 | | The same as SELECT and K1, further apart |
+| Lowest and highest two white keys | | Fly backwards, and forwards again |
+
+- HARD is faster, in narrower tunnels.
+- The dots show the way it is going: green forwards, red backwards.
+- The map at the bottom right shows the tunnels flown, gold where some was left behind, and dimly the forks not tried yet.
+- A nugget is 10 points, and a round 50 times its number. The next drone starts at the nearest fork.
+
 ## Install
 There is no release yet. A development build is `builds/arcade-dev.fwsc` once `sync.sh build` has pushed one. **Not tested on an FM-1 yet: back up your firmware first, and use it at your own risk.**
 Settings are kept in the flash at 0xFC000, where other fm1-base firmwares may keep theirs, so those may go back to their defaults.

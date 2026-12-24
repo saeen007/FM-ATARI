@@ -47,6 +47,7 @@ static void say(const char *a, const char *b);                  /* to a screen r
 static void game_over(const char *line, const char *under, int won);   /* the end: 14 letters, 28 letters, the tune */
 static uint32_t best(uint32_t score);                           /* keeps the best score, and returns it */
 static void dirty(int32_t x, int32_t y, int32_t w, int32_t h);  /* this part of the screen changed */
+static int32_t ox, oy;                                          /* the part being drawn: its corner (cv_w, cv_h its size) */
 /* drawing, in scene() only: screen coordinates, clipped to the part being drawn */
 static void bar(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c);
 static void sprite(int32_t x, int32_t y, int32_t s, const uint16_t *rows, int32_t w, int32_t h, int flip, uint16_t c);

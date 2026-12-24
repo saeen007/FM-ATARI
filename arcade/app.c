@@ -9,9 +9,10 @@
 #include "games/moths.c"
 #include "games/trench.c"
 #include "games/kiln.c"
+#include "games/drone.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
-static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART};
+static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -259,7 +260,6 @@ void app_input_only(void) { input(); }
 
 /* ================================================================ drawing === */
 /* Everything is rectangles. The parts that changed are drawn again, each on a small canvas: ox, oy is its corner. */
-static int32_t ox, oy;
 static void bar(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c) { cv_rect(x - ox, y - oy, w, h, c); }
 
 /* rows of w bits, the highest bit leftmost, s pixels a bit; flip: mirrored */

@@ -4,6 +4,7 @@
 #include "../games/moths_rules.h"
 #include "../games/trench_rules.h"
 #include "../games/kiln_rules.h"
+#include "../games/drone_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -13,6 +14,7 @@ int main(void)
     moths_t m;
     static trench_t t;
     static kiln_t k;
+    static drone_t d;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -137,6 +139,48 @@ int main(void)
     ki_new(&k, 0, 4, 8);                                 /* twelve turns of the drum is all the way round */
     for (int i = 0; i < 12; i++) CHECK(ki_spin(&k, 1));
     CHECK(k.p.c == 0);
+    for (int lv = 0; lv < 3; lv++) {
+        double secs[10] = {0}; int wrecks = 0, dead = 0, backs = 0;
+        for (uint32_t s = 1; s <= 40; s++) {             /* the pilot clears ten rounds: every bit of gold can be reached */
+            long n = 0;
+            dr_new(&d, lv, 200, s * 2654435761u);
+            while (d.round < 10 && n < 4000000) {
+                uint8_t was = d.back;
+                dr_pilot(&d);
+                backs += d.back != was;
+                if (d.st == DS_FLY) secs[d.round] += STEP;
+                wrecks += !!(dr_step(&d) & DEV_CRASH);
+                if (d.st == DS_FLY) CHECK(dr_tile(&d, (int)d.x / DR_TILE, (int)d.y / DR_TILE) == DT_FLOOR);
+                n++;
+            }
+            CHECK(d.round == 10);
+            for (int i = 0; i < d.nn; i++) dead += dr_ends(&d, i) == 1;
+            CHECK((d.nx[d.nn - 1] + 40.0f) / DR_TILE < DR_MAP && (d.ny[d.nn - 1] + 40.0f) / DR_TILE < DR_MAP);
+            CHECK(d.ne <= DR_EDGES && d.ng <= DR_GOLD);
+        }
+        printf("DRONE  %-6s a round takes the pilot %.0f s (1st), %.0f s (5th), %.0f s (10th); %d wrecks in 400 rounds; %.0f dead ends in the last\n",
+               N[lv], secs[0] / 40, secs[4] / 40, secs[9] / 40, wrecks, dead / 40.0);
+        CHECK(backs > 400 && wrecks < 20);
+    }
+    { uint32_t ev = 0;                                   /* hands off: it flies into a wall. One drone: the end */
+      dr_new(&d, 1, 1, 6);
+      for (int i = 0; i < 10000; i++) ev |= dr_step(&d);
+      CHECK((ev & DEV_END) && d.st == DS_OVER); }
+    { float x, y;                                        /* there and back; a slide goes sideways */
+      dr_new(&d, 1, 3, 6);
+      while (d.st == DS_HOVER) dr_step(&d);
+      x = d.x; y = d.y;
+      for (int i = 0; i < 125; i++) dr_step(&d);
+      CHECK((d.x - x) * (d.x - x) + (d.y - y) * (d.y - y) > 200.0f);
+      dr_back(&d);
+      for (int i = 0; i < 205; i++) dr_step(&d);
+      CHECK((d.x - x) * (d.x - x) + (d.y - y) * (d.y - y) < 60.0f && d.drones == 3);
+      dr_new(&d, 1, 3, 6);
+      while (d.st == DS_HOVER) dr_step(&d);
+      d.a = d.want = 0.0f; x = d.x;
+      dr_slide(&d, 10.0f);
+      for (int i = 0; i < 60; i++) dr_step(&d);
+      CHECK(u_abs(d.x - x - 10.0f) < 0.5f); }
     printf("ok\n");
     return 0;
 }
