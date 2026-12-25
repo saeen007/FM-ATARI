@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-six games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER and DOORS. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-seven games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS and FOOTY. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -534,6 +534,27 @@ A game Junaid Syed played as a child. A house has three doors, and across the ya
 - **Guard:** the knob steers. Touch a child who is out, and you change places.
 - A point for every crossing, from the line to a door or from a door to the line.
 - If nobody runs for 7 seconds, or after 20 seconds in any case, you change places too.
+
+## FOOTY
+
+![FOOTY's title page](arcade/docs/img/footy.png) ![Both take aim](arcade/docs/img/footy_play.png)
+
+From an idea of Junaid Syed's: set shots at an Australian rules goal. A koala and an emu kick at the same time, each in a half of the screen, from the same spot and in the same wind. For two players, or one against the FM-1.
+
+| Control | On the title page | In the game |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** one aims. Against the FM-1: you do |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** one aims. Against the FM-1: you do |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also aims |
+| K3 | KICKS: 5, 10, 15 | Against the FM-1: also aims |
+| Two lowest white keys | | The left one: hold for power, let go to kick |
+| Two highest white keys | | The right one, the same. Against the FM-1: also yours |
+
+- Between the two tall posts is a goal, 6 points. Between a tall one and a short one, or off a tall one, is a behind, 1 point.
+- Nothing tells you the wind: look at the flags on the tall posts, the leaves and the clouds, and trust your gut. A limp flag is a breeze, one that stands straight out is a gale. Aim against it. The harder the kick, the less it is blown about.
+- The green part of the bar is far enough, the red part is too hard: the ball goes anywhere. On HARD there is no green, the wind is stronger, and it comes from all sides.
+- You have 12 seconds for a kick.
+- The score at the end is as they write it: goals, behinds, points.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**

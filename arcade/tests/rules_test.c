@@ -26,6 +26,7 @@
 #include "../games/tow_rules.h"
 #include "../games/glider_rules.h"
 #include "../games/doors_rules.h"
+#include "../games/footy_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -55,6 +56,7 @@ int main(void)
     static tow_t tw;
     static glide_t gl;
     static yard_t yd;
+    static foot_t ft;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -1050,6 +1052,55 @@ int main(void)
         ev = 0;
         for (i = 0; i < 2000 && yd.st == DOK_RUN; i++) ev |= do_step(&yd);
         CHECK((ev & DOV_SLOW) && yd.score[0] == 2);
+    }
+    for (int lv = 0; lv < 3; lv++) {                     /* FOOTY: even; the wind matters, and can always be beaten */
+        static double was;
+        double cpu = 0, plain = 0, good = 0;
+        int left = 0;
+        uint32_t by[2];
+        for (uint32_t s = 1; s <= 300; s++) {
+            ft_new(&ft, 1, 1, lv, 10, s * 2654435761u);
+            for (long q = 0; ft.st != FTK_OVER; q++) { ft_step(&ft, by); CHECK(q < 60000); }
+            for (int i = 0; i < 2; i++) CHECK(ft.p[i].points == 6 * ft.p[i].goals + ft.p[i].behinds);
+            cpu += ft.p[0].points;
+            left += ft.p[0].points > ft.p[1].points ? 2 : ft.p[0].points == ft.p[1].points;
+            for (int m = 0; m < 2; m++) {
+                ft_new(&ft, 0, 1, lv, 10, s * 2654435761u);
+                while (ft.st != FTK_OVER) {
+                    boot_t *p = &ft.p[0];
+                    if (ft.st == FTK_AIM && p->st == FTP_AIM) {
+                        float w = u_clamp(ft_need(&ft) + 0.08f, 0.0f, 0.84f);
+                        if (m && p->hold == 0.0f) { p->a = 0.0f; ft_turn(&ft, 0, (int)(-ft_side(&ft, 0.0f, ft_speed(w), ft.far) / ft.far * 57.3f)); }
+                        p->key = ft.t < 11.0f && p->hold < w * FT_FULL;
+                    }
+                    ft_step(&ft, by);
+                }
+                *(m ? &good : &plain) += ft.p[0].points;
+            }
+        }
+        printf("FOOTY %-6s: the FM-1 kicks %.1f of 60; straight at it %.1f, against the wind %.1f; left takes %d of 600\n", N[lv], cpu / 300, plain / 300, good / 300, left);
+        CHECK(good / 300 > 56 && good > plain * 1.15 && cpu > was && left > 240 && left < 360);
+        was = cpu;
+    }
+    {   /* between the tall ones 6, beside them 1, off a tall one 1, else nothing; too soft falls short; too late is nothing */
+        static const struct { float side; int how, points; } WAY[5] = {{0.0f, FTR_GOAL, 6}, {-5.0f, FTR_BEHIND, 1}, {3.2f, FTR_POST, 1}, {12.0f, FTR_WIDE, 0}, {9.6f, FTR_WIDE, 0}};
+        uint32_t by[2];
+        for (int i = 0; i < 7; i++) {
+            ft_new(&ft, 0, 0, 1, 1, 5u);
+            ft.wind = 0.0f; ft.far = 30.0f;
+            ft_step(&ft, by);
+            ft.p[0].a = i < 5 ? WAY[i].side / 30.0f * 57.3f : 0.0f;
+            if (i < 6) { ft.p[0].key = 1; while (ft.p[0].hold < (i == 5 ? 0.1f : 0.5f) * FT_FULL) ft_step(&ft, by); }
+            ft.p[0].key = 0;
+            while (ft.st != FTK_OVER) ft_step(&ft, by);
+            CHECK(ft.p[0].how == (i < 5 ? WAY[i].how : i == 5 ? FTR_SHORT : FTR_LATE) && ft.p[0].points == (i < 5 ? WAY[i].points : 0));
+        }
+        ft_new(&ft, 0, 0, 1, 1, 5u);
+        ft_turn(&ft, 0, 99); CHECK(ft.p[0].a == FT_AIM);
+        ft.p[0].key = 1;                                 /* held all the way: it goes by itself, and wild */
+        ft_step(&ft, by); ft.p[0].key = 0; ft_step(&ft, by); ft.p[0].key = 1;
+        for (int i = 0; i < 500; i++) ft_step(&ft, by);
+        CHECK(ft.p[0].st != FTP_AIM && ft.p[0].wild);
     }
     printf("ok\n");
     return 0;

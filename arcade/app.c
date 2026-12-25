@@ -31,10 +31,11 @@
 #include "games/tow.c"
 #include "games/glider.c"
 #include "games/doors.c"
+#include "games/footy.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
 static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART, &ECHO_CART, &SUMO_CART, &TANDEM_CART,
-                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART, &HARPOON_CART, &REEL_CART, &ORBIT_CART, &FORGE_CART, &YARN_CART, &HOOPS_CART, &PUCK_CART, &SLUGGER_CART, &TAG_CART, &TOW_CART, &GLIDER_CART, &DOORS_CART};
+                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART, &HARPOON_CART, &REEL_CART, &ORBIT_CART, &FORGE_CART, &YARN_CART, &HOOPS_CART, &PUCK_CART, &SLUGGER_CART, &TAG_CART, &TOW_CART, &GLIDER_CART, &DOORS_CART, &FOOTY_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
