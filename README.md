@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-four games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG and TOW. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-five games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW and GLIDER. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -492,6 +492,27 @@ A helicopter with a rope. Fetch the load, fly it over the sea, the town, the can
 - Crates are strong, cakes break easily, pianos are heavy. A load that hits something hard is broken, and one in the sea is lost.
 - You may land and touch walls, but not fast, and not in the sea. After a crash a new helicopter comes.
 - To stop a load from swinging, follow it: tilt a little the way it swings.
+
+## GLIDER
+
+![GLIDER's title page](arcade/docs/img/glider.png) ![Over the roofs](arcade/docs/img/glider_play.png)
+
+A paper plane over a city at night, without an engine. Down is speed, speed is height, and the warm air over the chimneys is the rest. Alone it is how far you get; against the FM-1, or with two players and half the screen each, the farthest wins.
+
+| Control | On the title page | In the air |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** one's nose, clockwise is up. Else: yours |
+| K1 | VERSUS: SOLO, FM-1 or PLAYER | Two players: the **right** one's nose. Else: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD. The harder, the colder: fewer warm chimneys, and weaker | Alone, or against the FM-1: also the nose |
+| K3 | PLANES: 1, 3, 5. Your best is kept for 3 | The same |
+| Two lowest white keys | | The left one blows at the plane |
+| Two highest white keys | | The right one, the same. Else: also yours |
+
+- Let alone, the plane glides, slowly down. Dive to get fast, then pull up to turn the speed into height.
+- Over a chimney with sparks the air is warm and rises. The slower you fly through it, the more it lifts.
+- Too slow, and the nose drops until there is speed again.
+- A blow is a push from behind. The white bar is your breath: full again after 7 seconds, or at once with a lantern.
+- Where a plane comes down, the next one is thrown. The dots in the sky show your best, or where the other one ended.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**

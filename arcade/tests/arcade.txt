@@ -1041,6 +1041,47 @@ wait 4000
 shot tow_solo.png
 tap HOME
 wait 50
+# GLIDER, two players: a knob each for the nose, a key each to blow
+turn SELECT 1
+wait 5000
+expect cart 24
+shot glider.png
+turn K1 2
+tap PLAY
+wait 600
+expect intro 2
+expect phase 0
+wait 2600
+expect phase 1
+turn SELECT 2
+turn K1 -1
+wait 60
+expect nose0 12
+expect nose1 9
+expect breath0 100
+key 24 down
+wait 300
+expect breath1 <10
+expect breath0 100
+key 24 up
+wait 500
+shot glider_two.png
+tap HOME
+wait 50
+# against the FM-1, one plane each, doing nothing: it flies farther
+turn K1 -1
+turn K3 -1
+tap PLAY
+wait 9000
+shot glider_a.png
+wait 60000
+expect state 3
+expect far1 >40
+shot glider_over.png
+tap HOME
+wait 50
+turn K1 -1
+turn K3 1
 turn SELECT 1
 wait 50
 expect cart 0

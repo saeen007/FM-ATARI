@@ -24,6 +24,7 @@
 #include "../games/slugger_rules.h"
 #include "../games/tag_rules.h"
 #include "../games/tow_rules.h"
+#include "../games/glider_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -51,6 +52,7 @@ int main(void)
     static court_t ct;
     static tag_t tg;
     static tow_t tw;
+    static glide_t gl;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -972,6 +974,36 @@ int main(void)
         for (int i = 0; i < 700; i++) { tw.p[1].lift = tw.p[1].vy > 0.0f; tw_step(&tw, by); }
         CHECK(tw.p[1].down <= 0.0f);
         tw_tilt(&tw, 1, 99); CHECK(tw.p[1].lean == TW_LEAN);
+    }
+    for (int lv = 0; lv < 3; lv++) {                     /* GLIDER: flown well it goes far, let alone not; and it always comes down in the end */
+        double m = 0, idle = 0, far = 0; int left = 0, stuck = 0; uint32_t by[2];
+        for (uint32_t s = 1; s <= 40; s++) {
+            float t = 0.0f;
+            gl_new(&gl, 0, 1, 0, lv, 1, s * 2654435761u);
+            for (; gl.st != GLK_OVER && t < 900.0f; t += STEP) { gl_step(&gl, by); CHECK(gl.p[0].h > -8.0f && gl.p[0].h <= GL_TOP && gl.p[0].v < 220.0f); }
+            stuck += t >= 900.0f;
+            m += gl_metres(&gl.p[0]); if (gl_metres(&gl.p[0]) > far) far = gl_metres(&gl.p[0]);
+            gl_new(&gl, 0, 0, 0, lv, 1, s * 2654435761u);
+            for (t = 0.0f; gl.st != GLK_OVER; t += STEP) { gl_step(&gl, by); CHECK(t < 900.0f); }
+            idle += gl_metres(&gl.p[0]);
+            gl_new(&gl, 1, 1, 1, lv, 3, s * 2654435761u);
+            for (t = 0.0f; gl.st != GLK_OVER; t += STEP) { gl_step(&gl, by); CHECK(t < 3000.0f); }
+            left += gl.win == 1 ? 2 : !gl.win;
+            CHECK(!gl.win || (gl.win == 1) == (gl_metres(&gl.p[0]) > gl_metres(&gl.p[1])));
+        }
+        printf("GLIDER %-6s: %.0f metres a plane (%.0f the farthest), let alone %.0f; left takes %d of 80 points\n", N[lv], m / 40, far, idle / 40, left);
+        CHECK(!stuck && m > idle * 2.0 && idle / 40 > 25 && idle / 40 < 200 && left > 22 && left < 58);
+    }
+    {   /* a blow is speed, and needs its breath back; a nose held high stalls; the last of the planes ends it */
+        uint32_t by[2], ev = 0; float v;
+        gl_new(&gl, 0, 0, 0, 1, 1, 9u);
+        while (gl.st == GLK_READY) gl_step(&gl, by);
+        gl_step(&gl, by);
+        v = gl.p[0].v; gl.p[0].key = 1; gl_step(&gl, by); CHECK((by[0] & GLV_BLOW) && gl.p[0].v > v + 30.0f);
+        gl.p[0].key = 0; gl_step(&gl, by); gl.p[0].key = 1; gl_step(&gl, by); CHECK(!(by[0] & GLV_BLOW));
+        gl_tilt(&gl, 0, 99); CHECK(gl.p[0].nose == GL_UP);
+        while (gl.st != GLK_OVER) { gl_step(&gl, by); ev |= by[0]; }
+        CHECK((ev & GLV_STALL) && (ev & GLV_DOWN) && gl.p[0].planes == 0);
     }
     printf("ok\n");
     return 0;
