@@ -756,20 +756,22 @@ int main(void)
           hb_turn(&ct, 0, (float)(int)(to / HB_CLICK + (to > 0.0f ? 0.5f : -0.5f)));
           d = p->need;
           CHECK(d <= HB_LINE + 2.0f && (d > HB_LINE) == p->three);
-          p->key = 0; hb_step(&ct, by);
+          p->key = 0;
+          while (!hb_ready(p)) hb_step(&ct, by);
+          hb_step(&ct, by);
           p->key = 1;
           if (n % 4 == 3) { for (int q = 0; q < 20; q++) hb_step(&ct, by); }
           else if (n % 4 < 2) while (hb_reach(p->hold) < d) hb_step(&ct, by);
           if (n % 4 != 2) p->key = 0;
-          for (int q = 0; q < 800 && p->pose >= 0.45f; q++) { hb_step(&ct, by); late += !!(by[0] & HBV_LATE); }
-          CHECK(p->pose < 0.45f);
+          for (int q = 0; q < 800 && p->pose >= HB_DOWN; q++) { hb_step(&ct, by); late += !!(by[0] & HBV_LATE); }
+          CHECK(p->pose < HB_DOWN);
           for (int q = 0; q < 300; q++) {
-              if (q > 10 && p->pose >= 0.45f && p->clock < 2.9f) p->clock = 2.9f;
+              if (q > 10 && p->pose >= HB_DOWN && p->clock < 2.9f) p->clock = 2.9f;
               hb_step(&ct, by);
               if (by[0] & HBV_IN) { if (n % 4 < 2) in++; else if (n % 4 == 3 && d > 50.0f) weak++; }
           }
           p->key = 0; hb_step(&ct, by);
-          while (p->pose < 0.45f) hb_step(&ct, by);
+          while (p->pose < HB_DOWN) hb_step(&ct, by);
       }
       printf("HOOPS  dead on: %d of 100 in; %d let go by the clock; %d weak ones in\n", in, late, weak);
       CHECK(in >= 99 && late >= 50 && weak == 0); }

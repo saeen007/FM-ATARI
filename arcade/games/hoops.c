@@ -56,7 +56,7 @@ static void hoops_step(float dt)
         if (two) hc.p[1].key = (k & (KEY_R1 | KEY_R2)) != 0u;
         for (int s = 0; s <= two; s++) {
             const shooter_t *p = &hc.p[s];
-            if (p->hold > 0.0f && p->pose >= 0.45f && now - hb_hum > 60u) {      /* the power, rising */
+            if (p->hold > 0.0f && hb_ready(p) && now - hb_hum > 60u) {      /* the power, rising */
                 hb_hum = now;
                 beep((s ? 260u : 200u) + (uint32_t)(u_clamp(p->hold / HB_FULL, 0.0f, 1.0f) * 420.0f), 22);
             }
@@ -87,51 +87,44 @@ static void hoops_changes(void)
 
 static const uint16_t HB_INK[2] = {RGB(70, 220, 235), RGB(255, 150, 50)};
 
-static void hb_player(int s, int32_t y0)         /* a kangaroo and an emu, from behind */
+static void hb_part(int32_t x, int32_t y, float a, float u, float v, int32_t r, uint16_t c)      /* a round piece, so far ahead and to the right */
 {
-    static const uint16_t FUR[2] = {RGB(196, 132, 84), RGB(104, 82, 66)}, DARK[2] = {RGB(146, 92, 56), RGB(68, 52, 44)};
+    float hs = dr_sin(a), hc = -dr_cos(a);
+    sumo_disc(x + (int32_t)(hs * u - hc * v + 100.5f) - 100, y + (int32_t)(hc * u + hs * v + 100.5f) - 100, r, c);
+}
+
+static void hb_player(int s, int32_t y0)         /* a kangaroo and an emu, from above, facing where they aim */
+{
+    typedef struct { int8_t u, v, r, c; } part_t;
+    static const part_t ROO[12] = {{-17, 0, 2, 1}, {-14, 0, 2, 1}, {-10, 0, 3, 1}, {-3, 0, 8, 0}, {6, 7, 3, 0}, {6, -7, 3, 0}, {0, 0, 7, 2}, {4, 5, 2, 1}, {4, -5, 2, 1}, {9, 0, 5, 0}, {13, 0, 3, 0}, {15, 0, 1, 3}};
+    static const part_t EMU[12] = {{-11, 3, 3, 1}, {-11, -3, 3, 1}, {-9, 0, 4, 1}, {-3, 0, 9, 0}, {1, 8, 3, 1}, {1, -8, 3, 1}, {0, 0, 7, 2}, {7, 0, 3, 4}, {10, 0, 2, 4}, {13, 0, 3, 1}, {16, 0, 1, 5}, {13, 0, 1, 3}};
+    static const uint16_t FUR[2] = {RGB(236, 184, 124), RGB(176, 140, 112)}, DARK[2] = {RGB(190, 134, 82), RGB(120, 92, 74)};
     const shooter_t *p = &hc.p[s];
-    int up = p->pose < 0.45f, held = !up && p->hold > 0.0f;
-    int32_t x = (int32_t)(p->x + 0.5f), y = y0 + (int32_t)(p->y + 0.5f), jump = up ? (int32_t)(dr_sin(p->pose / 0.45f * 180.0f) * 9.0f) : 0, low = held ? 3 : 0;
-    bar(x - 9, y - 1, 18, 3, RGB(120, 78, 44));          /* the shadow */
-    y -= jump;
-    if (s) {                                             /* the emu */
-        bar(x - 5, y - 7 + low, 2, 7 - low, RGB(150, 140, 130));
-        bar(x + 3, y - 7 + low, 2, 7 - low, RGB(150, 140, 130));
-        bar(x - 6, y - 1, 4, 2, RGB(150, 140, 130));
-        bar(x + 2, y - 1, 4, 2, RGB(150, 140, 130));
-        bar(x - 9, y - 18 + low, 18, 11, FUR[1]);
-        bar(x - 7, y - 20 + low, 14, 3, FUR[1]);
-        for (int32_t i = 0; i < 6; i++) bar(x - 9 + i * 3, y - 8 + low + i % 2, 2, 3, DARK[1]);
-        bar(x - 7, y - 18 + low, 14, 9, HB_INK[1]);
-        bar(x - 2, y - 30 + low, 4, 11, RGB(96, 116, 150));
-        bar(x - 4, y - 34 + low, 8, 5, DARK[1]);
-        bar(x - 1, y - 36 + low, 2, 2, DARK[1]);
-    } else {                                             /* the kangaroo */
-        bar(x - 2, y - 7, 5, 6, DARK[0]);
-        bar(x - 1, y - 2, 10, 3, DARK[0]);
-        bar(x - 8, y - 9 + low, 5, 9 - low, FUR[0]);
-        bar(x + 3, y - 9 + low, 5, 9 - low, FUR[0]);
-        bar(x - 7, y - 20 + low, 14, 13, FUR[0]);
-        bar(x - 6, y - 20 + low, 12, 9, HB_INK[0]);
-        bar(x - 5, y - 28 + low, 10, 8, FUR[0]);
-        bar(x - 6, y - 35 + low, 4, 8, FUR[0]);
-        bar(x + 2, y - 35 + low, 4, 8, FUR[0]);
-        bar(x - 5, y - 34 + low, 2, 5, DARK[0]);
-        bar(x + 3, y - 34 + low, 2, 5, DARK[0]);
-    }
-    blocks(x - 2, y - 16 + low, 1, s ? "1" : "7", C_BLACK);
-    if (up) { bar(x - 9, y - 31, 3, 13, FUR[s]); bar(x + 6, y - 31, 3, 13, FUR[s]); }
-    else { bar(x + 7, y - 22 + low, 3, 8, FUR[s]); }
+    const part_t *q = s ? EMU : ROO;
+    int up = p->pose < HB_DOWN, run = !up && p->run < HB_RUN;
+    float k = run ? p->run / HB_RUN : 1.0f, a = p->a, px, py;
+    int32_t x, y, big = up ? (int32_t)(dr_sin(p->pose / HB_DOWN * 180.0f) * 2.4f) : 0;
+    k = k * k * (3.0f - 2.0f * k);
+    px = p->fx + (p->x - p->fx) * k;
+    py = p->fy + (p->y - p->fy) * k;
+    if (run) a = dr_face(p->x - p->fx, p->y - p->fy) + dr_sin(p->run * 1400.0f) * 8.0f;          /* off to the next spot */
+    x = (int32_t)(px + 0.5f);
+    y = y0 + (int32_t)(py + 0.5f);
+    sumo_disc(x + 2 + big * 2, y + 3 + big * 3, 9, RGB(20, 34, 62));
+    for (int i = 0; i < 12; i++) hb_part(x, y, a, q[i].u, q[i].v, q[i].r + 1 + big / 2, C_BLACK);
+    for (int i = 0; i < 12; i++) hb_part(x, y, a, q[i].u, q[i].v, q[i].r + big / 2, q[i].c == 0 ? FUR[s] : q[i].c == 1 ? DARK[s] : q[i].c == 2 ? HB_INK[s] : q[i].c == 3 ? C_BLACK : q[i].c == 4 ? RGB(110, 150, 200) : RGB(250, 210, 90));
+    blocks(x - 1, y - 2, 1, s ? "1" : "7", C_BLACK);
+    if (!up) hb_part(x, y, a, 11.0f, 7.0f, 4, RGB(110, 48, 16));                                 /* the ball, at its side */
+    if (!up) hb_part(x, y, a, 11.0f, 7.0f, 3, RGB(248, 136, 48));
 }
 
 static void hb_ball(int32_t x, int32_t y, int32_t r, int hot)
 {
-    if (hot) { sumo_disc(x, y + 1, r + 2, RGB(255, 90, 30)); bar(x - 2, y - r - 4 - (int32_t)(hb_drawn / 50u % 3u), 4, 5, RGB(255, 210, 80)); }
-    sumo_disc(x, y, r, RGB(156, 72, 22));
-    sumo_disc(x, y, r - 1, RGB(238, 126, 44));
-    bar(x - r + 1, y, r * 2 - 1, 1, RGB(110, 48, 16));
-    bar(x, y - r + 1, 1, r * 2 - 1, RGB(110, 48, 16));
+    if (hot) sumo_disc(x, y, r + 2 + (int32_t)(hb_drawn / 60u & 1u), RGB(255, 210, 70));
+    sumo_disc(x, y, r, RGB(120, 52, 16));
+    sumo_disc(x, y, r - 1, RGB(248, 136, 48));
+    bar(x - r + 1, y, r * 2 - 1, 1, RGB(120, 52, 16));
+    bar(x, y - r + 1, 1, r * 2 - 1, RGB(120, 52, 16));
 }
 
 static void hoops_scene(void)
@@ -139,22 +132,18 @@ static void hoops_scene(void)
     int32_t y0 = hb_demo ? 8 : 38, hx = (int32_t)HB_X, hy = y0 + (int32_t)HB_Y, i, x, y, r, wag;
     char t[8];
     int cheer = hc.swish < 0.7f;
-    bar(0, 0, 240, 240, RGB(206, 146, 88));              /* the boards */
-    for (i = 0; i < 12; i++) {
-        bar(i * 20, 0, 1, 240, RGB(182, 122, 70));
-        for (y = 0; y < 3; y++) bar(i * 20, i * 37 % 60 + y * 84, 20, 1, RGB(182, 122, 70));
-    }
-    bar(0, 0, 240, y0 + 8, RGB(34, 30, 52));             /* the crowd */
+    bar(0, 0, 240, 240, RGB(38, 62, 108));               /* the court */
+    for (i = 0; i < 12; i++) bar(i * 20, 0, 1, 240, RGB(46, 72, 122));
+    bar(0, 0, 240, y0 + 8, RGB(24, 22, 38));             /* the crowd, from above: shoulders and heads */
     for (i = 0; i < 34; i++) {
         static const uint16_t HAT[6] = {RGB(214, 90, 90), RGB(90, 160, 214), RGB(232, 196, 90), RGB(130, 190, 110), RGB(180, 120, 200), RGB(220, 220, 226)};
-        x = i % 17 * 15 - (i / 17) * 7;
-        y = y0 - 15 + i / 17 * 11 - (cheer && (hb_drawn / 90u + (uint32_t)i) & 1u ? 4 : 0);
-        bar(x, y, 8, 7, i % 4 ? RGB(226, 182, 144) : RGB(142, 98, 70));
-        bar(x, y - 2, 8, 3, HAT[i % 6]);
-        bar(x - 2, y + 7, 12, 6, HAT[(i + 2) % 6]);
+        x = i % 17 * 15 - (i / 17) * 7 + 3;
+        y = y0 - 13 + i / 17 * 11 - (cheer && (hb_drawn / 90u + (uint32_t)i) & 1u ? 3 : 0);
+        bar(x - 5, y - 1, 11, 5, HAT[(i + 2) % 6]);
+        sumo_disc(x, y, 3, i % 4 ? i % 3 ? RGB(92, 62, 44) : RGB(222, 180, 90) : HAT[i % 6]);
     }
     bar(0, y0 + 6, 240, 4, RGB(240, 232, 214));          /* the back line, the paint, the three-point line */
-    bar(hx - 32, y0 + 10, 64, 78, RGB(180, 74, 58));
+    bar(hx - 32, y0 + 10, 64, 78, RGB(30, 104, 128));
     for (i = 0; i < 2; i++) bar(hx - 33 + i * 64, y0 + 10, 2, 78, RGB(240, 232, 214));
     bar(hx - 33, y0 + 87, 66, 2, RGB(240, 232, 214));
     for (i = -20; i <= 20; i++) bar(hx + (int32_t)(dr_sin(4.5f * (float)i) * 24.0f) - 1, y0 + 88 + (int32_t)(dr_cos(4.5f * (float)i) * 20.0f) - 1, 2, 2, RGB(240, 232, 214));
@@ -163,57 +152,68 @@ static void hoops_scene(void)
     for (int s = 0; s < 2; s++) {                        /* the spot, the aim */
         const shooter_t *p = &hc.p[s];
         float ux = dr_sin(p->a), uy = -dr_cos(p->a);
+        int run = p->pose >= HB_DOWN && p->run < HB_RUN;
+        if (p->pose < HB_DOWN || hc.buzzed) continue;
         x = (int32_t)(p->x + 0.5f);
         y = y0 + (int32_t)(p->y + 0.5f);
-        sumo_disc(x, y, 12, HB_INK[s]);
-        sumo_disc(x, y, 10, p->three ? RGB(250, 210, 80) : RGB(206, 146, 88));
-        if (p->pose < 0.45f || hc.buzzed) continue;
-        if (p->three) blocks(x - 3, y + 14, 2, "3", C_BLACK);
-        for (i = 3; i < 11; i++) bar(x + (int32_t)(ux * (float)(i * 5)) - 1, y + (int32_t)(uy * (float)(i * 5)) - 1, i > 8 ? 4 : 3, i > 8 ? 4 : 3, i & 1 ? C_WHITE : C_BLACK);
+        if (run) {                                       /* this is where: a ring closing in, and a flash */
+            r = 14 + (int32_t)((1.0f - p->run / HB_RUN) * 26.0f);
+            for (i = 0; i < 36; i++) bar(x + (int32_t)(dr_sin(10.0f * (float)i) * (float)r) - 1, y - (int32_t)(dr_cos(10.0f * (float)i) * (float)r) - 1, 3, 3, hb_drawn / 70u & 1u ? C_WHITE : HB_INK[s]);
+        }
+        sumo_disc(x, y, 16, HB_INK[s]);
+        sumo_disc(x, y, 14, p->three ? RGB(150, 116, 30) : RGB(38, 62, 108));
+        if (p->three) blocks(x < 120 ? x + 20 : x - 26, y - 5, 2, "3", RGB(255, 214, 80));
+        for (i = 4; i < 12; i++) bar(x + (int32_t)(ux * (float)(i * 5)) - 1, y + (int32_t)(uy * (float)(i * 5)) - 1, i > 9 ? 4 : 3, i > 9 ? 4 : 3, i & 1 ? C_WHITE : HB_INK[s]);
         if (p->hold > 0.0f && (hb_demo || !opt(HB_LEVEL))) {     /* EASY: where it will come down */
             float d = hb_reach(p->hold);
             for (i = 0; i < 12; i++) bar(x + (int32_t)(ux * d + dr_sin(30.0f * (float)i) * 7.0f) - 1, y + (int32_t)(uy * d - dr_cos(30.0f * (float)i) * 7.0f) - 1, 3, 3, HB_INK[s]);
         }
     }
-    bar(hx - 27, hy - 27, 54, 23, RGB(120, 124, 140));   /* the board, the ring behind, the net */
-    bar(hx - 25, hy - 25, 50, 19, RGB(244, 246, 250));
-    bar(hx - 10, hy - 19, 20, 12, RGB(220, 70, 54));
-    bar(hx - 8, hy - 17, 16, 10, RGB(244, 246, 250));
-    bar(hx - 11, hy - 3, 22, 3, RGB(196, 74, 24));
+    bar(hx - 28, hy - 20, 56, 6, C_BLACK);               /* the board, edge on; the arm; the ring and its net, from above */
+    bar(hx - 27, hy - 19, 54, 4, RGB(244, 246, 250));
+    bar(hx - 9, hy - 16, 18, 2, RGB(220, 70, 54));
+    bar(hx - 3, hy - 14, 6, 4, RGB(250, 106, 38));
+    wag = hc.swish < 0.45f ? (int32_t)(dr_sin(hc.swish * 1600.0f) * 2.0f) : 0;
+    sumo_disc(hx, hy, 11, RGB(18, 34, 62));
+    for (i = 0; i < 12; i++) {
+        float in = 6.0f + (hc.swish < 0.3f ? 2.0f : 0.0f);
+        for (r = 0; r < 4; r++) {
+            float at = 10.0f + (in - 10.0f) * (float)r / 3.0f, turn = 30.0f * (float)i + (float)(r * (i & 1 ? 9 : -9));
+            bar(hx + (int32_t)(dr_sin(turn) * at) + wag * r / 3, hy - (int32_t)(dr_cos(turn) * at), 1, 1, RGB(214, 220, 232));
+        }
+        bar(hx + (int32_t)(dr_sin(30.0f * (float)i) * in) + wag, hy - (int32_t)(dr_cos(30.0f * (float)i) * in), 2, 2, C_WHITE);
+    }
+    for (int s = 0; s < 2; s++)                          /* a ball in the net is under the ring */
+        for (i = 0; i < HB_BALLS; i++) if (hc.p[s].b[i].on && hc.p[s].b[i].how == HB_IN) hb_ball(hx, hy, 6 - (int32_t)(hc.p[s].b[i].t * 9.0f), 0);
+    for (i = 0; i < 48; i++) bar(hx + (int32_t)(dr_sin(7.5f * (float)i) * 11.0f) - 1, hy - (int32_t)(dr_cos(7.5f * (float)i) * 11.0f) - 1, 3, 3, RGB(255, 112, 40));
     for (int s = 0; s < 2; s++) if (hc.p[s].y < hc.p[!s].y) hb_player(s, y0);
     for (int s = 1; s >= 0; s--) if (hc.p[s].y >= hc.p[!s].y) hb_player(s, y0);
-    for (int s = 0; s < 2; s++)                          /* the balls */
+    for (int s = 0; s < 2; s++)                          /* the balls: nearer the eye the higher they are, their shadows farther off */
         for (i = 0; i < HB_BALLS; i++) {
             const hball_t *b = &hc.p[s].b[i];
             float u = b->t / (b->len > 0.0f ? b->len : 1.0f), rise;
-            if (!b->on) continue;
+            if (!b->on || b->how == HB_IN) continue;
             if (b->how == HB_FLY) {
-                rise = (1.0f - u) * 32.0f + u * (1.0f - u) * 4.0f * (34.0f + 120.0f * (b->len - 0.5f));
+                rise = u * (1.0f - u) * 4.0f * (3.0f + 6.0f * (b->len - 0.5f));
                 x = (int32_t)(b->x0 + (b->x1 - b->x0) * u);
                 y = y0 + (int32_t)(b->y0 + (b->y1 - b->y0) * u);
-                if (b->end == 4 || u < 0.7f) bar(x - 4, y, 8, 2, RGB(150, 98, 54));
-                hb_ball(x, y - (int32_t)rise, 6 - (int32_t)(u * 1.5f), hc.p[s].streak >= 3);
-            } else if (b->how == HB_IN) hb_ball(hx, hy + (int32_t)(b->t * b->t * 220.0f) + 2, 5, 0);
-            else hb_ball((int32_t)(b->x1 + b->dx * b->t), y0 + (int32_t)(b->y1 + b->dy * b->t - (b->end == 3 ? 60.0f * b->t * (0.6f - b->t) * 3.0f : 0.0f)), 5, 0);
+                sumo_disc(x + (int32_t)(rise * 2.0f) + 1, y + (int32_t)(rise * 3.0f) + 1, 5, RGB(20, 34, 62));
+                hb_ball(x, y, 5 + (int32_t)(rise + 0.5f), hc.p[s].streak >= 3);
+            } else hb_ball((int32_t)(b->x1 + b->dx * b->t), y0 + (int32_t)(b->y1 + b->dy * b->t), 6 - (int32_t)(b->t * 3.0f), 0);
         }
-    wag = hc.swish < 0.45f ? (int32_t)(dr_sin(hc.swish * 1600.0f) * 3.0f) : 0;
-    for (i = 0; i < 5; i++) {
-        for (r = 0; r < 5; r++) bar(hx - 9 + i * 4 + (2 - i) * r / 2 + wag * r / 4, hy + 2 + r * 3 + (hc.swish < 0.3f ? r / 2 : 0), 2, 2, (r + i) & 1 ? C_WHITE : RGB(206, 206, 214));
-    }
-    bar(hx - 11, hy, 22, 3, RGB(250, 106, 38));          /* the ring in front */
     if (!hb_demo && !hc.buzzed)
-        for (int s = 0; s < 2; s++) {                    /* the shot clock over a head, the power beside it */
+        for (int s = 0; s < 2; s++) {                    /* the shot clock under a player, the power beside it */
             const shooter_t *p = &hc.p[s];
             int32_t w = (int32_t)(u_clamp(p->clock / hc.limit, 0.0f, 1.0f) * 26.0f), h = (int32_t)(u_clamp(p->hold / HB_FULL, 0.0f, 1.0f) * 36.0f);
-            if (p->pose < 0.45f) continue;
+            if (!hb_ready(p)) continue;
             x = (int32_t)p->x;
             y = y0 + (int32_t)p->y;
-            bar(x - 14, y - 44, 28, 5, C_BLACK);
-            bar(x - 13, y - 43, w, 3, p->clock < 1.0f && hb_drawn / 90u & 1u ? RGB(255, 60, 50) : C_WHITE);
-            r = x < 120 ? x - 23 : x + 15;
-            bar(r, y - 38, 8, 40, C_BLACK);
-            bar(r + 1, y + 1 - h, 6, h, h > 30 ? RGB(255, 80, 60) : h > 17 ? RGB(255, 206, 70) : RGB(110, 230, 130));
-            for (i = 1; i < 4; i++) bar(r + 1, y + 1 - i * 9, 6, 1, RGB(120, 120, 134));
+            bar(x - 14, y + 19, 28, 6, C_BLACK);
+            bar(x - 13, y + 20, w, 4, p->clock < 1.0f && hb_drawn / 90u & 1u ? RGB(255, 60, 50) : C_WHITE);
+            r = x < 120 ? x - 29 : x + 21;
+            bar(r, y - 19, 8, 40, C_BLACK);
+            bar(r + 1, y + 20 - h, 6, h, h > 30 ? RGB(255, 80, 60) : h > 17 ? RGB(255, 206, 70) : RGB(110, 230, 130));
+            for (i = 1; i < 4; i++) bar(r + 1, y + 20 - i * 9, 6, 1, RGB(120, 120, 134));
         }
     if (hb_demo) return;
     bar(0, 0, 240, 22, C_BLACK);

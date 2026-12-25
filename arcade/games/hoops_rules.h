@@ -17,6 +17,8 @@
 #define HB_CLICK 3.0f                    /* degrees */
 #define HB_DEEP 7.5f                     /* in: this far short or long, and to a side */
 #define HB_WIDE 6.5f
+#define HB_DOWN 0.5f                     /* after a shot, until the arms are down; then the run to the next spot, and only then the clock */
+#define HB_RUN 0.75f
 #define HB_BALLS 3                       /* a player's, in the air at once */
 enum { HB_FLY, HB_IN, HB_OUT };
 enum { HBV_SHOOT = 1, HBV_IN = 2, HBV_THREE = 4, HBV_RIM = 8, HBV_MISS = 16, HBV_LATE = 32, HBV_BUZZ = 64, HBV_END = 128, HBV_LAST = 256, HBV_BANK = 512 };
@@ -26,7 +28,7 @@ typedef struct {
     uint8_t on, how, end, three;                 /* how: HB_*; end: what will happen: the HBV_* bits / 2 */
 } hball_t;
 typedef struct {
-    float x, y, a, hold, clock, pose, think, need, miss, face;   /* hold: how long the key has been held; pose: since the shot; face: straight at the hoop; need, miss: a computer's */
+    float x, y, fx, fy, run, a, hold, clock, pose, think, need, miss, face;   /* fx, fy: the last spot; run: since it left that; hold: how long the key has been held; pose: since the shot; face: straight at the hoop; need, miss: a computer's */
     uint16_t points, shots, made;
     uint8_t cpu, key, was, three, streak, spot;
     hball_t b[HB_BALLS];
@@ -55,6 +57,9 @@ static void hb_spot(court_t *g, int s)   /* on to the next spot: the same for bo
     off = HB_CLICK * (float)(int)(5.0f + 9.0f * hb_u(&r));       /* turned away from the hoop by whole clicks: it can be hit dead on */
     if (u_rand(&r) > 0.0f) off = -off;
     if (s) { way = -way; off = -off; }
+    p->fx = p->x;
+    p->fy = p->y;
+    p->run = 0.0f;
     p->x = HB_X + way * dr_sin(a) * d;
     p->y = HB_Y + dr_cos(a) * d;
     p->face = -way * a;
@@ -83,15 +88,19 @@ static void hb_new(court_t *g, int cpu0, int cpu1, int level, float secs, float 
         p->points = p->shots = p->made = 0;
         p->key = p->streak = p->spot = 0;
         p->pose = 9.0f;
+        p->x = s ? 252.0f : -12.0f;              /* on from the sides */
+        p->y = 120.0f;
         for (int i = 0; i < HB_BALLS; i++) p->b[i].on = 0;
         hb_spot(g, s);
     }
 }
 
+static int hb_ready(const shooter_t *p) { return p->pose >= HB_DOWN && p->run >= HB_RUN; }
+
 static void hb_turn(court_t *g, int s, float clicks)
 {
     shooter_t *p = &g->p[s];
-    if (!g->buzzed && p->pose > 0.45f) p->a += clicks * HB_CLICK;
+    if (!g->buzzed && p->pose >= HB_DOWN) p->a += clicks * HB_CLICK;
 }
 
 static float hb_reach(float hold)        /* how far the ball goes */
@@ -170,9 +179,12 @@ static uint32_t hb_step(court_t *g, uint32_t by[2])
         if (p->pose < 9.0f) {
             float was = p->pose;
             p->pose += STEP;
-            if (was < 0.45f && p->pose >= 0.45f && !g->buzzed) hb_spot(g, s);     /* the arms come down, and off to the next spot */
+            if (was < HB_DOWN && p->pose >= HB_DOWN && !g->buzzed) hb_spot(g, s);     /* the arms come down, and off to the next spot */
         }
-        if (!g->buzzed && p->pose >= 0.45f) {
+        if (!g->buzzed && p->pose >= HB_DOWN && p->run < HB_RUN) {
+            p->run += STEP;
+            if (!p->key) p->was = 0;             /* (a key pressed on the way counts from the spot) */
+        } else if (!g->buzzed && hb_ready(p)) {
             int go = 0;
             if (p->cpu) hb_think(g, s);
             if (p->key && !p->was) p->hold += STEP;

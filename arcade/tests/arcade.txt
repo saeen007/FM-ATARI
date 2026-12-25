@@ -838,7 +838,9 @@ shot hoops.png
 turn K1 1
 turn K2 -1
 tap PLAY
-wait 200
+wait 300
+shot hoops_run.png
+wait 600
 expect spot0 1
 key 0 down
 wait 500
@@ -850,6 +852,7 @@ expect shots0 1
 expect shots1 0
 wait 700
 expect spot0 2
+wait 700
 wait 2400
 expect shots1 1
 wait 300
@@ -866,8 +869,8 @@ wait 1000
 shot hoops_b.png
 wait 60000
 expect state 3
-expect shots0 >15
-expect points1 >12
+expect shots0 >11
+expect points1 >8
 tap HOME
 wait 50
 # PUCK, two players: a knob steers, three keys each

@@ -400,7 +400,8 @@ From an idea of Junaid Syed's. A kangaroo and an emu shoot at one hoop, from one
 | Two highest white keys | | The right player, the same. Against the FM-1: also yours |
 
 - The longer the hold, the farther the ball: about 0.2 seconds from close in, about 0.85 from the three-point line.
-- The bar over a player is the shot clock. When it runs out the ball goes, with whatever power there is.
+- After a shot a player runs to the next spot, where a ring closes in. The aim can be turned on the way.
+- The bar under a player is the shot clock, which starts on arrival. When it runs out the ball goes, with whatever power there is.
 - A spot on the three-point line (marked 3) is worth 3, any other 2. Nobody is put farther out than that.
 - Both players get the same spots in the same order, mirrored, each at their own pace.
 - A little too long, straight on, goes in off the board. A ball already in the air when the time is up still counts.
