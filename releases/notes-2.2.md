@@ -1,4 +1,4 @@
-FM-ATARI 2.2: four new games for one or two players. That makes twenty-two original arcade games for the M-VAVE FM-1, on its own screen or a big one.
+FM-ATARI 2.2: five new games for one or two players. That makes twenty-three original arcade games for the M-VAVE FM-1, on its own screen or a big one.
 
 **Install:** download `arcade-2.2.fwsc` below and install it with the FM-1 updater, as any firmware. Back up first; use it at your own risk.
 
@@ -13,6 +13,7 @@ Plug the FM-1 in over USB and open **https://saeen007.github.io/FM-ATARI/screen/
 - **Two FM-1s:** plug in both, and each player holds one.
 
 ## New games, all for one or two players
+- **TAG:** a platypus and a quokka play tag in a house, a park, a school or a shop. Sprint while your breath lasts; whoever is caught is it.
 - **PUCK:** ice hockey, penguins against polar bears, on a rink wider than the screen.
 - **SLUGGER:** baseball on two halves of the screen. The metres are points, and the ring doubles them.
 - **HOOPS:** a kangaroo and an emu shoot at one hoop. Aim, then hold for power.

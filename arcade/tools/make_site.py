@@ -22,7 +22,7 @@ header nav a, .how a { color: var(--teal); }
 """
 HEADER = """<header>
   <h1>FM-ATARI</h1>
-  <p>Twenty-two arcade games for the M-VAVE FM-1, in your browser. Press Switch on, turn SELECT to choose a game, then press PLAY.</p>
+  <p>Twenty-three arcade games for the M-VAVE FM-1, in your browser. Press Switch on, turn SELECT to choose a game, then press PLAY.</p>
   <nav><a href="../">About</a><a href="../screen/">Big screen</a><a href="../cheatsheet.html">Cheat sheet</a><a href="https://github.com/saeen007/FM-ATARI">Source</a></nav>
 </header>"""
 HOW = """<section class="how"><h2>Playing here</h2><ul>

@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-two games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK and SLUGGER. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-three games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER and TAG. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -447,6 +447,28 @@ From an idea of Junaid Syed's. Baseball, for two players or one against the FM-1
 - The farther the ring, the more power it takes. The green part of the bar is the sweet spot, for the longest hits; in the red the ball goes up, short and anywhere.
 - The aim starts from the middle again for every pitch.
 - The pitches: PLAIN, FAST, SLOW, CURVE bends, SNAKE weaves, CHANGE slows down on its way, HEAVY speeds up.
+
+## TAG
+
+![TAG's title page](arcade/docs/img/tag.png) ![In the park](arcade/docs/img/tag_play.png)
+
+From an idea of Junaid Syed's. A platypus and a quokka play tag, for two players or one against the FM-1. One of them, by chance, is it. The most points when the time is up wins.
+
+| Control | On the title page | In the game |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** one steers. Against the FM-1: you do |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** one steers. Against the FM-1: you do |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also steers |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: also steers |
+| K4 | PLACE: HOUSE, PARK, SCHOOL, SHOP | Against the FM-1: also steers |
+| Two lowest white keys | | The left one sprints: a tap is a short burst, hold for longer |
+| Two highest white keys | | The right one, the same. Against the FM-1: also yours |
+
+- Both always run on. You steer, as in SUMO.
+- Ten points for every second of not being it. The score of the one who is it is grey.
+- Whoever is caught is it, and stands still for a moment while the other gets away.
+- A sprint uses up breath, the bar at the bottom, in 1.5 seconds; it takes 4.5 seconds to get it all back. When it has run out, let go of the key and wait for some to return.
+- Who is it runs a little faster. Sand, ponds and wet floors are slow.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**

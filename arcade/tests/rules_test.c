@@ -22,6 +22,7 @@
 #include "../games/hoops_rules.h"
 #include "../games/puck_rules.h"
 #include "../games/slugger_rules.h"
+#include "../games/tag_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -47,6 +48,7 @@ int main(void)
     static shop_t sh;
     static room_t yr;
     static court_t ct;
+    static tag_t tg;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -877,6 +879,58 @@ int main(void)
         }
         printf("SLUGGER dead on: %d of 300 in the ring; %d wild ones, %d strikes for not swinging\n", in, wild, strikes);
         CHECK(in >= 297 && wild == 150 && strikes == 150);
+    }
+    for (int m = 0; m < 4; m++) {                        /* TAG: every place is open all over, and can be won from either side */
+        static int16_t far[TG_ROWS * TG_COLS];
+        int left = 0, tags = 0, it = 0;
+        tg_new(&tg, 1, 1, 1, 90.0f, m, 1u);
+        tg_flood(&tg, tg_tile(&tg.p[0]), far);
+        for (int i = 0; i < TG_ROWS * TG_COLS; i++) CHECK(tg_solid(tg.map[i / TG_COLS][i % TG_COLS]) || far[i] < 900);
+        for (uint32_t s = 1; s <= 60; s++) {
+            tg_new(&tg, 1, 1, (int)(s % 3), 90.0f, m, s * 2654435761u);
+            it += tg.it;
+            for (long q = 0; tg.st != TK2_OVER; q++) {
+                tg_step(&tg);
+                CHECK(q < 30000 && tg_room(&tg, tg.p[0].x, tg.p[0].y) && tg_room(&tg, tg.p[1].x, tg.p[1].y));
+            }
+            CHECK(u_abs(tg.p[0].free + tg.p[1].free - 900.0f) < 2.0f);
+            left += tg.p[0].free > tg.p[1].free; tags += tg.tags;
+        }
+        printf("TAG place %d: %.1f tags in 90 s; left wins %d of 60, right starts as it in %d\n", m, tags / 60.0, left, it);
+        CHECK(left > 18 && left < 42 && it > 18 && it < 42 && tags > 240);
+    }
+    for (int lv = 0; lv < 2; lv++) {                     /* harder is better */
+        int won = 0;
+        for (uint32_t s = 1; s <= 80; s++) {
+            tg_new(&tg, 1, 1, lv, 90.0f, (int)(s % 4), s * 2654435761u);
+            tg.p[1].lv = (uint8_t)(lv + 1);
+            while (tg.st != TK2_OVER) tg_step(&tg);
+            won += tg.p[1].free > tg.p[0].free;
+        }
+        printf("TAG %s beats %s %d of 80\n", N[lv + 1], N[lv], won);
+        CHECK(won > 48);
+    }
+    {   /* a tap is a short burst, a key held is all the breath, and then none until it is let go; caught: still, then loose */
+        float x;
+        uint32_t ev = 0;
+        tg_new(&tg, 0, 0, 1, 90.0f, 2, 5u);
+        while (tg.st == TK2_READY) tg_step(&tg);
+        tg.it = 1; tg.p[0].still = 0.0f; tg.p[1].still = 50.0f;
+        tg.p[0].x = 30.0f; tg.p[0].y = 18.0f;
+        for (int i = 0; i < 100; i++) tg_step(&tg);
+        tg.p[0].key = 1; tg_step(&tg); CHECK(tg.p[0].run);
+        tg.p[0].key = 0; for (int i = 0; i < 70; i++) tg_step(&tg);
+        CHECK(tg.p[0].run);
+        for (int i = 0; i < 30; i++) tg_step(&tg);
+        CHECK(!tg.p[0].run && tg.p[0].breath > 0.7f);
+        tg.p[0].key = 1; for (int i = 0; i < 1500; i++) ev |= tg_step(&tg);
+        CHECK((ev & TGV_PUFFED) && !tg.p[0].run && tg.p[0].breath > 0.9f);
+        tg.p[0].key = 0; tg_step(&tg); tg.p[0].key = 1; tg_step(&tg); CHECK(tg.p[0].run);
+        tg.p[0].key = 0;
+        tg.p[1].still = 0.0f; tg.p[1].x = tg.p[0].x + 8.0f; tg.p[1].y = tg.p[0].y;
+        ev = tg_step(&tg); CHECK((ev & TGV_CAUGHT) && tg.it == 0 && tg.p[0].still == TG_STILL);
+        x = tg.p[0].x;
+        for (int i = 0; i < (int)(TG_STILL / STEP) - 5; i++) CHECK(!(tg_step(&tg) & TGV_CAUGHT) && tg.p[0].x == x);
     }
     printf("ok\n");
     return 0;
