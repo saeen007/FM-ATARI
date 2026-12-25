@@ -433,6 +433,29 @@ Ice hockey, penguins against polar bears, for two players or one against the FM-
 - A tackle is a burst of speed. Whoever it hits falls and loses the puck. The bar at the top shows when the next is ready.
 - A shot that points near the goal goes between the posts, towards the corner you point at.
 
+## SLUGGER
+
+*In the code, and in the next version.*
+
+![SLUGGER's title page](arcade/docs/img/slugger.png) ![In the ring](arcade/docs/img/slugger_play.png)
+
+From an idea of Junaid Syed's. Baseball, for two players or one against the FM-1: a wombat bats on the left half of the screen, an echidna on the right. Both get the same pitches at the same time. The most metres wins.
+
+| Control | On the title page | At bat |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** batter aims. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** batter aims. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD. EASY has slower pitches, and shows how far the power would send the ball | Against the FM-1: also your aim |
+| K3 | PITCHES: 5, 10, 15 | Against the FM-1: also your aim |
+| Two lowest white keys | | The left batter: hold for power, let go to swing |
+| Two highest white keys | | The right batter, the same. Against the FM-1: also yours |
+
+- The metres a ball flies are points: twice as many if it comes down in the ring, which lies somewhere else for every pitch.
+- Let go as the ball reaches the plate. Early pulls it to the left, late to the right, and either makes it shorter. Too early, too late or no swing is a strike.
+- The farther the ring, the more power it takes. The green part of the bar is the sweet spot, for the longest hits; in the red the ball goes up, short and anywhere.
+- The aim starts from the middle again for every pitch.
+- The pitches: PLAIN, FAST, SLOW, CURVE bends, SNAKE weaves, CHANGE slows down on its way, HEAVY speeds up.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

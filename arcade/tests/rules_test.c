@@ -21,6 +21,7 @@
 #include "../games/yarn_rules.h"
 #include "../games/hoops_rules.h"
 #include "../games/puck_rules.h"
+#include "../games/slugger_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -47,6 +48,7 @@ int main(void)
     static room_t yr;
     static court_t ct;
     static rink_t rk;
+    static park_t bp;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -840,6 +842,42 @@ int main(void)
       CHECK((ev & IHV_PASS) && rk.keeps < 0);
       for (int i = 0; i < 250 && rk.has < 0; i++) ih_step(&rk);
       CHECK(rk.has >= 0 && rk.has < 3 && rk.me[0] == rk.has); }
+    for (int lv = 0; lv < 3; lv++) {                     /* SLUGGER: even, and better on the harder levels */
+        static double was; double pts = 0; int left = 0, ties = 0, hits = 0, rings = 0; uint32_t by[2];
+        for (uint32_t s = 1; s <= 500; s++) {
+            sg_new(&bp, 1, 1, lv, 10, s * 2654435761u);
+            for (long q = 0; bp.st != BSK_OVER; q++) {
+                sg_step(&bp, by);
+                CHECK(q < 100000 && u_abs(bp.ra) >= SG_CLICK && u_abs(bp.ra) <= SG_WIDE - 2.0f && bp.rd > 50.0f && bp.rd < 130.0f);
+                for (int k = 0; k < 2; k++) { hits += !!(by[k] & SGV_HIT); rings += !!(by[k] & SGV_RING); }
+            }
+            CHECK(bp.n == 10);
+            left += bp.p[0].points > bp.p[1].points; ties += bp.p[0].points == bp.p[1].points; pts += bp.p[0].points + bp.p[1].points;
+        }
+        printf("SLUGGER %-6s: %.0f metres, %.1f hits and %.1f rings of 10; left wins %d of 500, %d draws\n", N[lv], pts / 1000, hits / 1000.0, rings / 1000.0, left, ties);
+        CHECK(left + ties / 2 > 200 && left + ties / 2 < 300 && (!lv || pts > was * 1.15));
+        was = pts;
+    }
+    {   /* every ring can be hit, whatever the pitch; the aim goes back to the middle; too much power is short; no swing is a strike; an early key does nothing */
+        int in = 0, wild = 0, strikes = 0; uint32_t by[2];
+        for (uint32_t s = 1; s <= 30; s++) {
+            sg_new(&bp, 0, 0, (int)(s % 3), 10, s * 2654435761u);
+            while (bp.st != BSK_OVER) {
+                bat_t *p = &bp.p[0], *o = &bp.p[1];
+                float pw = (bp.rd - 20.0f) / 150.0f, at = bp.st == BSK_AIM ? bp.t - SG_LOOK : bp.t;
+                if (bp.st == BSK_AIM && bp.t < 0.01f) CHECK(p->a == 0.0f && o->a == 0.0f);
+                if (bp.st == BSK_AIM && bp.t > 1.0f) while (u_abs(p->a - bp.ra) > 1.0f) sg_turn(&bp, 0, bp.ra > p->a ? 1 : -1);
+                p->key = bp.st <= BSK_PITCH && at > bp.len - pw * SG_FULL && at < bp.len;
+                o->key = bp.n & 1 ? bp.st <= BSK_PITCH && at > bp.len - 1.0f && at < bp.len : bp.st == BSK_AIM && bp.t > 0.5f && bp.t < 1.0f;
+                sg_step(&bp, by);
+                in += !!(by[0] & SGV_RING);
+                if (by[1] & SGV_WILD) { wild++; CHECK(o->far < 90.0f); }
+                strikes += !!(by[1] & SGV_MISS);
+            }
+        }
+        printf("SLUGGER dead on: %d of 300 in the ring; %d wild ones, %d strikes for not swinging\n", in, wild, strikes);
+        CHECK(in >= 297 && wild == 150 && strikes == 150);
+    }
     printf("ok\n");
     return 0;
 }
