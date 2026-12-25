@@ -18,6 +18,7 @@
 #include "../games/reel_rules.h"
 #include "../games/orbit_rules.h"
 #include "../games/forge_rules.h"
+#include "../games/yarn_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -41,6 +42,7 @@ int main(void)
     static lake_t lg2;
     static space_t sp;
     static shop_t sh;
+    static room_t yr;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -682,6 +684,45 @@ int main(void)
       sh.p[0].fire = 1;                                  /* left in the fire it burns */
       for (int q = 0; q < 300; q++) fg_step(&sh, by);
       CHECK(sh.p[0].flaws >= 1); }
+    for (int k = 1; k <= 15; k++) {                      /* YARN: every stage can be cleared, on every level, alone or together */
+        double secs = 0; int most = 0;
+        for (int lv = 0; lv < 3; lv++)
+            for (int two = 0; two < 2; two++)
+                for (uint32_t s = 1; s <= 8; s++) {
+                    yn_new(&yr, 1, two, lv, k, s * 2654435761u);
+                    while (yr.st != YK_CLEAR) {
+                        int n = 0;
+                        yr.lives = 5;
+                        yn_step(&yr);
+                        CHECK(yr.clock < 600.0f);
+                        for (int i = 0; i < YN_BALLS; i++) {
+                            const wool_t *b = &yr.b[i];
+                            if (!b->size) continue;
+                            n++;
+                            CHECK(b->x > 0.0f && b->x < YN_W && b->y > 0.0f && b->y < YN_FLOOR);
+                        }
+                        if (n > most) most = n;
+                    }
+                    secs += yr.clock;
+                }
+        printf("YARN   stage %d: %.0f s, %d balls at most\n", k, secs / 48, most);
+        CHECK(most <= 24);
+    }
+    { uint32_t ev = 0; int n = 0;                        /* a needle splits a ball in two; the smallest is caught, or winds up again */
+      yn_new(&yr, 0, 0, 1, 1, 3);
+      while (yr.st != YK_PLAY) yn_step(&yr);
+      yr.b[0].x = 60.0f; yr.b[0].y = 90.0f; yr.b[0].vx = 0.0f; yr.b[0].vy = 0.0f; yr.b[0].size = 2; yr.p[0].x = yr.p[0].want = 60.0f;
+      yn_step(&yr);
+      yr.p[0].toss = 1;
+      for (int i = 0; i < 200 && !(ev & YNV_SPLIT); i++) ev |= yn_step(&yr);
+      for (int i = 0; i < YN_BALLS; i++) n += yr.b[i].size == 1;
+      CHECK((ev & YNV_SPLIT) && n == 2 && yr.points == 4);
+      yr.p[0].x = yr.p[0].want = 200.0f; yr.p[0].safe = 99.0f; yr.b[0].vx = yr.b[1].vx = 0.0f;
+      for (ev = 0, n = 0; n < 1900; n++) ev |= yn_step(&yr);
+      CHECK((ev & YNV_WOUND) && yr.b[0].size == 2 && yr.b[1].size == 2);
+      yr.b[1].size = 0; yr.b[0].size = 1; yr.b[0].t = 0.0f; yr.b[0].x = 200.0f;
+      for (ev = 0, n = 0; n < 700; n++) ev |= yn_step(&yr);
+      CHECK((ev & YNV_CATCH) && (ev & YNV_CLEAR)); }
     printf("ok\n");
     return 0;
 }

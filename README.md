@@ -359,6 +359,28 @@ A badger and a fox race to hammer the same row of patterns out of hot iron, for 
 - Too much taken off is a flaw too. No flaws is three stars, one or two is two stars, more is one.
 - A blow that lands exactly on the line is perfect. After eight of them, throw sparks at the other smith: smoke hides their pattern for three seconds, and their iron cools.
 
+## YARN
+
+*In the code, and in the next version.*
+
+![YARN's title page](arcade/docs/img/yarn.png) ![Two cats](arcade/docs/img/yarn_play.png)
+
+Balls of wool bounce about a room, and one or two cats throw knitting needles up at them. Two players are on the same side, and share five lives.
+
+| Control | On the title page | While playing |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** cat runs. Alone: yours |
+| K1 | PLAYERS: 1 or 2 | Two players: the **right** cat runs. Alone: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Alone: also your cat |
+| K3, K4 | | Alone: also your cat |
+| Two lowest white keys | | The left cat: throw, jump |
+| Two highest white keys | | The right cat, in the same order. Alone: also yours |
+
+- A ball that is hit comes apart into two smaller ones. Catch the smallest: needles don't touch them, and after seven seconds they wind themselves up a size again.
+- A bigger ball that lands on a cat costs a life. Shelves stop needles, and balls bounce on them.
+- Points: 2 for the biggest ball, 3 for a big one, 4 for a small one, 5 for a catch, 10 for the mouse that runs past, and a bonus for each second under 50.
+- After a minute in a stage the balls get faster. Every fifth stage gives a life, up to seven.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 
