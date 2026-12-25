@@ -424,9 +424,11 @@ Ice hockey, penguins against polar bears, for two players or one against the FM-
 | Three lowest white keys | | The penguins: shoot (hold for power, let go), pass, tackle |
 | Three highest white keys | | The bears, in the same order. Against the FM-1: also yours |
 
-- You are the skater with the ring round it. The others of your side, and the goalkeepers, play by themselves. Whoever takes the puck, or is passed it, becomes yours.
+- The rink is wider than the screen, which follows the puck. The map at the top shows all of it.
+- You are the skater with the ring round it. Whoever of your side takes the puck, or is passed it, becomes yours; without the puck it is always the one nearest to it. The others play by themselves.
+- When your goalkeeper catches the puck you are the goalkeeper, for up to 4 seconds: the knob slides it from side to side, pass throws to the skater with the dotted line, shoot sends the puck hard up the ice.
 - Skaters always glide where they point, and carry their speed through a turn. Without the puck they are a little faster.
-- Without the puck, the pass key makes you another skater, the one nearest to it.
+- Without the puck, the pass key makes you another skater, for a moment at least.
 - A tackle is a burst of speed. Whoever it hits falls and loses the puck. The bar at the top shows when the next is ready.
 - A shot that points near the goal goes between the posts, towards the corner you point at.
 

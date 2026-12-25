@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * PUCK: the rules. Ice hockey, two or three skaters a side and a goalkeeper. A skater glides where it points, and ice keeps
- * what speed it has. The player of a side is one of its skaters: the one with the puck, or one near it; the others, and the
- * goalkeepers, play by themselves. Shoot (longer held, harder), pass, tackle. The most goals; a draw goes to the next goal.
+ * what speed it has. The player of a side is one of its skaters: the one with the puck, or the nearest to it; the others play
+ * by themselves. So does a goalkeeper, until it holds the puck: then it is the player. Shoot (longer held, harder), pass, tackle. The most goals; a draw goes to the next goal.
  * Units: pixels of the rink, seconds, degrees; heading 0 is up, clockwise. */
 #pragma once
 #include "../util.h"
@@ -9,13 +9,16 @@
 #include "orbit_rules.h"                 /* ob_root: 1 / the square root */
 
 #define IH_L 12.0f                       /* the boards */
-#define IH_R 228.0f
+#define IH_R 388.0f
 #define IH_T 4.0f
-#define IH_B 184.0f
-#define IH_MID 94.0f
-#define IH_BEND 30.0f                    /* the corners' */
-#define IH_MOUTH 19.0f                   /* a goal's, to each side of the middle */
+#define IH_B 240.0f
+#define IH_MID 122.0f
+#define IH_CX 200.0f
+#define IH_BEND 44.0f                    /* the corners' */
+#define IH_MOUTH 23.0f                   /* a goal's, to each side of the middle */
 #define IH_MAX 6                         /* skaters: 0..2 the left side's, 3..5 the right's */
+#define IH_KEEP 4.0f                     /* seconds a player's keeper may hold the puck */
+#define IH_REACH 36.0f                   /* how far to a side it goes with it */
 #define IH_FULL 0.7f                     /* seconds of holding, for the hardest shot */
 enum { IK2_FACE, IK2_PLAY, IK2_GOAL, IK2_OVER };
 enum { IHV_SHOT = 1, IHV_PASS = 2, IHV_HIT = 4, IHV_TAKE = 8, IHV_SAVE = 16, IHV_GOAL = 32, IHV_FACE = 64, IHV_BOARD = 128, IHV_DASH = 256, IHV_END = 512, IHV_LAST = 1024, IHV_EXTRA = 2048, IHV_SWAP = 4096 };
@@ -23,7 +26,7 @@ enum { IHV_SHOT = 1, IHV_PASS = 2, IHV_HIT = 4, IHV_TAKE = 8, IHV_SAVE = 16, IHV
 typedef struct { float x, y, vx, vy, a, want, down, dash, rest, hold, no, think, aim; uint8_t on, go; } skate_t;     /* down: lying on the ice; dash: tackling; rest: until the next tackle; hold: a shot's power; no: can't take the puck yet; go: a computer's shot */
 typedef struct {
     skate_t s[IH_MAX];
-    float px, py, pvx, pvy, ky[2], kh, time, t, extra;           /* the puck; the keepers; kh: how long a keeper has held it */
+    float px, py, pvx, pvy, ky[2], kh, time, t, kw, extra, own[2];   /* the puck; the keepers; kh: how long yet a keeper holds it; own: how long yet a player keeps the skater it has chosen */
     int8_t has, keeps, last;                                     /* the skater with the puck, the keeper with it: -1 none; last: the side that touched it last */
     uint8_t me[2], cpu[2], shoot[2], pass[2], tackle[2], pwas[2], twas[2], swas[2], goals[2], st, level, n, by, turn;      /* turn: who goes first this step: they take turns */
     uint32_t rnd;
@@ -54,24 +57,24 @@ static int ih_boards(float *x, float *y, float *vx, float *vy, float r, float ke
     if (v <= 0.0f) return 0;
     *vx -= dx * v * (1.0f + keep);
     *vy -= dy * v * (1.0f + keep);
-    return v > 40.0f;
+    return v > 50.0f;
 }
 
 static void ih_face(rink_t *g)           /* everybody to their places, the puck in the middle */
 {
-    static const float X[3] = {-20.0f, -58.0f, -46.0f}, Y[3] = {0.0f, 30.0f, -34.0f};
+    static const float X[3] = {-22.0f, -80.0f, -64.0f}, Y[3] = {0.0f, 44.0f, -48.0f};
     for (int i = 0; i < IH_MAX; i++) {
         skate_t *p = &g->s[i];
         float d = ih_side(i) ? -1.0f : 1.0f;
         p->on = (uint8_t)(i % 3 < g->n);
-        p->x = 120.0f + d * X[i % 3];
+        p->x = IH_CX + d * X[i % 3];
         p->y = IH_MID + d * Y[i % 3];
         p->vx = p->vy = p->down = p->dash = p->rest = p->hold = p->no = p->aim = 0.0f;
         p->a = p->want = d > 0.0f ? 90.0f : 270.0f;
         p->think = 0.2f * ih_u(g);
         p->go = 0;
     }
-    g->px = 120.0f;
+    g->px = IH_CX;
     g->py = IH_MID;
     g->pvx = 0.0f;
     g->pvy = 50.0f * u_rand(&g->rnd);
@@ -80,7 +83,7 @@ static void ih_face(rink_t *g)           /* everybody to their places, the puck 
     g->has = g->keeps = g->last = -1;
     g->me[0] = 0;
     g->me[1] = 3;
-    for (int s = 0; s < 2; s++) g->pwas[s] = g->twas[s] = g->swas[s] = 1;
+    for (int s = 0; s < 2; s++) g->pwas[s] = g->twas[s] = g->swas[s] = 1, g->own[s] = 0.0f;
     g->st = IK2_FACE;
     g->t = 1.2f;
 }
@@ -100,7 +103,12 @@ static void ih_new(rink_t *g, int cpu0, int cpu1, int level, float secs, int n, 
     g->t = 2.4f;
 }
 
-static void ih_turn(rink_t *g, int s, float d) { if (g->st == IK2_PLAY) g->s[g->me[s]].want += d; }
+static void ih_turn(rink_t *g, int s, float d)   /* the skater turns; a keeper with the puck slides, clockwise to its right as it looks out */
+{
+    if (g->st != IK2_PLAY) return;
+    if (g->keeps == s) g->kw += (s ? -0.35f : 0.35f) * d;
+    else g->s[g->me[s]].want += d;
+}
 
 static int ih_near(const rink_t *g, int s, float x, float y, int but)    /* the side's skater nearest to there, on its feet if it can be */
 {
@@ -146,13 +154,25 @@ static uint32_t ih_shoot(rink_t *g, int i, float hold)
 {
     skate_t *p = &g->s[i];
     int s = ih_side(i);
-    float gx = s ? IH_L : IH_R, v = 130.0f + 150.0f * u_clamp(hold / IH_FULL, 0.0f, 1.0f), c = dr_sin(p->a), way = gx - g->px, y;
+    float gx = s ? IH_L : IH_R, v = 165.0f + 165.0f * u_clamp(hold / IH_FULL, 0.0f, 1.0f), c = dr_sin(p->a), way = gx - g->px, y;
     if (c * way > 0.0f && u_abs(c) > 0.25f) {            /* towards the goal: where the skater points, helped in between the posts if it is near */
         y = g->py - dr_cos(p->a) * way / c;
         if (u_abs(y - IH_MID) < IH_MOUTH + 6.0f + u_abs(way) * 0.3f) { ih_at(g, gx, u_clamp(y, IH_MID - IH_MOUTH + 3.0f, IH_MID + IH_MOUTH - 3.0f), v); return IHV_SHOT; }
     }
     ih_loose(g, p->a, v);
     return IHV_SHOT;
+}
+
+static void ih_meet(const rink_t *g, int k, float v, float *x, float *y)     /* where a puck sent now at v meets skater k, if that goes on as it does; the ice slows the puck */
+{
+    const skate_t *m = &g->s[k];
+    float t = 0.0f, d;
+    for (int i = 0; i < 5; i++) {
+        *x = u_clamp(m->x + m->vx * t, IH_L + 14.0f, IH_R - 14.0f);
+        *y = u_clamp(m->y + m->vy * t, IH_T + 12.0f, IH_B - 12.0f);
+        d = ih_far(*x - g->px, *y - g->py) / v;
+        t = u_clamp(d * (1.0f + 0.25f * d), 0.0f, 1.8f);
+    }
 }
 
 static uint32_t ih_pass(rink_t *g, int i)        /* to the mate it points at most, a little ahead of it */
@@ -166,12 +186,41 @@ static uint32_t ih_pass(rink_t *g, int i)        /* to the mate it points at mos
     }
     if (to < 0) return 0;
     {
-        const skate_t *m = &g->s[to];
-        float t = ih_far(m->x - g->px, m->y - g->py) / 175.0f;
-        ih_at(g, m->x + m->vx * t, m->y + m->vy * t, 175.0f);
+        float x, y;
+        ih_meet(g, to, 215.0f, &x, &y);
+        ih_at(g, x, y, 215.0f);
     }
     g->me[s] = (uint8_t)to;
     return IHV_PASS;
+}
+
+static int ih_open(const rink_t *g, int s)       /* whom a keeper would throw to: near its own height, nobody close by, not too far */
+{
+    int to = s * 3;
+    float top = -1e9f;
+    for (int k = s * 3; k < s * 3 + g->n; k++) {
+        const skate_t *m = &g->s[k];
+        int foe = ih_near(g, !s, m->x, m->y, -1);
+        float free = ih_far(g->s[foe].x - m->x, g->s[foe].y - m->y), v = (free > 60.0f ? 60.0f : free) - u_abs(m->y - g->ky[s]) * 0.8f - u_abs(m->x - (s ? IH_R : IH_L)) * 0.12f - (m->down > 0.0f ? 200.0f : 0.0f);
+        if (v > top) { top = v; to = k; }
+    }
+    return to;
+}
+
+static uint32_t ih_throw(rink_t *g, int s, int hard)     /* a keeper lets the puck go */
+{
+    int to = ih_open(g, s);
+    float dx, dy, v = 195.0f, e;
+    if (hard) { dx = s ? -100.0f : 100.0f; dy = (g->ky[s] - IH_MID) * 1.6f; v = 300.0f; }        /* up the ice, to the side it stands on */
+    else { ih_meet(g, to, v, &dx, &dy); dx -= g->px; dy -= g->py; }
+    e = ob_root(dx * dx + dy * dy);
+    g->px += s ? -4.0f : 4.0f;
+    g->pvx = dx * e * v;
+    g->pvy = dy * e * v;
+    g->keeps = -1;
+    g->last = (int8_t)s;
+    if (!hard) { g->me[s] = (uint8_t)to; g->own[s] = 1.0f; }
+    return hard ? IHV_SHOT : IHV_PASS;
 }
 
 static uint32_t ih_dash(rink_t *g, int i)
@@ -180,14 +229,14 @@ static uint32_t ih_dash(rink_t *g, int i)
     if (p->rest > 0.0f || p->down > 0.0f) return 0;
     p->dash = 0.3f;
     p->rest = 2.6f;
-    p->vx = dr_sin(p->a) * 135.0f;
-    p->vy = -dr_cos(p->a) * 135.0f;
+    p->vx = dr_sin(p->a) * 160.0f;
+    p->vy = -dr_cos(p->a) * 160.0f;
     return IHV_DASH;
 }
 
 static uint32_t ih_think(rink_t *g, int i, int level)    /* a skater by itself */
 {
-    static const float LOOK[3] = {0.3f, 0.17f, 0.1f}, DARE[3] = {0.25f, 0.5f, 0.85f}, SLOP[3] = {22.0f, 11.0f, 4.0f}, FROM[3] = {80.0f, 82.0f, 78.0f}, GIVE[3] = {0.1f, 0.18f, 0.18f};
+    static const float LOOK[3] = {0.3f, 0.17f, 0.1f}, DARE[3] = {0.25f, 0.5f, 0.85f}, SLOP[3] = {22.0f, 11.0f, 4.0f}, FROM[3] = {90.0f, 96.0f, 94.0f}, GIVE[3] = {0.1f, 0.18f, 0.18f};
     skate_t *p = &g->s[i];
     int s = ih_side(i), foe = ih_near(g, !s, p->x, p->y, -1), mate;
     float d = s ? -1.0f : 1.0f, gx = s ? IH_L : IH_R, home = s ? IH_R : IH_L, tx, ty, fx = g->s[foe].x - p->x, fy = g->s[foe].y - p->y, near = ih_far(fx, fy);
@@ -212,15 +261,15 @@ static uint32_t ih_think(rink_t *g, int i, int level)    /* a skater by itself *
         tx = gx - d * 30.0f;
         ty = IH_MID + (p->y > IH_MID ? 16.0f : -16.0f);
         if (near < 42.0f && fx * d > 0.0f) ty = p->y + (fy > 0.0f ? -50.0f : 50.0f);      /* round whoever is in the way */
-        if (ty < 20.0f || ty > 168.0f) ty = IH_MID;
+        if (ty < 24.0f || ty > 220.0f) ty = IH_MID;
     } else {
         int first = ih_near(g, s, g->px, g->py, g->cpu[s] ? -1 : g->me[s]) == i;
-        float t = ih_far(g->px - p->x, g->py - p->y) / 90.0f;
+        float t = ih_far(g->px - p->x, g->py - p->y) / 105.0f;
         if (g->has >= 0 && ih_side(g->has) == s) {       /* a mate has it: up the ice, on the other side */
             const skate_t *c = &g->s[g->has];
-            tx = u_clamp(c->x + d * (i % 3 == 2 ? 20.0f : 52.0f), 36.0f, 204.0f);
-            ty = c->y > IH_MID ? 52.0f : 136.0f;
-            if (i % 3 == 2) ty = 188.0f - ty;
+            tx = u_clamp(c->x + d * (i % 3 == 2 ? 24.0f : 76.0f), 44.0f, 356.0f);
+            ty = c->y > IH_MID ? 66.0f : 178.0f;
+            if (i % 3 == 2) ty = 244.0f - ty;
         } else if (first && g->keeps < 0) {              /* after it: to where it will be */
             if (t > 0.8f) t = 0.8f;
             tx = g->px + (g->has >= 0 ? g->s[g->has].vx : g->pvx) * t;
@@ -228,8 +277,9 @@ static uint32_t ih_think(rink_t *g, int i, int level)    /* a skater by itself *
             if (g->has >= 0 && near < 30.0f && foe == g->has && p->rest <= 0.0f && u_abs(ih_off(dr_face(fx, fy), p->a)) < 28.0f && ih_u(g) < DARE[level]) ev = ih_dash(g, i);
         } else {                                         /* in between it and the goal */
             tx = home + (g->px - home) * 0.45f;
-            ty = IH_MID + (g->py - IH_MID) * 0.6f + (i % 3 == 2 ? 22.0f : -4.0f);
-            if (g->keeps == s) { tx = home + d * (60.0f + 25.0f * (float)(i % 3)); ty = i % 3 == 1 ? 50.0f : i % 3 == 2 ? 138.0f : 94.0f; }
+            ty = IH_MID + (g->py - IH_MID) * 0.6f + (i % 3 == 2 ? 34.0f : -6.0f);
+            if (g->keeps == s) { tx = home + d * (90.0f + 34.0f * (float)(i % 3)); ty = i % 3 == 1 ? 60.0f : i % 3 == 2 ? 186.0f : 122.0f; }
+            else if (g->keeps >= 0) tx = home + d * (150.0f + 30.0f * (float)(i % 3));    /* their keeper has it: back a little */
         }
     }
     if (ih_far(tx - p->x, ty - p->y) > 7.0f) p->want = p->a + ih_off(dr_face(tx - p->x, ty - p->y) + SLOP[level] * 0.5f * u_rand(&g->rnd), p->a);
@@ -265,12 +315,26 @@ static uint32_t ih_step(rink_t *g)
         int i = g->me[s];
         skate_t *p = &g->s[i];
         if (g->cpu[s]) continue;
-        if (p->down <= 0.0f) {
+        if (g->own[s] > 0.0f) g->own[s] -= STEP;
+        if (g->keeps == s) {                             /* the keeper's: pass, or hard up the ice */
+            if (g->pass[s] && !g->pwas[s]) ev |= ih_throw(g, s, 0);
+            else if (g->shoot[s] && !g->swas[s]) ev |= ih_throw(g, s, 1);
+        } else if (g->has != i && p->dash <= 0.0f && g->own[s] <= 0.0f && (g->has < 0 || ih_side(g->has) != s)) {        /* whoever is the nearest to the puck, by some way */
+            int k = ih_near(g, s, g->px, g->py, -1);
+            if (k != i && (p->down > 0.0f || ih_far(p->x - g->px, p->y - g->py) > ih_far(g->s[k].x - g->px, g->s[k].y - g->py) + 10.0f)) {
+                g->me[s] = (uint8_t)k;
+                g->s[k].want = g->s[k].a;
+                g->own[s] = 0.35f;
+                i = k;
+                p = &g->s[i];
+            }
+        }
+        if (p->down <= 0.0f && g->keeps != s) {
             if (g->has == i) {
                 if (g->shoot[s] && !g->swas[s]) p->hold += STEP;
                 else if (p->hold > 0.0f) ev |= ih_shoot(g, i, p->hold);
                 if (g->has == i && g->pass[s] && !g->pwas[s]) ev |= ih_pass(g, i);
-            } else if (g->pass[s] && !g->pwas[s] && g->n > 1) { g->me[s] = (uint8_t)ih_near(g, s, g->px, g->py, i); ev |= IHV_SWAP; }
+            } else if (g->pass[s] && !g->pwas[s] && g->n > 1) { g->me[s] = (uint8_t)ih_near(g, s, g->px, g->py, i); g->own[s] = 1.5f; ev |= IHV_SWAP; }
             if (g->tackle[s] && !g->twas[s]) ev |= ih_dash(g, g->me[s]);
         }
         if (!g->shoot[s]) g->swas[s] = 0;
@@ -281,7 +345,7 @@ static uint32_t ih_step(rink_t *g)
     for (int q = 0; q < IH_MAX; q++) {
         int i = g->turn ? IH_MAX - 1 - q : q;
         skate_t *p = &g->s[i];
-        int s = ih_side(i), mine = !g->cpu[s] && g->me[s] == i;
+        int s = ih_side(i), mine = !g->cpu[s] && g->me[s] == i && g->keeps != s;
         float v, grip;
         if (!p->on) continue;
         if (p->no > 0.0f) p->no -= STEP;
@@ -296,7 +360,7 @@ static uint32_t ih_step(rink_t *g)
             if (p->a == p->want) { while (p->a >= 360.0f) p->a -= 360.0f; while (p->a < 0.0f) p->a += 360.0f; p->want = p->a; }
             if (p->dash > 0.0f) p->dash -= STEP;
             else {
-                v = (g->has == i ? p->hold > 0.0f ? 44.0f : 62.0f : 70.0f) * (g->cpu[s] ? QUICK[g->level] : 1.0f);
+                v = (g->has == i ? p->hold > 0.0f ? 54.0f : 78.0f : 88.0f) * (g->cpu[s] ? QUICK[g->level] : 1.0f);
                 grip = 3.6f * STEP;
                 p->vx += (dr_sin(p->a) * v - p->vx) * grip;
                 p->vy += (-dr_cos(p->a) * v - p->vy) * grip;
@@ -334,22 +398,21 @@ static uint32_t ih_step(rink_t *g)
     for (int s = 0; s < 2; s++) {                        /* the keepers slide across, towards where it is, or is going */
         float line = s ? IH_R - 9.0f : IH_L + 9.0f, y = g->py, t = (line - g->px) / (u_abs(g->pvx) < 1.0f ? 1.0f : g->pvx);
         if (g->has < 0 && t > 0.0f && t < 0.24f) y = g->py + g->pvy * t;      /* (they read a shot late) */
-        y = IH_MID + u_clamp((y - IH_MID) * (u_abs(g->px - line) < 80.0f ? 1.0f : 0.4f), -11.0f, 11.0f);
-        g->ky[s] += u_clamp(y - g->ky[s], -19.0f * STEP, 19.0f * STEP);
+        if (g->keeps == s && !g->cpu[s]) {               /* a player's, with the puck: where the knob says */
+            g->kw = u_clamp(g->kw, IH_MID - IH_REACH, IH_MID + IH_REACH);
+            g->ky[s] += u_clamp(g->kw - g->ky[s], -80.0f * STEP, 80.0f * STEP);
+            continue;
+        }
+        y = IH_MID + u_clamp((y - IH_MID) * (u_abs(g->px - line) < 110.0f ? 1.0f : 0.4f), -13.0f, 13.0f);
+        y = u_clamp(y - g->ky[s], -18.0f * STEP, 18.0f * STEP);
+        g->ky[s] += u_abs(g->ky[s] - IH_MID) > 14.0f ? y * 3.0f : y;     /* (home quickly, from out there) */
     }
     if (g->keeps >= 0) {                                 /* held by a keeper: then out to a skater of its side */
         int s = g->keeps;
         g->px = s ? IH_R - 12.0f : IH_L + 12.0f;
         g->py = g->ky[s];
         g->pvx = g->pvy = 0.0f;
-        if ((g->kh -= STEP) <= 0.0f) {
-            int to = ih_near(g, s, g->px + (s ? -60.0f : 60.0f), g->py, -1);
-            float dx = g->s[to].x - g->px, dy = g->s[to].y - g->py, e = ob_root(dx * dx + dy * dy);
-            g->pvx = dx * e * 150.0f;
-            g->pvy = dy * e * 150.0f;
-            g->keeps = -1;
-            g->me[s] = (uint8_t)to;
-        }
+        if ((g->kh -= STEP) <= 0.0f) ev |= ih_throw(g, s, 0);
         return ev;
     }
     if (g->has >= 0) {                                   /* on a stick, ahead of its skater; another's stick may have it */
@@ -383,7 +446,7 @@ static uint32_t ih_step(rink_t *g)
             if ((s ? g->pvx > 0.0f && was < line && g->px >= line : g->pvx < 0.0f && was > line && g->px <= line) && u_abs(g->py - g->ky[s]) < 7.5f) {
                 ev |= IHV_SAVE;
                 g->last = (int8_t)s;
-                if (v2 < 24000.0f || ih_u(g) < 0.4f) { g->keeps = (int8_t)s; g->kh = 0.8f; return ev; }          /* caught */
+                if (v2 < 24000.0f || ih_u(g) < 0.4f) { g->keeps = (int8_t)s; g->kh = g->cpu[s] ? 0.9f : IH_KEEP; g->kw = g->ky[s]; return ev; }          /* caught */
                 g->px = line;
                 g->pvx = out * u_abs(g->pvx) * 0.45f;
                 g->pvy = g->pvy * 0.3f + (g->py > g->ky[s] ? 60.0f : -60.0f) * ih_u(g);
@@ -400,9 +463,9 @@ static uint32_t ih_step(rink_t *g)
         for (int q = 0; q < IH_MAX; q++) {
             int i = g->turn ? IH_MAX - 1 - q : q;
             skate_t *p = &g->s[i];
-            float dx = g->px - p->x, dy = g->py - p->y, r = v2 > 40000.0f ? 7.0f : 10.5f;
+            float dx = g->px - p->x, dy = g->py - p->y, r = v2 > 47000.0f ? 7.0f : 10.5f;
             if (!p->on || p->down > 0.0f || p->no > 0.0f || dx * dx + dy * dy > r * r) continue;
-            if (v2 > 40000.0f) {                         /* too fast to take: off the skates */
+            if (v2 > 47000.0f) {                         /* too fast to take: off the skates */
                 if (ih_side(i) == g->last) continue;
                 g->pvx = g->pvx * -0.3f + 40.0f * u_rand(&g->rnd);
                 g->pvy = g->pvy * -0.3f + 40.0f * u_rand(&g->rnd);
