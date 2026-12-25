@@ -25,6 +25,7 @@
 #include "../games/tag_rules.h"
 #include "../games/tow_rules.h"
 #include "../games/glider_rules.h"
+#include "../games/doors_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -53,6 +54,7 @@ int main(void)
     static tag_t tg;
     static tow_t tw;
     static glide_t gl;
+    static yard_t yd;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -1004,6 +1006,50 @@ int main(void)
         gl_tilt(&gl, 0, 99); CHECK(gl.p[0].nose == GL_UP);
         while (gl.st != GLK_OVER) { gl_step(&gl, by); ev |= by[0]; }
         CHECK((ev & GLV_STALL) && (ev & GLV_DOWN) && gl.p[0].planes == 0);
+    }
+    for (int lv = 0; lv < 3; lv++) {                     /* DOORS: even; crossings and catches in every game */
+        int left = 0, points = 0, caught = 0, least = 99;
+        for (uint32_t s = 1; s <= 200; s++) {
+            int was = -1;
+            do_new(&yd, 1, 1, lv, 120.0f, s * 2654435761u);
+            for (long q = 0; yd.st != DOK_OVER; q++) {
+                uint32_t ev = do_step(&yd);
+                CHECK(q < 60000 && yd.w.y >= DO_FRONT + 13.0f && yd.w.y <= DO_LINE - 13.0f);
+                for (int i = 0; i < DO_KIDS; i++) CHECK(yd.k[i].x >= 12.0f && yd.k[i].x <= 228.0f && yd.k[i].y > DO_FRONT - 12.0f && yd.k[i].y < DO_LINE + 14.0f);
+                if (ev & (DOV_CAUGHT | DOV_SLOW)) { was = yd.guard; caught += !!(ev & DOV_CAUGHT); }
+                if (was >= 0 && yd.st == DOK_READY) { CHECK(yd.guard != was); was = -1; }
+            }
+            points += yd.score[0] + yd.score[1];
+            if (yd.score[0] + yd.score[1] < least) least = yd.score[0] + yd.score[1];
+            left += yd.score[0] > yd.score[1] ? 2 : yd.score[0] == yd.score[1];
+        }
+        printf("DOORS %-6s: %.1f crossings and %.1f caught in 2 minutes; left takes %d of 400 points\n", N[lv], points / 200.0, caught / 200.0, left);
+        CHECK(least > 3 && caught > 600 && left > 150 && left < 250);
+    }
+    {   /* one goes half way and turns back by itself, without a point; the next one crosses, and back: two points; nobody runs: they change */
+        int sent, i;
+        uint32_t ev;
+        do_new(&yd, 0, 0, 1, 120.0f, 3u);
+        yd.guard = 1;
+        while (yd.st == DOK_READY) do_step(&yd);
+        yd.was[0] = yd.wasp[0] = 0;
+        sent = yd.mark;
+        yd.pick[1] = 1; yd.w.x = 20.0f; yd.w.y = 190.0f;
+        yd.run[0] = 1; CHECK(do_step(&yd) & DOV_START); yd.run[0] = 0;
+        for (i = 0; i < 200; i++) do_step(&yd);
+        CHECK(yd.k[sent].st == DOS_OUT && yd.k[sent].y < 170.0f);
+        yd.run[0] = 1; ev = do_step(&yd); yd.run[0] = 0;
+        CHECK((ev & DOV_BACK) && yd.mark != sent && yd.k[sent].alone && yd.k[yd.mark].st == DOS_OUT);
+        yd.k[yd.mark].x = do_door(1);
+        for (i = 0; i < 700 && yd.k[yd.mark].st == DOS_OUT; i++) { yd.w.x = 20.0f; do_step(&yd); }
+        CHECK(yd.k[sent].st == DOS_HOME && yd.k[yd.mark].st == DOS_IN && yd.score[0] == 1);
+        do_turn(&yd, 0, 2.0f); CHECK(yd.k[yd.mark].x == do_door(2));
+        yd.run[0] = 1; do_step(&yd); yd.run[0] = 0;
+        for (i = 0; i < 700 && yd.k[yd.mark].st == DOS_OUT; i++) { yd.w.x = 20.0f; do_step(&yd); }
+        CHECK(yd.k[yd.mark].st == DOS_HOME && yd.score[0] == 2);
+        ev = 0;
+        for (i = 0; i < 2000 && yd.st == DOK_RUN; i++) ev |= do_step(&yd);
+        CHECK((ev & DOV_SLOW) && yd.score[0] == 2);
     }
     printf("ok\n");
     return 0;

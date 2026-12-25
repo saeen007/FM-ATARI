@@ -1082,6 +1082,47 @@ tap HOME
 wait 50
 turn K1 -1
 turn K3 1
+# DOORS, alone: the first key sends one, and again the next
+turn SELECT 1
+wait 7000
+expect cart 25
+shot doors.png
+tap PLAY
+wait 600
+expect intro 2
+expect phase 0
+expect guard 1
+wait 2600
+expect phase 1
+expect out 0
+key 0 down
+wait 60
+key 0 up
+wait 250
+expect out 1
+expect mark 1
+key 0 down
+wait 60
+key 0 up
+wait 100
+expect out 2
+expect mark 2
+shot doors_two.png
+wait 9000
+shot doors_a.png
+wait 180000
+expect state 3
+expect score1 >5
+tap HOME
+wait 50
+# two players
+turn K1 1
+tap PLAY
+wait 1500
+shot doors_ready.png
+tap HOME
+wait 50
+turn K1 -1
 turn SELECT 1
 wait 50
 expect cart 0
