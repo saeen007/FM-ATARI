@@ -405,6 +405,30 @@ From an idea of Junaid Syed's. A kangaroo and an emu shoot at one hoop, from one
 - Both players get the same spots in the same order, mirrored, each at their own pace.
 - A little too long, straight on, goes in off the board. A ball already in the air when the time is up still counts.
 
+## PUCK
+
+*In the code, and in the next version.*
+
+![PUCK's title page](arcade/docs/img/puck.png) ![Three a side](arcade/docs/img/puck_play.png)
+
+Ice hockey, penguins against polar bears, for two players or one against the FM-1. The most goals wins. If it is a draw when the time is up, the next goal wins, for 45 seconds.
+
+| Control | On the title page | On the ice |
+|---|---|---|
+| SELECT | Change game | Two players: the **penguins'** skater steers. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **bears'** skater steers. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your skater |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your skater |
+| K4 | SKATERS: 2 or 3 a side, and a goalkeeper | Against the FM-1: also your skater |
+| Three lowest white keys | | The penguins: shoot (hold for power, let go), pass, tackle |
+| Three highest white keys | | The bears, in the same order. Against the FM-1: also yours |
+
+- You are the skater with the ring round it. The others of your side, and the goalkeepers, play by themselves. Whoever takes the puck, or is passed it, becomes yours.
+- Skaters always glide where they point, and carry their speed through a turn. Without the puck they are a little faster.
+- Without the puck, the pass key makes you another skater, the one nearest to it.
+- A tackle is a burst of speed. Whoever it hits falls and loses the puck. The bar at the top shows when the next is ready.
+- A shot that points near the goal goes between the posts, towards the corner you point at.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

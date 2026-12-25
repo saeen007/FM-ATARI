@@ -25,10 +25,11 @@
 #include "games/forge.c"
 #include "games/yarn.c"
 #include "games/hoops.c"
+#include "games/puck.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
 static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART, &ECHO_CART, &SUMO_CART, &TANDEM_CART,
-                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART, &HARPOON_CART, &REEL_CART, &ORBIT_CART, &FORGE_CART, &YARN_CART, &HOOPS_CART};
+                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART, &HARPOON_CART, &REEL_CART, &ORBIT_CART, &FORGE_CART, &YARN_CART, &HOOPS_CART, &PUCK_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -362,11 +363,11 @@ static void menu(void)
     centred(122, 146, 3, "PRESS PLAY", C_BLACK);
     centred(120, 144, 3, "PRESS PLAY", C_WHITE);
     if (NCART > 1) {                                     /* a block for each game, this one lit */
-        int32_t x = 120 - (32 + NCART * 10) / 2;
-        bar(x - 5, 4, 32 + NCART * 10 + 6, 18, C_BLACK);
+        int32_t each = NCART > 19 ? 194 / NCART : 10, x = 120 - (32 + NCART * each) / 2;    /* closer together when there are many */
+        bar(x - 5, 4, 32 + NCART * each + 6, 18, C_BLACK);
         blocks(x, 8, 2, "SEL", GREY);
         for (int i = 0; i < NCART; i++)
-            bar(x + 30 + i * 10, 10, 6, 6, i == set.cart ? cart->ink : RGB(70, 70, 80));
+            bar(x + 30 + i * each, 10, each > 8 ? 6 : each - 2, 6, i == set.cart ? cart->ink : RGB(70, 70, 80));
     }
     bar(0, DEMO_H, 240, 68, C_BLACK);
     bar(0, DEMO_H, 240, 2, cart->ink);

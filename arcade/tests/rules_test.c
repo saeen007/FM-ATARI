@@ -20,6 +20,7 @@
 #include "../games/forge_rules.h"
 #include "../games/yarn_rules.h"
 #include "../games/hoops_rules.h"
+#include "../games/puck_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -45,6 +46,7 @@ int main(void)
     static shop_t sh;
     static room_t yr;
     static court_t ct;
+    static rink_t rk;
     for (int mode = 0; mode < 3; mode++)
         for (int lv = 0; lv < 3; lv++) {                 /* the computer against itself: every match ends */
             long hits = 0, points = 0, steps = 0;
@@ -771,6 +773,50 @@ int main(void)
       }
       printf("HOOPS  dead on: %d of 100 in; %d let go by the clock; %d weak ones in\n", in, late, weak);
       CHECK(in >= 99 && late >= 50 && weak == 0); }
+    for (int n = 2; n <= 3; n++)                         /* PUCK: even, with goals; everything stays on the rink */
+        for (int lv = 0; lv < 3; lv++) {
+            int left = 0, draws = 0, goals = 0, idle = 0; long shots = 0, saves = 0, hits = 0, passes = 0;
+            for (uint32_t s = 1; s <= 300; s++) {
+                ih_new(&rk, 1, 1, lv, 90.0f, n, s * 2654435761u);
+                for (long q = 0; rk.st != IK2_OVER; q++) {
+                    uint32_t ev = ih_step(&rk);
+                    CHECK(q < 200000);
+                    shots += !!(ev & IHV_SHOT); saves += !!(ev & IHV_SAVE); hits += !!(ev & IHV_HIT); passes += !!(ev & IHV_PASS);
+                    CHECK(rk.px > IH_L - 1.0f && rk.px < IH_R + 1.0f && rk.py > IH_T - 1.0f && rk.py < IH_B + 1.0f);
+                    for (int k = 0; k < IH_MAX; k++) if (rk.s[k].on) CHECK(rk.s[k].x > IH_L - 4.0f && rk.s[k].x < IH_R + 4.0f && rk.s[k].y > IH_T - 4.0f && rk.s[k].y < IH_B + 4.0f);
+                    CHECK(rk.s[rk.me[0]].on && rk.s[rk.me[1]].on && rk.me[0] < 3 && rk.me[1] >= 3);
+                }
+                left += rk.goals[0] > rk.goals[1]; draws += rk.goals[0] == rk.goals[1]; goals += rk.goals[0] + rk.goals[1];
+                if (s <= 100) { ih_new(&rk, 0, 1, lv, 90.0f, n, s * 2654435761u); while (rk.st != IK2_OVER) ih_step(&rk); idle += (rk.goals[1] > rk.goals[0]) - (rk.goals[1] < rk.goals[0]); }
+            }
+            printf("PUCK   %-6s %d skaters: %.1f goals each, %.1f shots, %.1f saves, %.1f passes, %.1f tackles; left wins %d of 300, %d draws; %+d of 100 against one who does nothing\n", N[lv], n, goals / 600.0, shots / 600.0, saves / 600.0, passes / 600.0, hits / 600.0, left, draws, idle);
+            CHECK(left + draws / 2 > 110 && left + draws / 2 < 190 && goals > 500 && (!lv || idle > 20));
+        }
+    { uint32_t ev = 0;                                   /* the keys: a pass changes who you are, a tackle lays the other down, a shot at an open corner is a goal */
+      ih_new(&rk, 0, 0, 1, 90.0f, 2, 5);
+      while (rk.st != IK2_PLAY) ih_step(&rk);
+      ih_step(&rk);
+      ih_take(&rk, 0); rk.s[0].x = 80.0f; rk.s[0].y = 60.0f; rk.s[1].x = 130.0f; rk.s[1].y = 60.0f; rk.s[0].a = rk.s[0].want = 90.0f; rk.s[3].x = rk.s[4].x = 200.0f; rk.s[3].y = 160.0f; rk.s[4].y = 30.0f;
+      ih_step(&rk);
+      rk.pass[0] = 1;
+      for (int i = 0; i < 125; i++) ev |= ih_step(&rk);
+      CHECK((ev & IHV_PASS) && rk.me[0] == 1 && rk.has == 1);
+      rk.pass[0] = 0; ih_step(&rk);
+      ih_face(&rk); while (rk.st != IK2_PLAY) ih_step(&rk);
+      ih_step(&rk);
+      ih_take(&rk, 3); rk.s[3].x = 100.0f; rk.s[3].y = 94.0f; rk.s[3].a = rk.s[3].want = 270.0f; rk.s[0].x = 70.0f; rk.s[0].y = 94.0f; rk.s[0].a = rk.s[0].want = 90.0f; rk.s[1].x = 60.0f; rk.s[1].y = 20.0f; rk.s[4].x = 200.0f; rk.s[4].y = 20.0f; rk.me[0] = 0;
+      ih_step(&rk);
+      rk.tackle[0] = 1; ev = 0;
+      for (int i = 0; i < 60; i++) ev |= ih_step(&rk);
+      CHECK((ev & IHV_HIT) && rk.s[3].down > 0.0f && rk.has != 3);
+      rk.tackle[0] = 0;
+      ih_face(&rk); while (rk.st != IK2_PLAY) ih_step(&rk);
+      ih_step(&rk);
+      ih_take(&rk, 0); rk.s[0].x = 180.0f; rk.s[0].y = 94.0f; rk.s[0].a = rk.s[0].want = 70.0f; rk.s[3].x = rk.s[4].x = 60.0f; rk.s[3].y = 30.0f; rk.s[4].y = 150.0f; rk.ky[1] = 104.0f;
+      rk.shoot[0] = 1; for (int i = 0; i < 60; i++) ih_step(&rk);
+      rk.shoot[0] = 0; ev = 0;
+      for (int i = 0; i < 200; i++) ev |= ih_step(&rk);
+      CHECK((ev & IHV_SHOT) && (ev & IHV_GOAL) && rk.goals[0] == 1); }
     printf("ok\n");
     return 0;
 }
