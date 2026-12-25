@@ -381,6 +381,30 @@ Balls of wool bounce about a room, and one or two cats throw knitting needles up
 - Points: 2 for the biggest ball, 3 for a big one, 4 for a small one, 5 for the smallest, 10 for the mouse that runs past, and a bonus for each second under 50.
 - After a minute in a stage the balls get faster. Every fifth stage gives a life, up to seven.
 
+## HOOPS
+
+*In the code, and in the next version.*
+
+![HOOPS's title page](arcade/docs/img/hoops.png) ![On the court](arcade/docs/img/hoops_play.png)
+
+From an idea of Junaid Syed's. A kangaroo and an emu shoot at one hoop, from one spot after another, for two players or one against the FM-1. The most points when the time is up wins.
+
+| Control | On the title page | While playing |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** player aims. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** player aims. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD. EASY also shows where a ball will come down | Against the FM-1: also your aim |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your aim |
+| K4 | CLOCK: 2, 3 or 4 seconds a shot | Against the FM-1: also your aim |
+| Two lowest white keys | | The left player: hold for power, let go to shoot |
+| Two highest white keys | | The right player, the same. Against the FM-1: also yours |
+
+- The longer the hold, the farther the ball: about 0.2 seconds from close in, about 0.85 from the three-point line.
+- The bar over a player is the shot clock. When it runs out the ball goes, with whatever power there is.
+- A spot on the three-point line (marked 3) is worth 3, any other 2. Nobody is put farther out than that.
+- Both players get the same spots in the same order, mirrored, each at their own pace.
+- A little too long, straight on, goes in off the board. A ball already in the air when the time is up still counts.
+
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
 

@@ -830,6 +830,46 @@ expect state 3
 expect lives 0
 tap HOME
 wait 50
+# HOOPS, two players: a knob to aim, a key held for power
+turn SELECT 1
+wait 6000
+expect cart 19
+shot hoops.png
+turn K1 1
+turn K2 -1
+tap PLAY
+wait 200
+expect spot0 1
+key 0 down
+wait 500
+expect hold0 >40
+shot hoops_start.png
+key 0 up
+wait 60
+expect shots0 1
+expect shots1 0
+wait 700
+expect spot0 2
+wait 2400
+expect shots1 1
+wait 300
+shot hoops_two.png
+tap HOME
+wait 50
+# alone, doing nothing: the clock shoots, the FM-1 wins
+turn K1 -1
+turn K2 1
+tap PLAY
+wait 14350
+shot hoops_a.png
+wait 1000
+shot hoops_b.png
+wait 60000
+expect state 3
+expect shots0 >15
+expect points1 >12
+tap HOME
+wait 50
 turn SELECT 1
 wait 50
 expect cart 0
