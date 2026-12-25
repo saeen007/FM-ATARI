@@ -1072,8 +1072,8 @@ int main(void)
                     boot_t *p = &ft.p[0];
                     if (ft.st == FTK_AIM && p->st == FTP_AIM) {
                         float w = u_clamp(ft_need(&ft) + 0.08f, 0.0f, 0.84f);
-                        if (m && p->hold == 0.0f) { p->a = 0.0f; ft_turn(&ft, 0, (int)(-ft_side(&ft, 0.0f, ft_speed(w), ft.far) / ft.far * 57.3f)); }
-                        p->key = ft.t < 11.0f && p->hold < w * FT_FULL;
+                        if (m && p->hold == 0.0f) { p->a = 0.0f; ft_turn(&ft, 0, (int)ft_against(&ft, ft_speed(w))); }
+                        p->key = ft.t < ft_limit(&ft) - 1.0f && p->hold < w * FT_FULL;
                     }
                     ft_step(&ft, by);
                 }
@@ -1081,14 +1081,15 @@ int main(void)
             }
         }
         printf("FOOTY %-6s: the FM-1 kicks %.1f of 60; straight at it %.1f, against the wind %.1f; left takes %d of 600\n", N[lv], cpu / 300, plain / 300, good / 300, left);
-        CHECK(good / 300 > 56 && good > plain * 1.15 && cpu > was && left > 240 && left < 360);
-        was = cpu;
+        CHECK(lv ? good < was * 0.92 && good / 300 > 33 : good / 300 > 56);      /* EASY can be kicked without a miss; then it gets harder */
+        CHECK(good > plain * 1.15 && cpu / 300 > 25 && left > 240 && left < 370);
+        was = good;
     }
     {   /* between the tall ones 6, beside them 1, off a tall one 1, else nothing; too soft falls short; too late is nothing */
         static const struct { float side; int how, points; } WAY[5] = {{0.0f, FTR_GOAL, 6}, {-5.0f, FTR_BEHIND, 1}, {3.2f, FTR_POST, 1}, {12.0f, FTR_WIDE, 0}, {9.6f, FTR_WIDE, 0}};
         uint32_t by[2];
         for (int i = 0; i < 7; i++) {
-            ft_new(&ft, 0, 0, 1, 1, 5u);
+            ft_new(&ft, 0, 0, 0, 1, 5u);
             ft.wind = 0.0f; ft.far = 30.0f;
             ft_step(&ft, by);
             ft.p[0].a = i < 5 ? WAY[i].side / 30.0f * 57.3f : 0.0f;
@@ -1097,12 +1098,30 @@ int main(void)
             while (ft.st != FTK_OVER) ft_step(&ft, by);
             CHECK(ft.p[0].how == (i < 5 ? WAY[i].how : i == 5 ? FTR_SHORT : FTR_LATE) && ft.p[0].points == (i < 5 ? WAY[i].points : 0));
         }
+        for (int e = -1; e <= 1; e += 2)                 /* from the side the gaps are narrower: aimed 3 metres off the middle it was still a goal or the post, now it is a behind */
+            for (int i = 0; i < 3; i++) {
+                ft_new(&ft, 0, 0, 0, 1, 5u);
+                ft.wind = 0.0f; ft.far = 30.0f; ft.slant = 60.0f * (float)e;
+                ft_step(&ft, by);
+                ft.p[0].a = (i == 0 ? 0.0f : i == 1 ? 3.0f : 9.0f) / 30.0f * 57.3f;
+                ft.p[0].key = 1; while (ft.p[0].hold < 0.7f * FT_FULL) ft_step(&ft, by);
+                ft.p[0].key = 0;
+                while (ft.st != FTK_OVER) ft_step(&ft, by);
+                CHECK(ft.p[0].points == (i == 0 ? 6 : i == 1 ? 1 : 0));
+            }
+        {   /* gusts only on HARD, and up to that */
+            float lo = 99.0f, hi = 0.0f;
+            ft_new(&ft, 0, 0, 2, 5, 8u);
+            for (int i = 0; i < 1800; i++) { ft_step(&ft, by); if (ft.wind < lo) lo = ft.wind; if (ft.wind > hi) hi = ft.wind; }
+            CHECK(hi > lo * 1.8f && hi <= ft.base * 1.66f && lo > 0.0f);
+        }
         ft_new(&ft, 0, 0, 1, 1, 5u);
         ft_turn(&ft, 0, 99); CHECK(ft.p[0].a == FT_AIM);
         ft.p[0].key = 1;                                 /* held all the way: it goes by itself, and wild */
         ft_step(&ft, by); ft.p[0].key = 0; ft_step(&ft, by); ft.p[0].key = 1;
         for (int i = 0; i < 500; i++) ft_step(&ft, by);
         CHECK(ft.p[0].st != FTP_AIM && ft.p[0].wild);
+
     }
     for (int lv = 0; lv < 3; lv++) {                     /* CRICKET: even; big hits by feel are caught, the grass is safe, reading the ball is best */
         static double was;

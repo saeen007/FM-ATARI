@@ -553,7 +553,9 @@ From an idea of Junaid Syed's: set shots at an Australian rules goal. A koala an
 - Between the two tall posts is a goal, 6 points. Between a tall one and a short one, or off a tall one, is a behind, 1 point.
 - Nothing tells you the wind: look at the flags on the tall posts, the leaves and the clouds, and trust your gut. A limp flag is a breeze, one that stands straight out is a gale. Aim against it. The harder the kick, the less it is blown about.
 - The green part of the bar is far enough, the red part is too hard: the ball goes anywhere. On HARD there is no green, the wind is stronger, and it comes from all sides.
-- You have 12 seconds for a kick.
+- **NORMAL:** the aim shakes, more from far off and while the power builds: let go when it is where you want it. Some kicks are from the side, where the gaps look narrower.
+- **HARD:** more of both, and the wind comes in gusts: watch the flags for a lull.
+- You have 12 seconds for a kick, 8 on HARD.
 - The score at the end is as they write it: goals, behinds, points.
 
 ## CRICKET

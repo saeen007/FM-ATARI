@@ -173,9 +173,9 @@ static void ft_half(int s)
 {
     static const uint16_t HAT[6] = {RGB(214, 90, 90), RGB(90, 160, 214), RGB(232, 196, 90), RGB(130, 190, 110), RGB(226, 226, 232), RGB(190, 120, 200)};
     const boot_t *p = &ft.p[s];
-    int32_t x0 = s * 120, cx = x0 + 60, x, y, z, gy, i;
+    int32_t x0 = s * 120, cx = x0 + 60, x, y, z, gy, ug, i;
     int joy = p->said && (p->how == FTR_GOAL);
-    float q = FT_LENS / (ft.far + FT_BACK), hs = dr_sin(p->a) / dr_cos(p->a);
+    float hs = dr_sin(p->a + p->shake) / dr_cos(p->a + p->shake);
     char t[12];
     ft_l = x0 + (s ? 1 : 0);
     ft_r = x0 + (s ? 120 : 119);
@@ -186,7 +186,8 @@ static void ft_half(int s)
         ft_bar(x, 34 + i * 13, 26, 5, RGB(236, 244, 250));
         ft_bar(x + 5, 31 + i * 13, 14, 4, C_WHITE);
     }
-    gy = FT_HOR + (int32_t)(FT_EYE * q);                 /* the goal line's row */
+    ft_see(cx, 0.0f, ft.far, 0.0f, &x, &ug);             /* the middle of the goal */
+    gy = FT_HOR + (int32_t)(FT_EYE * FT_LENS / (ft.far + 10.0f * u_abs(dr_sin(ft.slant)) + 3.0f + FT_BACK));     /* where the grass ends, behind it */
     ft_bar(x0, 80, 120, gy - 80, RGB(74, 70, 98));       /* the stand, the crowd in it */
     ft_bar(x0, 77, 120, 4, RGB(206, 208, 218));
     for (i = 0; i < 60; i++) {
@@ -200,19 +201,38 @@ static void ft_half(int s)
         static const uint8_t AT[10] = {0, 3, 7, 12, 19, 29, 42, 60, 84, 140};
         ft_bar(x0, gy - 1 + AT[z], 120, AT[z + 1] - AT[z], z & 1 ? RGB(78, 152, 66) : RGB(90, 168, 74));
     }
-    ft_bar(x0, gy, 120, 1, C_WHITE);
-    {                                                    /* the goal square */
-        int32_t a, b, c, d;
-        ft_see(cx, 3.2f, ft.far - 9.0f, 0.0f, &a, &b);
-        ft_see(cx, 3.2f, ft.far, 0.0f, &c, &d);
-        for (y = d; y <= b; y++) { x = b > d ? c - cx + (a - c) * (y - d) / (b - d) : 0; ft_bar(cx - x, y, 1, 1, C_WHITE); ft_bar(cx + x, y, 1, 1, C_WHITE); }
-        ft_bar(2 * cx - a, b, 2 * (a - cx) + 1, 1, C_WHITE);
+    for (i = -26; i < 26; i++) {                         /* the goal line, as it lies from here */
+        float a, b, c, d;
+        int32_t u, v;
+        ft_place(&ft, (float)i, 0.0f, &a, &b);
+        ft_place(&ft, (float)i + 1.0f, 0.0f, &c, &d);
+        ft_see(cx, a, b, 0.0f, &x, &y);
+        ft_see(cx, c, d, 0.0f, &u, &v);
+        ft_bar(x, y, u - x + 1, 1, C_WHITE);
+        if (i > -5 && i < 5) {                           /* the goal square: its front, its sides */
+            float m = (float)i * 0.7f;
+            ft_place(&ft, m, 9.0f, &a, &b);
+            ft_see(cx, a, b, 0.0f, &x, &y);
+            ft_bar(x, y, 3, 1, C_WHITE);
+            for (int e = -1; e <= 1; e += 2) {
+                ft_place(&ft, 3.2f * (float)e, 4.5f + (float)i, &a, &b);
+                ft_see(cx, a, b, 0.0f, &x, &y);
+                ft_bar(x, y, 1, 2, C_WHITE);
+            }
+        }
     }
-    for (i = 0; i < 4; i++) {                            /* the posts: two tall ones, a short one on each side, a ribbon in the wind */
-        int tall = i == 1 || i == 2, w = q > 4.4f ? 3 : 2;
-        ft_see(cx, ((float)i - 1.5f) * FT_GAP, ft.far, tall ? 13.0f : 8.0f, &x, &y);
-        ft_bar(x - 1, y, w, gy - y, p->how == FTR_POST && p->said && (ft_drawn / 80u & 1u) ? RGB(255, 226, 90) : C_WHITE);
-        ft_bar(x - 1, gy - 8, w, 8, FT_INK[s]);
+    for (int o = 0; o < 4; o++) {                        /* the posts, the far ones first: two tall ones, a short one on each side */
+        int tall, w;
+        float a, b;
+        int32_t g, xg;
+        i = ft.slant > 0.0f ? 3 - o : o;
+        tall = i == 1 || i == 2;
+        ft_place(&ft, ((float)i - 1.5f) * FT_GAP, 0.0f, &a, &b);
+        w = FT_LENS / (b + FT_BACK) > 4.4f ? 3 : 2;
+        ft_see(cx, a, b, tall ? 13.0f : 8.0f, &x, &y);
+        ft_see(cx, a, b, 0.0f, &xg, &g);
+        ft_bar(x - 1, y, w, g - y, p->how == FTR_POST && p->said && (ft_drawn / 80u & 1u) ? RGB(255, 226, 90) : C_WHITE);
+        ft_bar(x - 1, g - 8, w, 8, FT_INK[s]);
         if (tall) {                                      /* the flag: limp, or straight out */
             float k = u_clamp(u_abs(dr_sin(ft.from)) * ft.wind / 26.0f, 0.06f, 1.0f), fx = 0.0f, fy = 0.0f;
             int32_t to = ft.from > 180.0f ? -1 : 1, beat = (int32_t)(ft_drawn / (150u - (uint32_t)(k * 100.0f)));
@@ -226,13 +246,13 @@ static void ft_half(int s)
     }
     {                                                    /* the goal umpire: a flag for a behind, two for a goal */
         int flags = p->said ? p->how == FTR_GOAL ? 2 : p->how == FTR_BEHIND || p->how == FTR_POST ? 1 : 0 : 0;
-        ft_bar(cx - 3, gy - 9, 6, 9, C_WHITE);
-        ft_bar(cx - 2, gy - 13, 4, 4, RGB(238, 190, 150));
-        ft_bar(cx - 3, gy - 14, 6, 2, C_WHITE);
+        ft_bar(cx - 3, ug - 9, 6, 9, C_WHITE);
+        ft_bar(cx - 2, ug - 13, 4, 4, RGB(238, 190, 150));
+        ft_bar(cx - 3, ug - 14, 6, 2, C_WHITE);
         for (i = 0; i < flags; i++) {
             z = (int32_t)(ft_drawn / 110u) % 3 * 2;
-            ft_bar(cx + (i ? -7 : 5) + (i ? -z / 2 : z / 2), gy - 19 + z, 2, 13, RGB(60, 60, 70));
-            ft_bar(cx + (i ? -15 : 6) + (i ? -z / 2 : z / 2), gy - 19 + z, 9, 7, C_WHITE);
+            ft_bar(cx + (i ? -7 : 5) + (i ? -z / 2 : z / 2), ug - 19 + z, 2, 13, RGB(60, 60, 70));
+            ft_bar(cx + (i ? -15 : 6) + (i ? -z / 2 : z / 2), ug - 19 + z, 9, 7, C_WHITE);
         }
     }
     if (p->st == FTP_AIM && !p->cpu) {                  /* the aim: along the grass, and a mark up at the goal */
@@ -257,7 +277,7 @@ static void ft_half(int s)
         if (at > len) at = len;
         u = at / len;
         up = 0.35f + 0.9f * len * u * (1.0f - u);
-        if (p->st != FTP_AIM && p->how != FTR_LATE) side = ft_side(&ft, p->dir, p->v, at);
+        if (p->st != FTP_AIM && p->how != FTR_LATE) side = ft_side(&ft, p->wind, p->dir, p->v, at);
         ft_see(cx, side, at, 0.0f, &x, &y);
         r = (int32_t)(58.0f / (at + FT_BACK));
         if (at > 0.0f) ft_egg(x, y, r > 2 ? r : 2, 1, RGB(52, 104, 46));
@@ -324,7 +344,7 @@ static void footy_scene(void)
     else {
         num(t, (uint32_t)ft.far);
         put(t, sizeof t, " METRES");
-        centred(120, 224, 2, t, GREY);
+        centred(120, 224, 2, ft.n == 2 && ft.level && ft.st == FTK_AIM ? "LET GO WHEN IT IS STEADY" : t, ft.n == 2 && ft.level && ft.st == FTK_AIM ? RGB(255, 226, 110) : GREY);
     }
 }
 
