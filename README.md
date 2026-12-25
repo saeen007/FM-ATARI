@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-six games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER and DOORS. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-seven games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS and VROOM. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -534,6 +534,28 @@ A game Junaid Syed played as a child. A house has three doors, and across the ya
 - **Guard:** the knob steers. Touch a child who is out, and you change places.
 - A point for every crossing, from the line to a door or from a door to the line.
 - If nobody runs for 7 seconds, or after 20 seconds in any case, you change places too.
+
+## VROOM
+
+![VROOM's title page](arcade/docs/img/vroom.png) ![A sock for the vacuum cleaner](arcade/docs/img/vroom_play.png)
+
+A toy car is loose in a house at night. Ten coins lie about in every room, and the robot vacuum cleaners are after the car. Alone you go from room to room with three cars; against the FM-1, or with two players, the whole house is on one screen and the most coins win.
+
+| Control | On the title page | In the game |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** car. Else: yours |
+| K1 | VERSUS: SOLO, FM-1 or PLAYER | Two players: the **right** car. Else: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Alone, or against the FM-1: also turns |
+| K3 | SECONDS: 60, 90, 120, for two cars | The same |
+| Two lowest white keys | | The left car drops a sock |
+| Two highest white keys | | The right one, the same. Else: also yours |
+
+- The car always drives. A click of the knob turns it a quarter at the next chance, clockwise to its right; the white arrow shows the turn to come. Two clicks: straight back, at once.
+- A vacuum cleaner that finds a sock is jammed for a while. A sock takes some of the battery.
+- Alone the battery runs down as you drive; a coin gives a little back. Empty, the car crawls. What is left when a room is clear is points.
+- The radar shows the coins (yellow), the vacuum cleaners (red) and you (blinking).
+- Cats sleep on the floor. Wake one and you spin.
+- Two cars: caught costs a coin and a moment, and the other one's socks stop you too.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**

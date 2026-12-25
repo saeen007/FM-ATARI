@@ -26,6 +26,7 @@
 #include "../games/tow_rules.h"
 #include "../games/glider_rules.h"
 #include "../games/doors_rules.h"
+#include "../games/vroom_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -55,6 +56,7 @@ int main(void)
     static tow_t tw;
     static glide_t gl;
     static yard_t yd;
+    static rush_t vr;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -1050,6 +1052,60 @@ int main(void)
         ev = 0;
         for (i = 0; i < 2000 && yd.st == DOK_RUN; i++) ev |= do_step(&yd);
         CHECK((ev & DOV_SLOW) && yd.score[0] == 2);
+    }
+    for (int lv = 0; lv < 3; lv++) {                     /* VROOM: every house open all over and without a dead end; rooms can be cleared; two are even */
+        static uint8_t far[VR_MAX * VR_MAX];
+        uint32_t by[2];
+        int rooms = 0, left = 0, jams = 0, caught = 0;
+        double coins = 0;
+        for (uint32_t s = 1; s <= 40; s++) {
+            float t = 0.0f;
+            int seen = 0;
+            vr_new(&vr, 0, 1, 0, lv, 0.0f, s * 2654435761u);
+            for (; vr.st != VRK_OVER && t < 600.0f; t += STEP) {
+                uint32_t ev;
+                if (vr.room != seen) {
+                    seen = vr.room;
+                    vr_flood(&vr, 0, far);
+                    for (int i = 0; i < vr.n * vr.n; i++) CHECK(far[i] != 255 && vr_ways(vr.way[i]) >= 2);
+                    for (int i = 0; i < vr.coins; i++) for (int j = 0; j < i; j++) CHECK(vr_apart(&vr, &vr.coin[i], &vr.coin[j]) > 0.9f);
+                }
+                ev = vr_step(&vr, by);
+                jams += !!(ev & VRV_JAM); caught += !!(by[0] & VRV_CAUGHT);
+                CHECK(vr.way[vr.c[0].at] >> vr.c[0].dir & 1);
+                for (int i = 0; i < vr.vacs; i++) CHECK(vr.way[vr.v[i].at] >> vr.v[i].dir & 1);
+            }
+            rooms += vr.room - 1;
+        }
+        for (uint32_t s = 1; s <= 200; s++) {
+            vr_new(&vr, 1, 1, 1, lv, 90.0f, s * 2654435761u);
+            while (vr.st != VRK_OVER) vr_step(&vr, by);
+            coins += vr.c[0].coins;
+            left += vr.c[0].coins > vr.c[1].coins ? 2 : vr.c[0].coins == vr.c[1].coins;
+        }
+        printf("VROOM %-6s: alone the FM-1 clears %.1f rooms with three cars, %d caught, %d jams; two cars: %.1f coins each, left takes %d of 400\n", N[lv], rooms / 40.0, caught, jams, coins / 200, left);
+        CHECK(rooms > 8 && jams > 40 && caught > 40 && left > 155 && left < 245);
+    }
+    {   /* a click is a quarter turn at the next chance, two are straight back at once; a sock jams; caught costs a car */
+        uint32_t by[2], ev = 0;
+        int d;
+        vr_new(&vr, 0, 0, 0, 1, 0.0f, 3u);
+        while (vr.st == VRK_READY) vr_step(&vr, by);
+        for (int i = 0; i < 80; i++) vr_step(&vr, by);
+        d = vr.c[0].dir;
+        vr_turn(&vr, 0, 1); CHECK(vr.c[0].want == ((d + 1) & 3));
+        vr_turn(&vr, 0, -1); CHECK(vr.c[0].want == d);
+        vr_turn(&vr, 0, 1); vr_turn(&vr, 0, 1); vr_turn(&vr, 0, 1); CHECK(vr.c[0].want == ((d + 2) & 3));
+        for (int i = 0; i < 3; i++) vr_step(&vr, by);
+        CHECK(vr.c[0].dir == ((d + 2) & 3));
+        for (int i = 0; i < 300; i++) vr_step(&vr, by);
+        vr.vacs = 1; vr.v[0].jam = 0.0f; vr.v[0].at = vr.c[0].at; vr.v[0].dir = vr.c[0].dir; vr.v[0].go = 0.0f;
+        vr.c[0].go = 2.0f; vr.c[0].safe = 0.0f; vr.c[0].key = 1; vr.c[0].was = 0;
+        vr_step(&vr, by); CHECK(by[0] & VRV_SOCK);
+        for (int i = 0; i < 400; i++) ev |= vr_step(&vr, by);
+        CHECK((ev & VRV_JAM) && vr.lives == 3);
+        vr.v[0].jam = 0.0f; vr.v[0].at = vr.c[0].at; vr.v[0].dir = vr.c[0].dir; vr.v[0].go = vr.c[0].go;
+        vr_step(&vr, by); CHECK((by[0] & VRV_CAUGHT) && vr.lives == 2 && vr.st == VRK_CAUGHT);
     }
     printf("ok\n");
     return 0;
