@@ -547,10 +547,10 @@ A toy car is loose in a house at night. Ten coins lie about in every room, and t
 | K1 | VERSUS: SOLO, FM-1 or PLAYER | Two players: the **right** car. Else: yours |
 | K2 | LEVEL: EASY, NORMAL, HARD | Alone, or against the FM-1: also turns |
 | K3 | SECONDS: 60, 90, 120, for two cars | The same |
-| Two lowest white keys | | The left car drops a sock |
+| Two lowest white keys | | The left car: drop a sock, turn round |
 | Two highest white keys | | The right one, the same. Else: also yours |
 
-- The car always drives. The knob swings the white arrow round it, and the car takes the way nearest to the arrow: point up, and it goes up as soon as it can. Only the knob moves the arrow. Point behind the car and it turns round at once.
+- The car always drives. Turn the knob to the right and it takes the next way to its right, to the left the next to its left; a whole twist is one turn. Its indicator blinks until then.
 - A vacuum cleaner that finds a sock is jammed for a while. A sock takes some of the battery.
 - Alone the battery runs down as you drive; a coin gives a little back. Empty, the car crawls. What is left when a room is clear is points.
 - The radar shows the coins (yellow), the vacuum cleaners (red) and you (blinking).

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * VROOM: the rules. A toy car loose in a house at night, lost coins to collect, and robot vacuum cleaners after it. The knob
- * swings an arrow round the car, and the car takes the way nearest to it; the key drops a sock, and the vacuum cleaner that finds it is jammed for a while.
+ * turns it left or right at the next chance; the key drops a sock, and the vacuum cleaner that finds it is jammed for a while.
  * Alone: a big house, room after room, three cars. Two cars: a small one, and the most coins when the time is up.
  * The ways lie on a grid of crossings, VR_STEP tiles apart; everything that moves is on its way from one to the next.
  * Units: tiles, seconds; the directions are 0 up, 1 right, 2 down, 3 left. */
@@ -19,9 +19,10 @@ enum { VRK_READY, VRK_DRIVE, VRK_CAUGHT, VRK_CLEAR, VRK_OVER };
 enum { VRV_GO = 1, VRV_COIN = 2, VRV_SOCK = 4, VRV_JAM = 8, VRV_CAUGHT = 16, VRV_CLEAR = 32, VRV_END = 64, VRV_CAT = 128, VRV_FLAT = 256, VRV_LAST = 512, VRV_NEW = 1024 };
 
 typedef struct {
-    float go, power, stun, safe, aim;    /* aim: where the arrow points, degrees; go: so far from the crossing at, 0 .. VR_STEP; power: of its battery, 0 .. 1 */
+    float go, power, stun, safe, since;  /* since: the knob was last turned; go: so far from the crossing at, 0 .. VR_STEP; power: of its battery, 0 .. 1 */
     int at, coins;
-    uint8_t dir, fresh, key, was, cpu, flat;                     /* fresh: the arrow has just moved */
+    int8_t ask;                          /* < 0: left at the next chance, > 0: right */
+    uint8_t dir, fresh, key, was, back, wasb, cpu, flat;         /* key: a sock; back: turn round */
 } toy_t;
 typedef struct { float go, jam; int at; uint8_t dir, mind, alarm; } vac_t;
 typedef struct { float go, left; int at; uint8_t dir, on, by; } spot_t;          /* a coin, a sock, a cat: on the way from a crossing */
@@ -131,8 +132,10 @@ static void vr_line_up(rush_t *g)        /* the cars below, the vacuum cleaners 
         c->at = g->two ? (s ? n * n - 1 : 0) : n * (n - 1) + n / 2;
         c->dir = (uint8_t)vr_open(g, c->at, g->two ? (s ? 0 : 2) : 0);
         c->go = c->stun = 0.0f;
-        c->aim = 90.0f * (float)c->dir;
+        c->since = 0.0f;
+        c->ask = 0;
         c->fresh = 0;
+        c->wasb = 1;
         c->safe = 1.0f;
         c->power = 1.0f;
         c->was = 1;
@@ -180,37 +183,19 @@ static void vr_new(rush_t *g, int two, int cpu0, int cpu1, int level, float secs
     for (int s = 0; s < 2; s++) {
         g->c[s].cpu = (uint8_t)(s ? cpu1 : cpu0);
         g->c[s].coins = 0;
-        g->c[s].key = 0;
+        g->c[s].key = g->c[s].back = 0;
     }
     vr_room(g);
 }
 
-static float vr_off(float aim, int d)    /* how far the arrow is from a direction: 0 .. 180 */
-{
-    float v = aim - 90.0f * (float)d;
-    while (v > 180.0f) v -= 360.0f;
-    while (v < -180.0f) v += 360.0f;
-    return v < 0.0f ? -v : v;
-}
-
-static int vr_way(const rush_t *g, int at, float aim, int back)  /* the open way nearest to the arrow, but not straight back */
-{
-    int best = back;
-    float top = 999.0f;
-    for (int d = 0; d < 4; d++) {
-        if (!(g->way[at] >> d & 1) || d == back) continue;
-        if (vr_off(aim, d) < top) { top = vr_off(aim, d); best = d; }
-    }
-    return best;
-}
-
-static void vr_turn(rush_t *g, int s, float d)   /* the knob swings the arrow; nothing else ever does */
+static void vr_turn(rush_t *g, int s, int d)     /* the knob: left or right, at the next chance. A whole twist is one turn: more clicks the same way change nothing */
 {
     toy_t *c = &g->c[s];
     if (g->st != VRK_DRIVE && g->st != VRK_READY) return;
-    c->aim += d;
-    while (c->aim >= 360.0f) c->aim -= 360.0f;
-    while (c->aim < 0.0f) c->aim += 360.0f;
+    c->ask = (int8_t)(c->ask + d);
+    if (c->ask > 2) c->ask = 2;
+    if (c->ask < -2) c->ask = -2;
+    c->since = 0.0f;
     c->fresh = 1;
 }
 
@@ -219,20 +204,25 @@ static float vr_speed(const rush_t *g) { return g->two ? 4.3f : 4.5f; }
 static uint32_t vr_drive(rush_t *g, toy_t *c)
 {
     float v = vr_speed(g) * (c->flat ? 0.5f : 1.0f) * STEP;
-    if (c->fresh && g->st == VRK_DRIVE) {                        /* the arrow has moved: */
-        int back = (c->dir + 2) & 3, d = 0;
-        for (int i = 1; i < 4; i++) if (vr_off(c->aim, i) < vr_off(c->aim, d)) d = i;
-        if (d == back && vr_off(c->aim, back) < 44.0f) {         /* it points behind: straight back, anywhere */
-            if (c->go > 0.0f) { c->at = vr_go(g, c->at, c->dir); c->go = VR_STEP - c->go; c->dir = (uint8_t)back; }
-            else if (g->way[c->at] >> back & 1) c->dir = (uint8_t)back;
-        } else if (d != c->dir && d != back && c->go < 0.5f && (g->way[c->at] >> d & 1)) c->dir = (uint8_t)d;    /* a little late for a turn: it still counts */
-        c->fresh = 0;
-    }
+    int side = (c->dir + (c->ask > 0 ? 1 : 3)) & 3;
+    if ((c->since += STEP) > 2.5f) c->ask = 0;                   /* long ago */
+    if (c->back && !c->wasb) {                                   /* the second key: turn round, anywhere */
+        if (c->go > 0.0f) { c->at = vr_go(g, c->at, c->dir); c->go = VR_STEP - c->go; c->dir = (c->dir + 2) & 3; }
+        else if (g->way[c->at] >> ((c->dir + 2) & 3) & 1) c->dir = (c->dir + 2) & 3;
+        c->ask = 0;
+    } else if (c->fresh && c->ask && c->go < 0.5f && (g->way[c->at] >> side & 1)) { c->dir = (uint8_t)side; c->ask = 0; }        /* a little late for a turn: it still counts */
+    c->wasb = c->back;
+    c->fresh = 0;
     c->go += v;
     if (c->go < VR_STEP) return 0;
     c->go -= VR_STEP;
     c->at = vr_go(g, c->at, c->dir);
-    c->dir = (uint8_t)vr_way(g, c->at, c->aim, (c->dir + 2) & 3);
+    side = (c->dir + (c->ask > 0 ? 1 : 3)) & 3;
+    if (c->ask && (g->way[c->at] >> side & 1)) { c->dir = (uint8_t)side; c->ask = 0; }
+    else if (!(g->way[c->at] >> c->dir & 1)) {                   /* a wall: to the side that is open, right if both are */
+        c->dir = (c->dir + 1) & 3;
+        if (!(g->way[c->at] >> c->dir & 1)) c->dir = (c->dir + 2) & 3;
+    }
     return 1;
 }
 
@@ -304,9 +294,9 @@ static void vr_think(rush_t *g, int s)   /* the FM-1 drives: at a crossing it lo
         }
         if (((d - c->dir) & 3) == 2) v -= 1.5f;
         v += (g->level == 2 ? 0.4f : g->level ? 2.2f : 5.0f) * u_rand(&g->rnd);
-        if (v > top) { top = v; c->aim = 90.0f * (float)d; c->fresh = ((d - c->dir) & 3) == 2; }
+        if (v > top) { int r = (d - c->dir) & 3; top = v; c->since = 0.0f; c->ask = r == 1 ? 2 : r == 3 ? -2 : 0; c->back = r == 2; }
     }
-    c->was = 0;
+    c->was = c->wasb = 0;
     c->key = 0;
     for (int i = 0; i < g->vacs; i++) {                          /* one close behind: a sock */
         const vac_t *w = &g->v[i];
@@ -335,7 +325,7 @@ static uint32_t vr_step(rush_t *g, uint32_t by[2])
     for (int s = 0; s <= g->two; s++) {
         toy_t *c = &g->c[s];
         if (c->safe > 0.0f) c->safe -= STEP;
-        if (c->stun > 0.0f) { c->stun -= STEP; c->was = c->key; continue; }
+        if (c->stun > 0.0f) { c->stun -= STEP; c->was = c->key; c->wasb = c->back; continue; }
         if (vr_drive(g, c) && c->cpu) vr_think(g, s);
         if (g->two) c->power = u_clamp(c->power + STEP * 0.045f, 0.0f, 1.0f);
         else {

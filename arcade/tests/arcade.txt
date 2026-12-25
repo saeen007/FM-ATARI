@@ -1135,8 +1135,7 @@ expect phase 0
 expect lives 3
 wait 2000
 expect phase 1
-turn SELECT -30
-turn SELECT 2
+turn SELECT 6
 key 0 down
 wait 60
 key 0 up

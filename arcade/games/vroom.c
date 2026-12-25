@@ -49,10 +49,11 @@ static void vroom_over(void)
 static void vroom_step(float dt)
 {
     uint32_t k = keys_down(), by[2];
-    if (!vm_demo) {                      /* a sock: either key of a pair; alone, any of the four */
+    if (!vm_demo) {                      /* a pair: a sock, turn round; alone, either pair */
         int two = opt(VRO_VERSUS) == 2;
-        vm.c[0].key = (k & (KEY_L1 | KEY_L2 | (two ? 0u : KEY_R1 | KEY_R2))) != 0u;
-        if (two) vm.c[1].key = (k & (KEY_R1 | KEY_R2)) != 0u;
+        vm.c[0].key = (k & (KEY_L1 | (two ? 0u : KEY_R1))) != 0u;
+        vm.c[0].back = (k & (KEY_L2 | (two ? 0u : KEY_R2))) != 0u;
+        if (two) { vm.c[1].key = (k & KEY_R1) != 0u; vm.c[1].back = (k & KEY_R2) != 0u; }
     }
     for (vm_owed += dt; vm_owed >= STEP; vm_owed -= STEP) {
         int was = (int)vm.time;
@@ -78,8 +79,9 @@ static void vroom_step(float dt)
 
 static void vroom_knob(int k, int32_t d, int fast)
 {
+    (void)fast;
     if (opt(VRO_VERSUS) == 2 && k != KNOB_SEL && k != 0) return;         /* two players: SELECT left, K1 right; one: any knob */
-    vr_turn(&vm, opt(VRO_VERSUS) == 2 && k == 0, (fast ? 24.0f : 15.0f) * (float)d);       /* as in SUMO */
+    vr_turn(&vm, opt(VRO_VERSUS) == 2 && k == 0, (int)d);
 }
 
 static void vroom_changes(void)
@@ -193,22 +195,12 @@ static void vm_car(int s)
     VM_P(-7, -6, 2, 4, RGB(255, 60, 60));
     bar(x - (d == 1 ? 6 : d == 3 ? -5 : 4) * u, y - (d == 2 ? 14 : 7) * u, u, 6 * u, C_BLACK);                 /* the aerial */
     bar(x - (d == 1 ? 6 : d == 3 ? -5 : 4) * u, y - (d == 2 ? 15 : 8) * u, 2 * u, 2 * u, RGB(255, 80, 80));
+    if (c->ask && vm_drawn / 110u & 1u && c->stun <= 0.0f) {     /* the indicators */
+        int o = c->ask > 0 ? 4 : -6;
+        VM_P(3, 6, o, o + 2, RGB(255, 170, 0));
+        VM_P(-6, -3, o, o + 2, RGB(255, 170, 0));
+    }
 #undef VM_P
-}
-
-static void vm_arrow(int s)              /* where the knob points: round the car, always there */
-{
-    const toy_t *c = &vm.c[s];
-    int32_t x, y, u = vm_t / 12;
-    float hs = dr_sin(c->aim), hc = -dr_cos(c->aim), k = vm.two ? 1.0f : 2.0f;
-    if (c->cpu || vm.st == VRK_CAUGHT || vm.st == VRK_CLEAR) return;
-    vm_see(c->at, c->dir, c->go, &x, &y);
-    for (int e = 1; e >= 0; e--)
-        for (int i = 0; i < 9; i++)
-            for (int o = -i; o <= i; o++) {
-                float f = (17.5f - 0.8f * (float)i) * k, q = (float)o * 0.55f * k;
-                bar(x + (int32_t)(hs * f - hc * q + 200.5f) - 201 - e * u, y + (int32_t)(hc * f + hs * q + 200.5f) - 201 - e * u, 2 + 2 * e * u, 2 + 2 * e * u, e ? C_BLACK : vm.two ? VM_INK[s] : C_WHITE);
-            }
 }
 
 static void vm_vac(const vac_t *v)       /* a round one, with a temper */
@@ -310,7 +302,6 @@ static void vroom_scene(void)
     vm_things();
     for (int i = 0; i < vm.vacs; i++) vm_vac(&vm.v[i]);
     for (int s = vm.two; s >= 0; s--) vm_car(s);
-    if (!vm_demo) for (int s = vm.two; s >= 0; s--) vm_arrow(s);
     for (int s = 0; s <= vm.two; s++) if (vm_at[s] && vm_drawn - vm_at[s] < 420u) {      /* a coin: it sparkles */
         int32_t x, y, q = 8 + (int32_t)(vm_drawn - vm_at[s]) / 24;
         vm_see(vm.c[s].at, vm.c[s].dir, vm.c[s].go, &x, &y);
@@ -346,8 +337,8 @@ static void vroom_scene(void)
         else { char q[8]; t[0] = 0; put(t, sizeof t, "ROOM "); num(q, (uint32_t)vm.room); put(t, sizeof t, q); }
         centred(120, 88, 3, t, C_CY);
         if (first) {
-            centred(120, 109, 2, opt(VRO_VERSUS) == 2 ? "SELECT AND K1 POINT" : "POINT WITH THE KNOB", C_WHITE);
-            centred(120, 124, 2, "A KEY DROPS A SOCK", RGB(255, 140, 160));
+            centred(120, 109, 2, opt(VRO_VERSUS) == 2 ? "SELECT - K1: LEFT RIGHT" : "KNOB: LEFT - RIGHT", C_WHITE);
+            centred(120, 124, 2, "KEY 1: SOCK - 2: BACK", RGB(255, 140, 160));
             centred(120, 139, 2, vm.two ? "MOST COINS WINS" : "GET ALL TEN COINS", RGB(255, 214, 60));
         }
     } else if (vm.st == VRK_CAUGHT || vm.st == VRK_CLEAR) {
@@ -362,8 +353,8 @@ static int vroom_expect(const char *what, int *got)
     if (!strcmp(what, "phase")) *got = vm.st;
     else if (!strcmp(what, "score")) *got = vm.score;
     else if (!strcmp(what, "lives")) *got = vm.lives;
-    else if (!strcmp(what, "turn0")) *got = (int)(vm.c[0].aim + 0.5f);
-    else if (!strcmp(what, "turn1")) *got = (int)(vm.c[1].aim + 0.5f);
+    else if (!strcmp(what, "turn0")) *got = vm.c[0].ask + 5;
+    else if (!strcmp(what, "turn1")) *got = vm.c[1].ask + 5;
     else if (!strcmp(what, "coins0")) *got = vm.c[0].coins;
     else if (!strcmp(what, "coins1")) *got = vm.c[1].coins;
     else if (!strcmp(what, "socks")) { *got = 0; for (int i = 0; i < VR_SOCKS; i++) *got += vm.sock[i].on; }
