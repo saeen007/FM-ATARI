@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Eighteen games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT and FORGE. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-two games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK and SLUGGER. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -361,8 +361,6 @@ A badger and a fox race to hammer the same row of patterns out of hot iron, for 
 
 ## YARN
 
-*In the code, and in the next version.*
-
 ![YARN's title page](arcade/docs/img/yarn.png) ![Two cats](arcade/docs/img/yarn_play.png)
 
 Balls of wool bounce about a room, and one or two cats throw knitting needles up at them. Two players are on the same side, and share five lives.
@@ -382,8 +380,6 @@ Balls of wool bounce about a room, and one or two cats throw knitting needles up
 - After a minute in a stage the balls get faster. Every fifth stage gives a life, up to seven.
 
 ## HOOPS
-
-*In the code, and in the next version.*
 
 ![HOOPS's title page](arcade/docs/img/hoops.png) ![On the court](arcade/docs/img/hoops_play.png)
 
@@ -409,8 +405,6 @@ From an idea of Junaid Syed's. A kangaroo and an emu shoot at one hoop, from one
 
 ## PUCK
 
-*In the code, and in the next version.*
-
 ![PUCK's title page](arcade/docs/img/puck.png) ![Three a side](arcade/docs/img/puck_play.png)
 
 Ice hockey, penguins against polar bears, for two players or one against the FM-1. The most goals wins. If it is a draw when the time is up, the next goal wins, for 45 seconds.
@@ -434,8 +428,6 @@ Ice hockey, penguins against polar bears, for two players or one against the FM-
 - A shot that points near the goal goes between the posts, towards the corner you point at.
 
 ## SLUGGER
-
-*In the code, and in the next version.*
 
 ![SLUGGER's title page](arcade/docs/img/slugger.png) ![In the ring](arcade/docs/img/slugger_play.png)
 
@@ -463,7 +455,7 @@ Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007
 - Settings and best scores are kept in the flash at 0xFC000, where other fm1-base firmwares may keep their settings, so those may go back to their defaults.
 - FM-ATARI doesn't read other firmwares' projects or samples.
 - Every sound is made in code: there are no samples.
-- Firmware identity: `FM-1_272` and the version: 2.1 is `FM-1_272020100`, 2.0.1 was `FM-1_272020001`, 2.0 `FM-1_272020000` and 1.0.1 `FM-1_272010001` (1.0 was `FM-1_272233010000`).
+- Firmware identity: `FM-1_272` and the version: 2.2 is `FM-1_272020200`, 2.1 was `FM-1_272020100`, 2.0.1 `FM-1_272020001`, 2.0 `FM-1_272020000` and 1.0.1 `FM-1_272010001` (1.0 was `FM-1_272233010000`).
 
 ## Build
 FM-ATARI builds on a current [fm1-base](https://github.com/charlesvestal/fm1-base).

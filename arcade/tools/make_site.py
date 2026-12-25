@@ -22,7 +22,7 @@ header nav a, .how a { color: var(--teal); }
 """
 HEADER = """<header>
   <h1>FM-ATARI</h1>
-  <p>Eighteen arcade games for the M-VAVE FM-1, in your browser. Press Switch on, turn SELECT to choose a game, then press PLAY.</p>
+  <p>Twenty-two arcade games for the M-VAVE FM-1, in your browser. Press Switch on, turn SELECT to choose a game, then press PLAY.</p>
   <nav><a href="../">About</a><a href="../screen/">Big screen</a><a href="../cheatsheet.html">Cheat sheet</a><a href="https://github.com/saeen007/FM-ATARI">Source</a></nav>
 </header>"""
 HOW = """<section class="how"><h2>Playing here</h2><ul>
@@ -70,7 +70,7 @@ for k, (ch, ink) in enumerate(zip("FM-ATARI", INK)):
                 d.rectangle([12 + k * 28 + c * 7, 16 + r * 7, 18 + k * 28 + c * 7, 22 + r * 7], fill=ink)
 for f in IMG.glob("*_play.png"):
     Image.open(f).convert("RGB").quantize(256).save(ROOT / "docs" / "img" / f.name.replace("_play", ""))
-AT = {"comet": (84, 84), "tank": (110, 70), "reel": (30, 40), "forge": (22, 30), "echo": (14, 104), "brood": (56, 106)}
+AT = {"puck": (96, 96), "tank": (110, 70), "reel": (30, 40), "forge": (22, 30), "slugger": (56, 26), "brood": (56, 106)}
 for i, (name, at) in enumerate(AT.items()):
     im = Image.open(IMG / f"{name}_play.png").convert("RGB")
     x, y = 5 + i % 3 * 78, 68 + i // 3 * 86
