@@ -550,7 +550,7 @@ A toy car is loose in a house at night. Ten coins lie about in every room, and t
 | Two lowest white keys | | The left car drops a sock |
 | Two highest white keys | | The right one, the same. Else: also yours |
 
-- The car always drives. A click of the knob turns it a quarter at the next chance, clockwise to its right; the white arrow shows the turn to come. Two clicks: straight back, at once.
+- The car always drives. The knob swings the white arrow round it, and the car takes the way nearest to the arrow: point up, and it goes up as soon as it can. Only the knob moves the arrow. Point behind the car and it turns round at once.
 - A vacuum cleaner that finds a sock is jammed for a while. A sock takes some of the battery.
 - Alone the battery runs down as you drive; a coin gives a little back. Empty, the car crawls. What is left when a room is clear is points.
 - The radar shows the coins (yellow), the vacuum cleaners (red) and you (blinking).

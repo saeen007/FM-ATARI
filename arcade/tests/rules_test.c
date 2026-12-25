@@ -1086,18 +1086,30 @@ int main(void)
         printf("VROOM %-6s: alone the FM-1 clears %.1f rooms with three cars, %d caught, %d jams; two cars: %.1f coins each, left takes %d of 400\n", N[lv], rooms / 40.0, caught, jams, coins / 200, left);
         CHECK(rooms > 8 && jams > 40 && caught > 40 && left > 155 && left < 245);
     }
-    {   /* a click is a quarter turn at the next chance, two are straight back at once; a sock jams; caught costs a car */
+    {   /* the car goes where the arrow points, or the nearest way to it, and only the knob moves the arrow; pointing back turns it at once; a sock jams; caught costs a car */
         uint32_t by[2], ev = 0;
         int d;
+        for (uint32_t s = 1; s <= 60; s++) {             /* any house, the arrow held one way: it is taken at every crossing where it is open */
+            float aim = 90.0f * (float)(s % 4) + (float)((int)(s % 9) - 4) * 10.0f;
+            vr_new(&vr, 0, 0, 0, 1, 0.0f, s * 2654435761u);
+            vr.vacs = 0; vr.cats = 0;
+            while (vr.st == VRK_READY) vr_step(&vr, by);
+            vr_turn(&vr, 0, aim - vr.c[0].aim);
+            vr_step(&vr, by);
+            for (int i = 0; i < 4000 && vr.st == VRK_DRIVE; i++) {
+                int at = vr.c[0].at, was = vr.c[0].dir;
+                vr_step(&vr, by);
+                CHECK(u_abs(vr.c[0].aim - (aim < 0.0f ? aim + 360.0f : aim)) < 0.01f);
+                if (vr.c[0].at != at && ((was + 2) & 3) != (int)(s % 4) && vr.way[vr.c[0].at] >> (s % 4) & 1) CHECK(vr.c[0].dir == s % 4);
+            }
+        }
         vr_new(&vr, 0, 0, 0, 1, 0.0f, 3u);
         while (vr.st == VRK_READY) vr_step(&vr, by);
         for (int i = 0; i < 80; i++) vr_step(&vr, by);
         d = vr.c[0].dir;
-        vr_turn(&vr, 0, 1); CHECK(vr.c[0].want == ((d + 1) & 3));
-        vr_turn(&vr, 0, -1); CHECK(vr.c[0].want == d);
-        vr_turn(&vr, 0, 1); vr_turn(&vr, 0, 1); vr_turn(&vr, 0, 1); CHECK(vr.c[0].want == ((d + 2) & 3));
-        for (int i = 0; i < 3; i++) vr_step(&vr, by);
-        CHECK(vr.c[0].dir == ((d + 2) & 3));
+        for (int i = 0; i < 9; i++) vr_turn(&vr, 0, 15.0f);
+        vr_step(&vr, by); CHECK(vr.c[0].dir == d);       /* not yet */
+        vr_turn(&vr, 0, 15.0f); vr_step(&vr, by); CHECK(vr.c[0].dir == ((d + 2) & 3));
         for (int i = 0; i < 300; i++) vr_step(&vr, by);
         vr.vacs = 1; vr.v[0].jam = 0.0f; vr.v[0].at = vr.c[0].at; vr.v[0].dir = vr.c[0].dir; vr.v[0].go = 0.0f;
         vr.c[0].go = 2.0f; vr.c[0].safe = 0.0f; vr.c[0].key = 1; vr.c[0].was = 0;
