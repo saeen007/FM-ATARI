@@ -22,7 +22,7 @@ static void yarn_start(int demo)
 
 static void yarn_event(uint32_t ev)
 {
-    if (ev & (YNV_SPLIT | YNV_CATCH | YNV_SQUEAK)) y_pop = 0.6f;
+    if (ev & (YNV_SPLIT | YNV_POP | YNV_SQUEAK)) y_pop = 0.6f;
     if (ev & YNV_CLEAR) y_pop = 0.0f;    /* (the bonus has its own place) */
     if (y_demo) return;
     if (ev & YNV_END) {
@@ -54,7 +54,7 @@ static void yarn_event(uint32_t ev)
     else if (ev & YNV_OUCH) beep(82, 320);
     else if (ev & YNV_HURRY) beep(880, 260);
     else if (ev & YNV_SQUEAK) beep(1976, 120);
-    else if (ev & YNV_CATCH) note(10465u, 2);
+    else if (ev & YNV_POP) note(10465u, 2);
     else if (ev & YNV_SPLIT) beep(330, 70);
     else if (ev & YNV_WOUND) beep(208, 150);
     else if (ev & YNV_MOUSE) beep(1568, 60);
@@ -249,7 +249,7 @@ static void yarn_scene(void)
         }
     } else if (yr.stage == 1 && yr.clock < 9.0f && yr.clock > 1.0f) {
         bar(18, 30, 204, 16, C_BLACK);
-        centred(120, 33, 2, "CATCH THE SMALLEST", RGB(255, 225, 110));
+        centred(120, 33, 2, "SHOOT EVERY BALL", RGB(255, 225, 110));
     }
 }
 

@@ -376,9 +376,9 @@ Balls of wool bounce about a room, and one or two cats throw knitting needles up
 | Two lowest white keys | | The left cat: throw, jump |
 | Two highest white keys | | The right cat, in the same order. Alone: also yours |
 
-- A ball that is hit comes apart into two smaller ones. Catch the smallest: needles don't touch them, and after seven seconds they wind themselves up a size again.
-- A bigger ball that lands on a cat costs a life. Shelves stop needles, and balls bounce on them.
-- Points: 2 for the biggest ball, 3 for a big one, 4 for a small one, 5 for a catch, 10 for the mouse that runs past, and a bonus for each second under 50.
+- A ball that is hit comes apart into two smaller ones. The smallest is gone when hit, but left alone for eight seconds it winds itself up a size again.
+- A ball of any size that touches a cat costs a life. Small ones can be jumped. Shelves stop needles, and balls bounce on them.
+- Points: 2 for the biggest ball, 3 for a big one, 4 for a small one, 5 for the smallest, 10 for the mouse that runs past, and a bonus for each second under 50.
 - After a minute in a stage the balls get faster. Every fifth stage gives a life, up to seven.
 
 ## Install

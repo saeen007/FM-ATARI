@@ -708,7 +708,7 @@ int main(void)
         printf("YARN   stage %d: %.0f s, %d balls at most\n", k, secs / 48, most);
         CHECK(most <= 24);
     }
-    { uint32_t ev = 0; int n = 0;                        /* a needle splits a ball in two; the smallest is caught, or winds up again */
+    { uint32_t ev = 0; int n = 0;                        /* a needle splits a ball in two; the smallest is gone, or winds up again */
       yn_new(&yr, 0, 0, 1, 1, 3);
       while (yr.st != YK_PLAY) yn_step(&yr);
       yr.b[0].x = 60.0f; yr.b[0].y = 90.0f; yr.b[0].vx = 0.0f; yr.b[0].vy = 0.0f; yr.b[0].size = 2; yr.p[0].x = yr.p[0].want = 60.0f;
@@ -718,11 +718,12 @@ int main(void)
       for (int i = 0; i < YN_BALLS; i++) n += yr.b[i].size == 1;
       CHECK((ev & YNV_SPLIT) && n == 2 && yr.points == 4);
       yr.p[0].x = yr.p[0].want = 200.0f; yr.p[0].safe = 99.0f; yr.b[0].vx = yr.b[1].vx = 0.0f;
-      for (ev = 0, n = 0; n < 1900; n++) ev |= yn_step(&yr);
+      for (ev = 0, n = 0; n < 2150; n++) ev |= yn_step(&yr);
       CHECK((ev & YNV_WOUND) && yr.b[0].size == 2 && yr.b[1].size == 2);
-      yr.b[1].size = 0; yr.b[0].size = 1; yr.b[0].t = 0.0f; yr.b[0].x = 200.0f;
-      for (ev = 0, n = 0; n < 700; n++) ev |= yn_step(&yr);
-      CHECK((ev & YNV_CATCH) && (ev & YNV_CLEAR)); }
+      yr.b[1].size = 0; yr.b[0].size = 1; yr.b[0].t = 0.0f; yr.b[0].x = 200.0f; yr.b[0].y = 120.0f; yr.b[0].vy = 0.0f; yr.p[0].safe = 0.0f; yr.p[0].gap = 0.0f; yr.p[0].toss = 0;
+      yn_step(&yr); yr.p[0].toss = 1;
+      for (ev = 0, n = 0; n < 200; n++) ev |= yn_step(&yr);
+      CHECK((ev & YNV_POP) && (ev & YNV_CLEAR) && yr.lives == 5); }
     printf("ok\n");
     return 0;
 }

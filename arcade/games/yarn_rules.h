@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * YARN: the rules. Balls of wool bounce about a room, and one or two cats throw knitting needles up at them. A ball that
- * is hit comes apart into two of the next size down. The smallest are not for needles: a cat catches them, and one left
- * alone for seven seconds winds itself up a size again. A bigger ball that lands on a cat costs one of the lives they share.
+ * is hit comes apart into two of the next size down, and the smallest is gone. One of the smallest left alone for eight
+ * seconds winds itself up a size again. A ball that touches a cat costs one of the lives they share.
  * Units: pixels in the room, seconds. */
 #pragma once
 #include "../util.h"
@@ -11,13 +11,13 @@
 #define YN_BALLS 28
 #define YN_NEEDLES 4
 #define YN_FALL 260.0f
-#define YN_WIND 7.0f                     /* a smallest ball, until it is a size bigger */
+#define YN_WIND 8.0f                     /* a smallest ball, until it is a size bigger */
 #define YN_SHELVES 3
 enum { YK_READY, YK_PLAY, YK_CLEAR, YK_OVER };
-enum { YNV_THROW = 1, YNV_SPLIT = 2, YNV_CATCH = 4, YNV_OUCH = 8, YNV_WOUND = 16, YNV_CLEAR = 32, YNV_STAGE = 64, YNV_END = 128, YNV_MOUSE = 256, YNV_SQUEAK = 512, YNV_JUMP = 1024, YNV_LIFE = 2048, YNV_HURRY = 4096 };
+enum { YNV_THROW = 1, YNV_SPLIT = 2, YNV_POP = 4, YNV_OUCH = 8, YNV_WOUND = 16, YNV_CLEAR = 32, YNV_STAGE = 64, YNV_END = 128, YNV_MOUSE = 256, YNV_SQUEAK = 512, YNV_JUMP = 1024, YNV_LIFE = 2048, YNV_HURRY = 4096 };
 
 static const float YN_R[5] = {0.0f, 6.0f, 10.0f, 15.0f, 21.0f};          /* by size 1..4: how big, how fast off the floor, how fast along */
-static const float YN_UP[5] = {0.0f, 144.0f, 201.0f, 237.0f, 258.0f};
+static const float YN_UP[5] = {0.0f, 166.0f, 201.0f, 237.0f, 258.0f};
 static const float YN_ALONG[5] = {0.0f, 36.0f, 32.0f, 28.0f, 24.0f};
 
 typedef struct { float x, y, vx, vy, t; uint8_t size, ink; } wool_t;     /* size 0: none; t: how old */
@@ -26,7 +26,7 @@ typedef struct { float x, y, w; } shelf_t;
 typedef struct {
     float x, want, y, vy, safe, gap, think, lean;                        /* y: over the floor; lean: which way it runs */
     uint32_t points;
-    uint8_t cpu, in, toss, tosswas, jump, jumpwas, caught;
+    uint8_t cpu, in, toss, tosswas, jump, jumpwas;
 } puss_t;
 typedef struct {
     puss_t p[2];
@@ -103,7 +103,7 @@ static void yn_new(room_t *g, int cpu, int two, int level, int stage, uint32_t r
         p->cpu = (uint8_t)cpu;
         p->in = (uint8_t)(!s || two);
         p->points = 0;
-        p->toss = p->jump = p->caught = 0;
+        p->toss = p->jump = 0;
         p->think = 0.05f * (float)s;
     }
     yn_stage(g);
@@ -159,7 +159,7 @@ static void yn_think(room_t *g, int s)   /* a cat that plays itself: where the b
             float r = YN_R[b->size], d;
             int k;
             if (!b->size) continue;
-            if (b->size > 1) {
+            {
                 for (k = 0; k < AHEAD; k++) {            /* does it land on the cat on the way there, or there? */
                     float way = 8.4f * (float)(k + 1), cx = u_abs(x - p->x) < way ? x : p->x + (x > p->x ? way : -way), dx = wx[k][i] - cx, dy = wy[k][i] - (YN_FLOOR - 9.0f);
                     if (dx * dx + dy * dy < (r + 12.0f) * (r + 12.0f)) { good -= 60.0f - 2.0f * (float)k; break; }
@@ -167,8 +167,8 @@ static void yn_think(room_t *g, int s)   /* a cat that plays itself: where the b
                 k = (int)((YN_FLOOR - 18.0f - b->y) / 210.0f / 0.06f + u_abs(x - p->x) / 8.4f);
                 if (k < 0) k = 0;
                 if (k >= AHEAD) k = AHEAD - 1;
-                d = 9.0f - 0.11f * u_abs(wx[k][i] - x);
-            } else d = 12.0f + b->t - 0.14f * u_abs(wx[AHEAD / 2][i] - x);
+                d = (b->size == 1 ? 9.0f + b->t * 0.6f : 9.0f) - 0.11f * u_abs(wx[k][i] - x);
+            }
             if (d > pull) pull = d;
         }
         if (g->mv != 0.0f && 7.0f - 0.1f * u_abs(g->mx - x) > pull) pull = 7.0f - 0.1f * u_abs(g->mx - x);
@@ -180,7 +180,7 @@ static void yn_think(room_t *g, int s)   /* a cat that plays itself: where the b
     for (int i = 0; i < YN_BALLS; i++) {                 /* a throw that will meet something */
         const wool_t *b = &g->b[i];
         int k = (int)((YN_FLOOR - 18.0f - b->y) / 210.0f / 0.06f);
-        if (b->size < 2 || k < 0 || k >= AHEAD) continue;
+        if (!b->size || k < 0 || k >= AHEAD) continue;
         if (u_abs(wx[k][i] - p->x) < YN_R[b->size] * 0.8f) { p->toss = 1; p->tosswas = 0; }
     }
 }
@@ -273,15 +273,9 @@ static uint32_t yn_step(room_t *g)
         }
         for (int s = 0; s < 2 && b->size; s++) {
             puss_t *p = &g->p[s];
-            float dx = b->x - p->x, dy = b->y - (YN_FLOOR - 9.0f - p->y), k = b->size == 1 ? r + 10.0f : r + 6.0f;
+            float dx = b->x - p->x, dy = b->y - (YN_FLOOR - 9.0f - p->y), k = r + 6.0f;
             if (!p->in || dx * dx + dy * dy > k * k) continue;
-            if (b->size == 1) {
-                if (b->t < 0.25f) continue;
-                b->size = 0;
-                p->caught++;
-                yn_worth(g, s, 5, b->x, b->y);
-                ev |= YNV_CATCH;
-            } else if (p->safe <= 0.0f) {
+            if (p->safe <= 0.0f) {
                 p->safe = 2.6f;
                 b->vx = (dx > 0.0f ? 1.0f : -1.0f) * u_abs(b->vx);
                 ev |= YNV_OUCH;
@@ -298,11 +292,12 @@ static uint32_t yn_step(room_t *g)
         for (int k = 0; k < YN_BALLS && n->on; k++) {
             wool_t *b = &g->b[k], was;
             float dx = b->x - n->x, dy = b->y - n->y - 4.0f, r = YN_R[b->size] + 2.0f;
-            if (b->size < 2 || dx * dx + dy * dy > r * r) continue;
+            if (!b->size || dx * dx + dy * dy > r * r) continue;
             was = *b;
             b->size = 0;
             n->on = 0;
-            yn_worth(g, n->by, 6 - was.size, was.x, was.y);      /* smaller is harder: 2, 3, 4 */
+            yn_worth(g, n->by, 6 - was.size, was.x, was.y);      /* smaller is harder: 2, 3, 4, 5 */
+            if (was.size == 1) { ev |= YNV_POP; break; }
             for (int d = -1; d <= 1; d += 2) {
                 wool_t *q = yn_ball(g, was.size - 1, was.x + 4.0f * (float)d, was.y, (float)d, was.ink);
                 if (q) q->vy = -118.0f;
