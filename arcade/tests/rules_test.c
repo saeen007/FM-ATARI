@@ -27,6 +27,7 @@
 #include "../games/glider_rules.h"
 #include "../games/doors_rules.h"
 #include "../games/footy_rules.h"
+#include "../games/cricket_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -57,6 +58,7 @@ int main(void)
     static glide_t gl;
     static yard_t yd;
     static foot_t ft;
+    static over_t kt;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -1101,6 +1103,63 @@ int main(void)
         ft_step(&ft, by); ft.p[0].key = 0; ft_step(&ft, by); ft.p[0].key = 1;
         for (int i = 0; i < 500; i++) ft_step(&ft, by);
         CHECK(ft.p[0].st != FTP_AIM && ft.p[0].wild);
+    }
+    for (int lv = 0; lv < 3; lv++) {                     /* CRICKET: even; big hits by feel are caught, the grass is safe, reading the ball is best */
+        static double was;
+        double cpu = 0, soft = 0, good = 0;
+        int left = 0, kinds[KTB_KINDS] = {0}, how[7] = {0}, softout = 0;
+        uint32_t by[2];
+        for (uint32_t s = 1; s <= 300; s++) {
+            int n = 0;
+            kt_new(&kt, 1, 1, lv, 12, s * 2654435761u);
+            for (long q = 0; kt.st != KTK_OVER; q++) {
+                if (kt.n != n) { n = kt.n; kinds[kt.kind]++; if (n > 1) CHECK(kt.st == KTK_RUN); }
+                kt_step(&kt, by);
+                if (by[0] & (KTV_SIX | KTV_FOUR | KTV_OUT | KTV_RUNS | KTV_MISS) && kt.p[0].told) how[kt.p[0].how]++;
+                CHECK(q < 60000 && kt.p[0].runs >= 0 && kt.p[1].runs >= 0);
+            }
+            cpu += kt.p[0].runs;
+            left += kt.p[0].runs > kt.p[1].runs ? 2 : kt.p[0].runs == kt.p[1].runs;
+            for (int m = 0; m < 2; m++) {
+                kt_new(&kt, 1, 1, lv, 12, s * 2654435761u);
+                n = 0;
+                while (kt.st != KTK_OVER) {
+                    if (kt.n != n) { bats_t *p = &kt.p[0]; n = kt.n; p->press = m ? 0.76f : 0.47f; p->off = 0.01f; p->to = m ? kt_own(&kt) : 0.0f; }
+                    kt_step(&kt, by);
+                    if (!m && (by[0] & KTV_OUT)) softout++;
+                }
+                *(m ? &good : &soft) += kt.p[0].runs;
+            }
+        }
+        printf("CRICKET %-6s: the FM-1 makes %.1f off 12 balls (%d fours, %d sixes, %d out of 3600); softly %.1f, with the ball %.1f; left takes %d of 600\n", N[lv], cpu / 300, how[KTR_FOUR], how[KTR_SIX], how[KTR_CAUGHT] + how[KTR_BOWLED], soft / 300, good / 300, left);
+        CHECK(!softout && good > soft * 1.8 && soft / 300 > 10 && cpu > was && left > 240 && left < 370 && how[KTR_CAUGHT] > 20);
+        for (int i = 0; i < KTB_KINDS; i++) CHECK(kinds[i] > 300);
+        was = cpu;
+    }
+    {   /* off spin turns to the left, leg spin to the right, swing comes back to its line; a ball on the stumps bowls who leaves it, a wide one doesn't */
+        uint32_t by[2];
+        int seen = 0;
+        for (uint32_t s = 1; s < 400; s++) {
+            float x, y, z, x1;
+            int bowled;
+            kt_new(&kt, 0, 0, 1, 2, s * 2654435761u);
+            for (int b = 0; b < 2; b++) {
+                kt_ball(&kt, kt.len * kt.at, &x, &y, &z); kt_ball(&kt, kt.len, &x1, &y, &z);
+                if (kt.kind == KTB_OFF) CHECK(x1 < x - 0.2f);
+                if (kt.kind == KTB_LEG) CHECK(x1 > x + 0.2f);
+                CHECK(u_abs(x1 - kt.line) < 0.01f && u_abs(y) < 0.01f);
+                kt.p[0].runs = 9; bowled = u_abs(kt.line) < 0.17f;
+                while (kt.st < KTK_SHOW) kt_step(&kt, by);
+                CHECK((kt.p[0].how == KTR_BOWLED) == bowled && kt.p[0].runs == (bowled ? 4 : 9));
+                seen += bowled;
+                while (kt.st == KTK_SHOW) kt_step(&kt, by);
+            }
+        }
+        CHECK(seen > 150 && seen < 600);
+        kt_new(&kt, 0, 0, 1, 1, 5u);
+        kt_turn(&kt, 0, 99); CHECK(kt.p[0].a == KT_AIM);
+        kt_step(&kt, by); kt.p[0].key = 1; for (int i = 0; i < 100; i++) kt_step(&kt, by); kt.p[0].key = 0; kt_step(&kt, by);
+        CHECK(kt.p[0].swung && !kt.p[0].hit);            /* far too early */
     }
     printf("ok\n");
     return 0;

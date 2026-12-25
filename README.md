@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-seven games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS and FOOTY. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-eight games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS, FOOTY and CRICKET. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -555,6 +555,29 @@ From an idea of Junaid Syed's: set shots at an Australian rules goal. A koala an
 - The green part of the bar is far enough, the red part is too hard: the ball goes anywhere. On HARD there is no green, the wind is stronger, and it comes from all sides.
 - You have 12 seconds for a kick.
 - The score at the end is as they write it: goals, behinds, points.
+
+## CRICKET
+
+![CRICKET's title page](arcade/docs/img/cricket.png) ![The bowler runs in](arcade/docs/img/cricket_play.png)
+
+From an idea of Junaid Syed's. A kangaroo and a crocodile bat, each in a half of the screen, seen from behind; a dingo bowls the same balls to both. For two players, or one against the FM-1. The most runs win.
+
+| Control | On the title page | In the game |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** one aims. Against the FM-1: you do |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** one aims. Against the FM-1: you do |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also aims |
+| K3 | BALLS: 6, 12, 18 | Against the FM-1: also aims |
+| Two lowest white keys | | The left one: hold for power, let go to hit |
+| Two highest white keys | | The right one, the same. Against the FM-1: also yours |
+
+- The balls are fast, medium, swinging, off spin (it turns to the left) and leg spin (to the right). Watch the bowler: the longer the run, the faster the ball.
+- The small map shows the fielders and where you aim. The field changes with every ball.
+- Let go when the ball reaches the bat. Too early pulls it to the left, too late sends it to the right, and much too early or late misses.
+- Hit it the way it comes: a ball on the left goes best to the left.
+- The power bar: green stays on the grass, where nobody can catch it; amber flies, over the rope for six or to a fielder; red is a slog and goes anywhere.
+- Bowled or caught costs 5 runs, and you bat on.
+- On EASY there are fewer fielders, and the ball flashes when it is time to hit.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
