@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * HOOPS: the rules (an idea of Junaid Syed's). One hoop. A player turns up somewhere on the court, no farther out than the
- * three-point line, and has a few seconds: aim, hold for power, let go. Out of time, the ball goes as it is. Then the next
- * spot. Both have the same spots, mirrored, each at its own pace. The most points when the time is up; a ball already in
+ * three-point line: aim, hold for power, let go. Then the next spot. One has the left half of the court, the other the right;
+ * both have the same spots, mirrored, each at its own pace. The most points when the time is up; a ball already in
  * the air still counts. Units: pixels of the court, seconds; an angle of 0 is straight up the screen, clockwise. */
 #pragma once
 #include "../util.h"
@@ -17,25 +17,25 @@
 #define HB_CLICK 3.0f                    /* degrees */
 #define HB_DEEP 7.5f                     /* in: this far short or long, and to a side */
 #define HB_WIDE 6.5f
-#define HB_DOWN 0.5f                     /* after a shot, until the arms are down; then the run to the next spot, and only then the clock */
+#define HB_DOWN 0.5f                     /* after a shot, until the arms are down; then the run to the next spot */
 #define HB_RUN 0.75f
 #define HB_BALLS 3                       /* a player's, in the air at once */
 enum { HB_FLY, HB_IN, HB_OUT };
-enum { HBV_SHOOT = 1, HBV_IN = 2, HBV_THREE = 4, HBV_RIM = 8, HBV_MISS = 16, HBV_LATE = 32, HBV_BUZZ = 64, HBV_END = 128, HBV_LAST = 256, HBV_BANK = 512 };
+enum { HBV_SHOOT = 1, HBV_IN = 2, HBV_THREE = 4, HBV_RIM = 8, HBV_MISS = 16, HBV_BUZZ = 64, HBV_END = 128, HBV_LAST = 256, HBV_BANK = 512 };
 
 typedef struct {
     float x0, y0, x1, y1, t, len, dx, dy;        /* from, to, how long flown, for how long; dx, dy: which way it bounces off */
     uint8_t on, how, end, three;                 /* how: HB_*; end: what will happen: the HBV_* bits / 2 */
 } hball_t;
 typedef struct {
-    float x, y, fx, fy, run, a, hold, clock, pose, think, need, miss, face;   /* fx, fy: the last spot; run: since it left that; hold: how long the key has been held; pose: since the shot; face: straight at the hoop; need, miss: a computer's */
+    float x, y, fx, fy, run, a, hold, pose, think, need, miss, face;   /* fx, fy: the last spot; run: since it left that; hold: how long the key has been held; pose: since the shot; face: straight at the hoop; need, miss: a computer's */
     uint16_t points, shots, made;
     uint8_t cpu, key, was, three, streak, spot;
     hball_t b[HB_BALLS];
 } shooter_t;
 typedef struct {
     shooter_t p[2];
-    float time, limit, swish;                    /* swish: since the last ball through the net */
+    float time, swish;                     /* swish: since the last ball through the net */
     uint32_t rnd, row;
     uint8_t level, over, buzzed;
 } court_t;
@@ -46,17 +46,16 @@ static void hb_spot(court_t *g, int s)   /* on to the next spot: the same for bo
 {
     shooter_t *p = &g->p[s];
     uint32_t r = (g->row ^ ((uint32_t)p->spot * 2654435761u)) | 1u;
-    float d, a, most, off, way;
+    float d, a, most, off, way = s ? 1.0f : -1.0f;       /* its own half */
     for (int i = 0; i < 4; i++) (void)u_next(&r);
     p->three = hb_u(&r) < 0.3f;
     d = p->three ? HB_LINE + 2.0f : HB_NEAR + (HB_LINE - 16.0f - HB_NEAR) * hb_u(&r);
     most = d > 104.0f ? 52.0f : 72.0f;
     a = 1100.0f / d;                             /* (room for both, side by side) */
     a += (most - a) * hb_u(&r);
-    way = u_rand(&r) > 0.0f ? -1.0f : 1.0f;      /* which side of the hoop */
     off = HB_CLICK * (float)(int)(5.0f + 9.0f * hb_u(&r));       /* turned away from the hoop by whole clicks: it can be hit dead on */
     if (u_rand(&r) > 0.0f) off = -off;
-    if (s) { way = -way; off = -off; }
+    if (s) off = -off;
     p->fx = p->x;
     p->fy = p->y;
     p->run = 0.0f;
@@ -66,20 +65,18 @@ static void hb_spot(court_t *g, int s)   /* on to the next spot: the same for bo
     p->a = p->face + off;
     p->spot++;
     p->hold = 0.0f;
-    p->clock = g->limit;
     p->was = 1;                                  /* a key still down from the last shot doesn't count */
     p->need = d;
     p->think = 0.0f;
     p->miss = 999.0f;
 }
 
-static void hb_new(court_t *g, int cpu0, int cpu1, int level, float secs, float limit, uint32_t rnd)
+static void hb_new(court_t *g, int cpu0, int cpu1, int level, float secs, uint32_t rnd)
 {
     g->rnd = rnd ? rnd : 1u;
     g->row = u_next(&g->rnd);
     g->level = (uint8_t)level;
     g->time = secs;
-    g->limit = limit;
     g->swish = 9.0f;
     g->over = g->buzzed = 0;
     for (int s = 0; s < 2; s++) {
@@ -189,7 +186,6 @@ static uint32_t hb_step(court_t *g, uint32_t by[2])
             if (p->cpu) hb_think(g, s);
             if (p->key && !p->was) p->hold += STEP;
             else if (!p->key) { go = p->hold > 0.0f; p->was = 0; }
-            if ((p->clock -= STEP) <= 0.0f && !go) { go = 1; by[s] |= HBV_LATE; }
             if (go) { hb_shoot(g, s); by[s] |= HBV_SHOOT; }
         }
         for (int i = 0; i < HB_BALLS; i++) {

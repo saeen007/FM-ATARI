@@ -3,7 +3,7 @@
  * A knob aims; a key is held for power and let go to shoot. */
 #include "hoops_rules.h"
 
-enum { HB_VERSUS, HB_LEVEL, HB_SECS, HB_CLOCK };
+enum { HB_VERSUS, HB_LEVEL, HB_SECS };
 static court_t hc;
 static uint8_t hb_demo, hb_force;
 static float hb_owed, hb_pop[2];
@@ -17,15 +17,15 @@ static void hoops_start(int demo)
     hb_owed = hb_pop[0] = hb_pop[1] = 0.0f;
     hb_force = 1;
     hb_hum = 0;
-    if (demo) hb_new(&hc, 1, 1, 1, 60.0f, 3.0f, seed());
-    else hb_new(&hc, 0, !opt(HB_VERSUS), opt(HB_LEVEL), (float)SECS[opt(HB_SECS)], 2.0f + (float)opt(HB_CLOCK), seed());
+    if (demo) hb_new(&hc, 1, 1, 1, 60.0f, seed());
+    else hb_new(&hc, 0, !opt(HB_VERSUS), opt(HB_LEVEL), (float)SECS[opt(HB_SECS)], seed());
 }
 
 static void hoops_event(uint32_t ev, const uint32_t by[2])
 {
     int two = opt(HB_VERSUS);
     for (int s = 0; s < 2; s++) {
-        const char *w = by[s] & HBV_IN ? by[s] & HBV_BANK ? "BANK" : by[s] & HBV_THREE ? "THREE" : "NICE" : by[s] & HBV_RIM ? "RIM" : by[s] & HBV_LATE ? "TOO LATE" : by[s] & HBV_MISS ? "MISS" : 0;
+        const char *w = by[s] & HBV_IN ? by[s] & HBV_BANK ? "BANK" : by[s] & HBV_THREE ? "THREE" : "NICE" : by[s] & HBV_RIM ? "RIM" : by[s] & HBV_MISS ? "MISS" : 0;
         if (w) { hb_word[s] = w; hb_pop[s] = 0.9f; }
     }
     if (hb_demo) return;
@@ -43,7 +43,6 @@ static void hoops_event(uint32_t ev, const uint32_t by[2])
     else if (ev & HBV_LAST) beep(880, 300);
     else if (ev & HBV_RIM) beep(294, 70);
     else if (ev & HBV_MISS) beep(110, 90);
-    else if (ev & HBV_LATE) beep(165, 160);
     else if (ev & HBV_SHOOT) beep(587, 35);
 }
 
@@ -202,14 +201,12 @@ static void hoops_scene(void)
             } else hb_ball((int32_t)(b->x1 + b->dx * b->t), y0 + (int32_t)(b->y1 + b->dy * b->t), 6 - (int32_t)(b->t * 3.0f), 0);
         }
     if (!hb_demo && !hc.buzzed)
-        for (int s = 0; s < 2; s++) {                    /* the shot clock under a player, the power beside it */
+        for (int s = 0; s < 2; s++) {                    /* the power, beside a player */
             const shooter_t *p = &hc.p[s];
-            int32_t w = (int32_t)(u_clamp(p->clock / hc.limit, 0.0f, 1.0f) * 26.0f), h = (int32_t)(u_clamp(p->hold / HB_FULL, 0.0f, 1.0f) * 36.0f);
+            int32_t h = (int32_t)(u_clamp(p->hold / HB_FULL, 0.0f, 1.0f) * 36.0f);
             if (!hb_ready(p)) continue;
             x = (int32_t)p->x;
             y = y0 + (int32_t)p->y;
-            bar(x - 14, y + 19, 28, 6, C_BLACK);
-            bar(x - 13, y + 20, w, 4, p->clock < 1.0f && hb_drawn / 90u & 1u ? RGB(255, 60, 50) : C_WHITE);
             r = x < 120 ? x - 29 : x + 21;
             bar(r, y - 19, 8, 40, C_BLACK);
             bar(r + 1, y + 20 - h, 6, h, h > 30 ? RGB(255, 80, 60) : h > 17 ? RGB(255, 206, 70) : RGB(110, 230, 130));
@@ -254,5 +251,5 @@ static int hoops_expect(const char *what, int *got)
 static const cart_t HOOPS_CART = {
     "HOOPS", RGB(255, 150, 70),
     {{"VERSUS", 2, 0, {"FM-1", "PLAYER"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
-     {"SECONDS", 3, 0, {"60", "90", "120"}}, {"CLOCK", 3, 1, {"2", "3", "4"}}},
+     {"SECONDS", 3, 0, {"60", "90", "120"}}},
     hoops_start, hoops_step, hoops_knob, hoops_changes, hoops_scene, CART_EXPECT(hoops_expect), 0};

@@ -853,13 +853,14 @@ expect shots1 0
 wait 700
 expect spot0 2
 wait 700
-wait 2400
-expect shots1 1
+wait 6000
+expect shots1 0
+expect spot0 2
 wait 300
 shot hoops_two.png
 tap HOME
 wait 50
-# alone, doing nothing: the clock shoots, the FM-1 wins
+# alone, doing nothing: the FM-1 wins
 turn K1 -1
 turn K2 1
 tap PLAY
@@ -869,7 +870,7 @@ wait 1000
 shot hoops_b.png
 wait 60000
 expect state 3
-expect shots0 >11
+expect shots0 0
 expect points1 >8
 tap HOME
 wait 50

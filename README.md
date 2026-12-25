@@ -395,13 +395,14 @@ From an idea of Junaid Syed's. A kangaroo and an emu shoot at one hoop, from one
 | K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** player aims. Against the FM-1: yours |
 | K2 | LEVEL: EASY, NORMAL, HARD. EASY also shows where a ball will come down | Against the FM-1: also your aim |
 | K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your aim |
-| K4 | CLOCK: 2, 3 or 4 seconds a shot | Against the FM-1: also your aim |
+| K4 | | Against the FM-1: also your aim |
 | Two lowest white keys | | The left player: hold for power, let go to shoot |
 | Two highest white keys | | The right player, the same. Against the FM-1: also yours |
 
 - The longer the hold, the farther the ball: about 0.2 seconds from close in, about 0.85 from the three-point line.
 - After a shot a player runs to the next spot, where a ring closes in. The aim can be turned on the way.
-- The bar under a player is the shot clock, which starts on arrival. When it runs out the ball goes, with whatever power there is.
+- There is no hurry but the game's own clock: aim for as long as you like.
+- The left player's spots are all in the left half of the court, the right player's in the right.
 - A spot on the three-point line (marked 3) is worth 3, any other 2. Nobody is put farther out than that.
 - Both players get the same spots in the same order, mirrored, each at their own pace.
 - A little too long, straight on, goes in off the board. A ball already in the air when the time is up still counts.

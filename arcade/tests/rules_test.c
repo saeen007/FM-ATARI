@@ -731,10 +731,11 @@ int main(void)
     for (int lv = 0; lv < 3; lv++) {                     /* HOOPS: even, and better on the harder levels */
         static double was; double pts = 0; int left = 0, ties = 0, shots = 0, made = 0; uint32_t by[2];
         for (uint32_t s = 1; s <= 300; s++) {
-            hb_new(&ct, 1, 1, lv, 60.0f, 3.0f, s * 2654435761u);
+            hb_new(&ct, 1, 1, lv, 60.0f, s * 2654435761u);
             while (!ct.over) {
                 hb_step(&ct, by);
-                for (int k = 0; k < 2; k++) CHECK(ct.p[k].x > 8.0f && ct.p[k].x < 232.0f && ct.p[k].y > HB_Y && ct.p[k].y < 162.0f && ct.p[k].clock <= 3.0f);
+                CHECK(ct.p[0].x < 104.0f && ct.p[1].x > 136.0f);   /* each in its own half */
+                for (int k = 0; k < 2; k++) CHECK(ct.p[k].x > 8.0f && ct.p[k].x < 232.0f && ct.p[k].y > HB_Y && ct.p[k].y < 162.0f);
             }
             left += ct.p[0].points > ct.p[1].points; ties += ct.p[0].points == ct.p[1].points; pts += ct.p[0].points + ct.p[1].points;
             shots += ct.p[0].shots + ct.p[1].shots; made += ct.p[0].made + ct.p[1].made;
@@ -743,8 +744,8 @@ int main(void)
         CHECK(left + ties / 2 > 115 && left + ties / 2 < 185 && (!lv || pts > was * 1.2));
         was = pts;
     }
-    { uint32_t by[2]; int in = 0, late = 0, weak = 0;    /* every spot can be hit dead on; a tap falls short of the far ones; the clock shoots by itself; both have the same spots */
-      hb_new(&ct, 0, 0, 1, 60.0f, 3.0f, 77);
+    { uint32_t by[2]; int in = 0, late = 0, weak = 0;    /* every spot can be hit dead on; a tap falls short of the far ones; nothing goes by itself; both have the same spots */
+      hb_new(&ct, 0, 0, 1, 60.0f, 77);
       CHECK(u_abs(ct.p[0].x + ct.p[1].x - 240.0f) < 0.01f && ct.p[0].y == ct.p[1].y && ct.p[0].three == ct.p[1].three);
       for (int n = 0; n < 200; n++) {
           shooter_t *p = &ct.p[0];
@@ -762,19 +763,22 @@ int main(void)
           p->key = 1;
           if (n % 4 == 3) { for (int q = 0; q < 20; q++) hb_step(&ct, by); }
           else if (n % 4 < 2) while (hb_reach(p->hold) < d) hb_step(&ct, by);
-          if (n % 4 != 2) p->key = 0;
-          for (int q = 0; q < 800 && p->pose >= HB_DOWN; q++) { hb_step(&ct, by); late += !!(by[0] & HBV_LATE); }
+          if (n % 4 == 2) {                              /* held for as long as you like: still there */
+              for (int q = 0; q < 2500; q++) hb_step(&ct, by);
+              if (p->pose >= HB_DOWN && ct.p[0].shots == (uint16_t)n) late++;
+          }
+          p->key = 0;
+          hb_step(&ct, by);
           CHECK(p->pose < HB_DOWN);
           for (int q = 0; q < 300; q++) {
-              if (q > 10 && p->pose >= HB_DOWN && p->clock < 2.9f) p->clock = 2.9f;
               hb_step(&ct, by);
               if (by[0] & HBV_IN) { if (n % 4 < 2) in++; else if (n % 4 == 3 && d > 50.0f) weak++; }
           }
           p->key = 0; hb_step(&ct, by);
           while (p->pose < HB_DOWN) hb_step(&ct, by);
       }
-      printf("HOOPS  dead on: %d of 100 in; %d let go by the clock; %d weak ones in\n", in, late, weak);
-      CHECK(in >= 99 && late >= 50 && weak == 0); }
+      printf("HOOPS  dead on: %d of 100 in; %d held for ten seconds; %d weak ones in\n", in, late, weak);
+      CHECK(in >= 99 && late == 50 && weak == 0); }
     for (int n = 2; n <= 3; n++)                         /* PUCK: even, with goals; everything stays on the rink */
         for (int lv = 0; lv < 3; lv++) {
             int left = 0, draws = 0, goals = 0, idle = 0; long shots = 0, saves = 0, hits = 0, passes = 0;
