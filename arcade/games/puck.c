@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * PUCK: the controls, the drawing and the sound; the rules are in puck_rules.h.
- * Three keys a player, the same way round on both sides: shoot (hold), pass (or another skater), tackle.
+ * Two keys a player, the same way round on both sides: shoot or pass (whichever the skater points at), tackle.
  * The rink is wider than the screen, which follows the puck; a map at the top shows all of it. */
 #include "puck_rules.h"
 
@@ -68,18 +68,16 @@ static void puck_event(uint32_t ev)
 static void puck_step(float dt)
 {
     uint32_t k = keys_down(), now = plat_ms();
-    if (!ih_demo) {                      /* alone, either three (the tanks' keys) */
+    if (!ih_demo) {                      /* alone, either pair */
         int two = opt(IH_VERSUS), l = !two;
-        ir.shoot[0] = (k & TF_KL0) || (l && (k & TF_KR0));
-        ir.pass[0] = (k & TF_KL1) || (l && (k & TF_KR1));
-        ir.tackle[0] = (k & TF_KL2) || (l && (k & TF_KR2));
+        ir.send[0] = (k & KEY_L1) || (l && (k & KEY_R1));
+        ir.tackle[0] = (k & KEY_L2) || (l && (k & KEY_R2));
         if (two) {
-            ir.shoot[1] = (k & TF_KR0) != 0u;
-            ir.pass[1] = (k & TF_KR1) != 0u;
-            ir.tackle[1] = (k & TF_KR2) != 0u;
+            ir.send[1] = (k & KEY_R1) != 0u;
+            ir.tackle[1] = (k & KEY_R2) != 0u;
         }
         for (int s = 0; s <= two; s++)
-            if (ir.has == ir.me[s] && ir.s[ir.me[s]].hold > 0.0f && now - ih_hum > 60u) {        /* winding up */
+            if (ir.has == ir.me[s] && ir.s[ir.me[s]].hold > 0.0f && ih_will(&ir, ir.me[s]) < 0 && now - ih_hum > 60u) {        /* winding up */
                 ih_hum = now;
                 beep(200u + (uint32_t)(u_clamp(ir.s[ir.me[s]].hold / IH_FULL, 0.0f, 1.0f) * 300.0f), 22);
             }
@@ -229,7 +227,7 @@ static void puck_scene(void)
     bar(x - 2, y - 2, 4, 1, RGB(110, 110, 124));
     for (int s = 0; s < 2; s++) {                        /* a shot's power */
         const skate_t *p = &ir.s[ir.me[s]];
-        if (ih_demo || ir.has != ir.me[s] || p->hold <= 0.0f) continue;
+        if (ih_demo || ir.has != ir.me[s] || p->hold <= 0.0f || ih_will(&ir, ir.me[s]) >= 0) continue;
         w = (int32_t)(u_clamp(p->hold / IH_FULL, 0.0f, 1.0f) * 24.0f);
         bar(x0 + (int32_t)p->x - 13, y0 + (int32_t)p->y - 26, 26, 5, C_BLACK);
         bar(x0 + (int32_t)p->x - 12, y0 + (int32_t)p->y - 25, w, 3, w > 20 ? RGB(255, 70, 60) : RGB(255, 206, 70));
@@ -275,13 +273,13 @@ static void puck_scene(void)
     }
     if (ir.keeps >= 0 && !ir.cpu[ir.keeps] && ir.goals[0] + ir.goals[1] < 3) {
         bar(12, 212, 216, 20, C_BLACK);
-        centred(120, 217, 2, "KNOB SLIDES - PASS - SHOOT", RGB(255, 225, 110));
+        centred(120, 217, 2, "KNOB SLIDES - KEY PASSES", RGB(255, 225, 110));
     }
     if (ir.st == IK2_FACE && !ir.goals[0] && !ir.goals[1]) {
         bar(12, 182, 216, 50, C_BLACK);
         centred(120, 188, 2, opt(IH_VERSUS) ? "SELECT AND K1 STEER" : "ANY KNOB STEERS", C_WHITE);
-        centred(120, 203, 2, "SHOOT - PASS - TACKLE", RGB(255, 225, 110));
-        centred(120, 218, 2, "HOLD SHOOT FOR POWER", RGB(150, 180, 220));
+        centred(120, 203, 2, "SHOOT OR PASS - TACKLE", RGB(255, 225, 110));
+        centred(120, 218, 2, "POINT AND PRESS", RGB(150, 180, 220));
     }
 }
 
@@ -305,5 +303,4 @@ static const cart_t PUCK_CART = {
     "PUCK", RGB(130, 214, 255),
     {{"VERSUS", 2, 0, {"FM-1", "PLAYER"}}, {"LEVEL", 3, 1, {"EASY", "NORMAL", "HARD"}},
      {"SECONDS", 3, 1, {"60", "90", "120"}}, {"SKATERS", 2, 0, {"2", "3"}}},
-    puck_start, puck_step, puck_knob, puck_changes, puck_scene, CART_EXPECT(puck_expect),
-    TF_KL0 | TF_KL1 | TF_KL2 | TF_KR0 | TF_KR1 | TF_KR2};
+    puck_start, puck_step, puck_knob, puck_changes, puck_scene, CART_EXPECT(puck_expect), 0};

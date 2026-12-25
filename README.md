@@ -421,14 +421,14 @@ Ice hockey, penguins against polar bears, for two players or one against the FM-
 | K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also your skater |
 | K3 | SECONDS: 60, 90, 120 | Against the FM-1: also your skater |
 | K4 | SKATERS: 2 or 3 a side, and a goalkeeper | Against the FM-1: also your skater |
-| Three lowest white keys | | The penguins: shoot (hold for power, let go), pass, tackle |
-| Three highest white keys | | The bears, in the same order. Against the FM-1: also yours |
+| Two lowest white keys | | The penguins: shoot or pass, tackle |
+| Two highest white keys | | The bears, in the same order. Against the FM-1: also yours |
 
+- One key sends the puck where your skater points, when it is let go. If a mate is in that direction, that mate gets it; if not it is a shot, harder the longer the key was held.
 - The rink is wider than the screen, which follows the puck. The map at the top shows all of it.
 - You are the skater with the ring round it. Whoever of your side takes the puck, or is passed it, becomes yours; without the puck it is always the one nearest to it. The others play by themselves.
-- When your goalkeeper catches the puck you are the goalkeeper, for up to 4 seconds: the knob slides it from side to side, pass throws to the skater with the dotted line, shoot sends the puck hard up the ice.
+- When your goalkeeper catches the puck you are the goalkeeper, for up to 4 seconds: the knob slides it from side to side, the shoot or pass key throws to the skater with the dotted line, the tackle key sends the puck hard up the ice.
 - Skaters always glide where they point, and carry their speed through a turn. Without the puck they are a little faster.
-- Without the puck, the pass key makes you another skater, for a moment at least.
 - A tackle is a burst of speed. Whoever it hits falls and loses the puck. The bar at the top shows when the next is ready.
 - A shot that points near the goal goes between the posts, towards the corner you point at.
 

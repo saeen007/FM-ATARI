@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * PUCK: the rules. Ice hockey, two or three skaters a side and a goalkeeper. A skater glides where it points, and ice keeps
  * what speed it has. The player of a side is one of its skaters: the one with the puck, or the nearest to it; the others play
- * by themselves. So does a goalkeeper, until it holds the puck: then it is the player. Shoot (longer held, harder), pass, tackle. The most goals; a draw goes to the next goal.
+ * by themselves. So does a goalkeeper, until it holds the puck: then it is the player. One key sends the puck where the skater points: a mate in that
+ * direction gets it, or else it is a shot (longer held, harder). The other is a tackle. The most goals; a draw goes to the next goal.
  * Units: pixels of the rink, seconds, degrees; heading 0 is up, clockwise. */
 #pragma once
 #include "../util.h"
@@ -21,14 +22,14 @@
 #define IH_REACH 36.0f                   /* how far to a side it goes with it */
 #define IH_FULL 0.7f                     /* seconds of holding, for the hardest shot */
 enum { IK2_FACE, IK2_PLAY, IK2_GOAL, IK2_OVER };
-enum { IHV_SHOT = 1, IHV_PASS = 2, IHV_HIT = 4, IHV_TAKE = 8, IHV_SAVE = 16, IHV_GOAL = 32, IHV_FACE = 64, IHV_BOARD = 128, IHV_DASH = 256, IHV_END = 512, IHV_LAST = 1024, IHV_EXTRA = 2048, IHV_SWAP = 4096 };
+enum { IHV_SHOT = 1, IHV_PASS = 2, IHV_HIT = 4, IHV_TAKE = 8, IHV_SAVE = 16, IHV_GOAL = 32, IHV_FACE = 64, IHV_BOARD = 128, IHV_DASH = 256, IHV_END = 512, IHV_LAST = 1024, IHV_EXTRA = 2048 };
 
 typedef struct { float x, y, vx, vy, a, want, down, dash, rest, hold, no, think, aim; uint8_t on, go; } skate_t;     /* down: lying on the ice; dash: tackling; rest: until the next tackle; hold: a shot's power; no: can't take the puck yet; go: a computer's shot */
 typedef struct {
     skate_t s[IH_MAX];
     float px, py, pvx, pvy, ky[2], kh, time, t, kw, extra, own[2];   /* the puck; the keepers; kh: how long yet a keeper holds it; own: how long yet a player keeps the skater it has chosen */
     int8_t has, keeps, last;                                     /* the skater with the puck, the keeper with it: -1 none; last: the side that touched it last */
-    uint8_t me[2], cpu[2], shoot[2], pass[2], tackle[2], pwas[2], twas[2], swas[2], goals[2], st, level, n, by, turn;      /* turn: who goes first this step: they take turns */
+    uint8_t me[2], cpu[2], send[2], tackle[2], twas[2], swas[2], goals[2], st, level, n, by, turn;      /* turn: who goes first this step: they take turns */
     uint32_t rnd;
 } rink_t;
 
@@ -83,7 +84,7 @@ static void ih_face(rink_t *g)           /* everybody to their places, the puck 
     g->has = g->keeps = g->last = -1;
     g->me[0] = 0;
     g->me[1] = 3;
-    for (int s = 0; s < 2; s++) g->pwas[s] = g->twas[s] = g->swas[s] = 1, g->own[s] = 0.0f;
+    for (int s = 0; s < 2; s++) g->twas[s] = g->swas[s] = 1, g->own[s] = 0.0f;
     g->st = IK2_FACE;
     g->t = 1.2f;
 }
@@ -98,7 +99,7 @@ static void ih_new(rink_t *g, int cpu0, int cpu1, int level, float secs, int n, 
     g->by = g->turn = 0;
     g->cpu[0] = (uint8_t)cpu0;
     g->cpu[1] = (uint8_t)cpu1;
-    for (int s = 0; s < 2; s++) g->goals[s] = g->shoot[s] = g->pass[s] = g->tackle[s] = 0;
+    for (int s = 0; s < 2; s++) g->goals[s] = g->send[s] = g->tackle[s] = 0;
     ih_face(g);
     g->t = 2.4f;
 }
@@ -192,6 +193,20 @@ static uint32_t ih_pass(rink_t *g, int i)        /* to the mate it points at mos
     }
     g->me[s] = (uint8_t)to;
     return IHV_PASS;
+}
+
+static int ih_will(const rink_t *g, int i)       /* what the key does now for the skater with the puck: -1 a shot at the goal, -2 just that way, or the mate it goes to */
+{
+    const skate_t *p = &g->s[i];
+    int s = ih_side(i), to = -2;
+    float way = (s ? IH_L : IH_R) - g->px, c = dr_sin(p->a), top;
+    int goal = c * way > 0.0f && u_abs(c) > 0.25f && u_abs(g->py - dr_cos(p->a) * way / c - IH_MID) < IH_MOUTH + 6.0f + u_abs(way) * 0.3f;
+    top = goal && u_abs(way) < 180.0f ? 0.93f : 0.64f;   /* a mate within 50 degrees; close to the goal and pointing at it, only one straight ahead (20) */
+    for (int k = s * 3; k < s * 3 + g->n; k++) {
+        float dx = g->s[k].x - p->x, dy = g->s[k].y - p->y, v = (dx * dr_sin(p->a) - dy * dr_cos(p->a)) / ih_far(dx, dy);
+        if (k != i && g->s[k].down <= 0.0f && v > top) { top = v; to = k; }
+    }
+    return to == -2 && goal ? -1 : to;
 }
 
 static int ih_open(const rink_t *g, int s)       /* whom a keeper would throw to: near its own height, nobody close by, not too far */
@@ -316,9 +331,9 @@ static uint32_t ih_step(rink_t *g)
         skate_t *p = &g->s[i];
         if (g->cpu[s]) continue;
         if (g->own[s] > 0.0f) g->own[s] -= STEP;
-        if (g->keeps == s) {                             /* the keeper's: pass, or hard up the ice */
-            if (g->pass[s] && !g->pwas[s]) ev |= ih_throw(g, s, 0);
-            else if (g->shoot[s] && !g->swas[s]) ev |= ih_throw(g, s, 1);
+        if (g->keeps == s) {                             /* the keeper's: to a mate, or hard up the ice */
+            if (g->send[s] && !g->swas[s]) { ev |= ih_throw(g, s, 0); g->swas[s] = 1; }
+            else if (g->tackle[s] && !g->twas[s]) ev |= ih_throw(g, s, 1);
         } else if (g->has != i && p->dash <= 0.0f && g->own[s] <= 0.0f && (g->has < 0 || ih_side(g->has) != s)) {        /* whoever is the nearest to the puck, by some way */
             int k = ih_near(g, s, g->px, g->py, -1);
             if (k != i && (p->down > 0.0f || ih_far(p->x - g->px, p->y - g->py) > ih_far(g->s[k].x - g->px, g->s[k].y - g->py) + 10.0f)) {
@@ -331,14 +346,12 @@ static uint32_t ih_step(rink_t *g)
         }
         if (p->down <= 0.0f && g->keeps != s) {
             if (g->has == i) {
-                if (g->shoot[s] && !g->swas[s]) p->hold += STEP;
-                else if (p->hold > 0.0f) ev |= ih_shoot(g, i, p->hold);
-                if (g->has == i && g->pass[s] && !g->pwas[s]) ev |= ih_pass(g, i);
-            } else if (g->pass[s] && !g->pwas[s] && g->n > 1) { g->me[s] = (uint8_t)ih_near(g, s, g->px, g->py, i); g->own[s] = 1.5f; ev |= IHV_SWAP; }
+                if (g->send[s] && !g->swas[s]) p->hold += STEP;
+                else if (p->hold > 0.0f) ev |= ih_will(g, i) >= 0 ? ih_pass(g, i) : ih_shoot(g, i, p->hold);
+            }
             if (g->tackle[s] && !g->twas[s]) ev |= ih_dash(g, g->me[s]);
         }
-        if (!g->shoot[s]) g->swas[s] = 0;
-        g->pwas[s] = g->pass[s];
+        if (!g->send[s]) g->swas[s] = 0;
         g->twas[s] = g->tackle[s];
     }
     g->turn ^= 1u;

@@ -800,10 +800,11 @@ int main(void)
       ih_step(&rk);
       ih_take(&rk, 0); rk.s[0].x = 80.0f; rk.s[0].y = 60.0f; rk.s[1].x = 130.0f; rk.s[1].y = 60.0f; rk.s[0].a = rk.s[0].want = 90.0f; rk.s[3].x = rk.s[4].x = 200.0f; rk.s[3].y = 160.0f; rk.s[4].y = 30.0f;
       ih_step(&rk);
-      rk.pass[0] = 1;
+      CHECK(ih_will(&rk, 0) == 1);                       /* it points at a mate, the goal is far off: a pass */
+      rk.send[0] = 1; for (int i = 0; i < 20; i++) ev |= ih_step(&rk);
+      rk.send[0] = 0;
       for (int i = 0; i < 125; i++) ev |= ih_step(&rk);
       CHECK((ev & IHV_PASS) && rk.me[0] == 1 && rk.has == 1);
-      rk.pass[0] = 0; ih_step(&rk);
       ih_face(&rk); while (rk.st != IK2_PLAY) ih_step(&rk);
       ih_step(&rk);
       ih_take(&rk, 3); rk.s[3].x = 100.0f; rk.s[3].y = 122.0f; rk.s[3].a = rk.s[3].want = 270.0f; rk.s[0].x = 70.0f; rk.s[0].y = 122.0f; rk.s[0].a = rk.s[0].want = 90.0f; rk.s[1].x = 60.0f; rk.s[1].y = 20.0f; rk.s[4].x = 200.0f; rk.s[4].y = 20.0f; rk.me[0] = 0;
@@ -815,8 +816,9 @@ int main(void)
       ih_face(&rk); while (rk.st != IK2_PLAY) ih_step(&rk);
       ih_step(&rk);
       ih_take(&rk, 0); rk.s[0].x = 335.0f; rk.s[0].y = 122.0f; rk.s[0].a = rk.s[0].want = 70.0f; rk.s[3].x = rk.s[4].x = 60.0f; rk.s[3].y = 30.0f; rk.s[4].y = 150.0f; rk.ky[1] = 133.0f;
-      rk.shoot[0] = 1; for (int i = 0; i < 60; i++) ih_step(&rk);
-      rk.shoot[0] = 0; ev = 0;
+      ih_step(&rk); CHECK(ih_will(&rk, 0) == -1);        /* near the goal and at it: a shot */
+      rk.send[0] = 1; for (int i = 0; i < 60; i++) ih_step(&rk);
+      rk.send[0] = 0; ev = 0;
       for (int i = 0; i < 200; i++) ev |= ih_step(&rk);
       CHECK((ev & IHV_SHOT) && (ev & IHV_GOAL) && rk.goals[0] == 1);
       rk.goals[0] = 0; ih_face(&rk); while (rk.st != IK2_PLAY) ih_step(&rk);
@@ -830,7 +832,7 @@ int main(void)
       ih_turn(&rk, 0, 60.0f);
       for (int i = 0; i < 150; i++) ih_step(&rk);
       CHECK(rk.keeps == 0 && rk.ky[0] > IH_MID + 18.0f);
-      rk.pass[0] = 1; ev = ih_step(&rk);
+      rk.send[0] = 1; ev = ih_step(&rk);
       CHECK((ev & IHV_PASS) && rk.keeps < 0);
       for (int i = 0; i < 250 && rk.has < 0; i++) ih_step(&rk);
       CHECK(rk.has >= 0 && rk.has < 3 && rk.me[0] == rk.has); }
