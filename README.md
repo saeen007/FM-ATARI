@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-eight games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS, FOOTY and CRICKET. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-six games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER and DOORS. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -534,52 +534,6 @@ A game Junaid Syed played as a child. A house has three doors, and across the ya
 - **Guard:** the knob steers. Touch a child who is out, and you change places.
 - A point for every crossing, from the line to a door or from a door to the line.
 - If nobody runs for 7 seconds, or after 20 seconds in any case, you change places too.
-
-## FOOTY
-
-![FOOTY's title page](arcade/docs/img/footy.png) ![Both take aim](arcade/docs/img/footy_play.png)
-
-From an idea of Junaid Syed's: set shots at an Australian rules goal. A koala and an emu kick at the same time, each in a half of the screen, from the same spot and in the same wind. For two players, or one against the FM-1.
-
-| Control | On the title page | In the game |
-|---|---|---|
-| SELECT | Change game | Two players: the **left** one aims. Against the FM-1: you do |
-| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** one aims. Against the FM-1: you do |
-| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also aims |
-| K3 | KICKS: 5, 10, 15 | Against the FM-1: also aims |
-| Two lowest white keys | | The left one: hold for power, let go to kick |
-| Two highest white keys | | The right one, the same. Against the FM-1: also yours |
-
-- Between the two tall posts is a goal, 6 points. Between a tall one and a short one, or off a tall one, is a behind, 1 point.
-- Nothing tells you the wind: look at the flags on the tall posts, the leaves and the clouds, and trust your gut. A limp flag is a breeze, one that stands straight out is a gale. Aim against it. The harder the kick, the less it is blown about.
-- The green part of the bar is far enough, the red part is too hard: the ball goes anywhere. On HARD there is no green, the wind is stronger, and it comes from all sides.
-- **NORMAL:** the aim shakes, more from far off and while the power builds: let go when it is where you want it. Some kicks are from the side, where the gaps look narrower.
-- **HARD:** more of both, and the wind comes in gusts: watch the flags for a lull.
-- You have 12 seconds for a kick, 8 on HARD.
-- The score at the end is as they write it: goals, behinds, points.
-
-## CRICKET
-
-![CRICKET's title page](arcade/docs/img/cricket.png) ![The bowler runs in](arcade/docs/img/cricket_play.png)
-
-From an idea of Junaid Syed's. A kangaroo and a crocodile bat, each in a half of the screen, seen from behind; a dingo bowls the same balls to both. For two players, or one against the FM-1. The most runs win.
-
-| Control | On the title page | In the game |
-|---|---|---|
-| SELECT | Change game | Two players: the **left** one aims. Against the FM-1: you do |
-| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** one aims. Against the FM-1: you do |
-| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: also aims |
-| K3 | BALLS: 6, 12, 18 | Against the FM-1: also aims |
-| Two lowest white keys | | The left one: hold for power, let go to hit |
-| Two highest white keys | | The right one, the same. Against the FM-1: also yours |
-
-- The balls are fast, medium, swinging, off spin (it turns to the left) and leg spin (to the right). Watch the bowler: the longer the run, the faster the ball.
-- The small map shows the fielders and where you aim. The field changes with every ball.
-- Let go when the ball reaches the bat. Too early pulls it to the left, too late sends it to the right, and much too early or late misses.
-- Hit it the way it comes: a ball on the left goes best to the left.
-- The power bar: green stays on the grass, where nobody can catch it; amber flies, over the rope for six or to a fielder; red is a slog and goes anywhere.
-- Bowled or caught costs 5 runs, and you bat on.
-- On EASY there are fewer fielders, and the ball flashes when it is time to hit.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
