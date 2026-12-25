@@ -28,10 +28,11 @@
 #include "games/puck.c"
 #include "games/slugger.c"
 #include "games/tag.c"
+#include "games/tow.c"
 
 /* a game's place in this list is its place in the saved settings: add new ones at the end (MAX_CARTS at most) */
 static const cart_t *const CARTS[] = {&COMET_CART, &MOTHS_CART, &TRENCH_CART, &KILN_CART, &DRONE_CART, &BROOD_CART, &ECHO_CART, &SUMO_CART, &TANDEM_CART,
-                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART, &HARPOON_CART, &REEL_CART, &ORBIT_CART, &FORGE_CART, &YARN_CART, &HOOPS_CART, &PUCK_CART, &SLUGGER_CART, &TAG_CART};
+                                      &INK_CART, &MORTAR_CART, &BEACON_CART, &SAUCER_CART, &TANK_CART, &HARPOON_CART, &REEL_CART, &ORBIT_CART, &FORGE_CART, &YARN_CART, &HOOPS_CART, &PUCK_CART, &SLUGGER_CART, &TAG_CART, &TOW_CART};
 #define NCART ((int)(sizeof CARTS / sizeof CARTS[0]))
 #define MAX_CARTS 32
 
@@ -318,7 +319,7 @@ static void sprite(int32_t x, int32_t y, int32_t s, const uint16_t *rows, int32_
                 bar(x + i * s, y + r * s, s, s, c);
 }
 
-/* 3 x 5 blocks a character, an octal digit a row from the top: 0-9, A-Z */
+/* 3 x 5 blocks a character, an octal digit a row from the top: 0-9, A-Z (M and W are 5 wide: WIDE) */
 static const uint16_t BLOCK[36] = {
     075557, 026227, 071747, 071717, 055711, 074717, 074757, 071111, 075757, 075717,
     025755, 065656, 034443, 065556, 074647, 074644, 034553, 055755, 072227, 011152, 055655, 044447, 057755,
@@ -329,8 +330,14 @@ static int32_t blocks(int32_t x, int32_t y, int32_t s, const char *t, uint16_t c
     if (y - oy >= (int32_t)cv_h || y + 5 * s <= oy)
         return x;
     for (; *t; t++, x += 4 * s) {
+        if (*t == 'M' || *t == 'W') {
+            static const uint16_t WIDE[2][5] = {{17, 27, 21, 17, 17}, {17, 17, 21, 21, 10}};
+            sprite(x, y, s, WIDE[*t == 'W'], 5, 5, 0, c);
+            x += 2 * s;
+            continue;
+        }
         uint32_t m = *t >= '0' && *t <= '9' ? BLOCK[*t - '0'] : *t >= 'A' && *t <= 'Z' ? BLOCK[*t - 'A' + 10]
-                     : *t == '-' ? 000700u : *t == '.' ? 000002u : 0u;
+                     : *t == '-' ? 000700u : *t == '.' ? 000002u : *t == ':' ? 002020u : 0u;
         for (int32_t i = 0; i < 15; i++)
             if (m >> (14 - i) & 1u)
                 bar(x + i % 3 * s, y + i / 3 * s, s, s, c);
@@ -340,9 +347,8 @@ static int32_t blocks(int32_t x, int32_t y, int32_t s, const char *t, uint16_t c
 static int32_t blocks_w(const char *t, int32_t s)
 {
     int32_t n = 0;
-    while (t[n])
-        n++;
-    return n ? (4 * n - 1) * s : 0;
+    for (; *t; t++) n += *t == 'M' || *t == 'W' ? 6 : 4;
+    return n ? (n - 1) * s : 0;
 }
 static void centred(int32_t cx, int32_t y, int32_t s, const char *t, uint16_t c) { blocks(cx - blocks_w(t, s) / 2, y, s, t, c); }
 
@@ -411,10 +417,12 @@ static void intro_scene(int lit)         /* the firmware's name; the letters fro
     static const uint16_t INK[8] = {RGB(255, 200, 60), RGB(255, 200, 60), GREY, RGB(255, 130, 60), RGB(255, 90, 90),
                                     RGB(205, 120, 255), RGB(110, 170, 255), RGB(120, 235, 225)};
     static const char NAME[] = APP_NAME;
+    int32_t x = 120 - blocks_w(NAME, 7) / 2;
     for (int i = 0; NAME[i]; i++) {
         char t[2] = {NAME[i], 0};
-        blocks(12 + i * 28, 96, 7, t, i < lit ? INK[i & 7] : RGB(38, 38, 48));
-        if (i < lit) bar(12 + i * 28, 140, 21, 4, INK[i & 7]);
+        blocks(x, 96, 7, t, i < lit ? INK[i & 7] : RGB(38, 38, 48));
+        if (i < lit) bar(x, 140, blocks_w(t, 7), 4, INK[i & 7]);
+        x += blocks_w(t, 7) + 7;
     }
     if (lit >= 8) centred(120, 160, 2, "GAMES FOR THE KNOBS", GREY);
 }

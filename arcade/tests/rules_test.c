@@ -23,6 +23,7 @@
 #include "../games/puck_rules.h"
 #include "../games/slugger_rules.h"
 #include "../games/tag_rules.h"
+#include "../games/tow_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -49,6 +50,7 @@ int main(void)
     static room_t yr;
     static court_t ct;
     static tag_t tg;
+    static tow_t tw;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -931,6 +933,45 @@ int main(void)
         ev = tg_step(&tg); CHECK((ev & TGV_CAUGHT) && tg.it == 0 && tg.p[0].still == TG_STILL);
         x = tg.p[0].x;
         for (int i = 0; i < (int)(TG_STILL / STEP) - 5; i++) CHECK(!(tg_step(&tg) & TGV_CAUGHT) && tg.p[0].x == x);
+    }
+    for (int r = 0; r < 2; r++) for (int lv = 0; lv < 3; lv++) {       /* TOW: the FM-1's pilot gets every load to every place, and breaks none */
+        static double was; double jobs = 0; int broken = 0, soft = 0, least = 99, to[TW_PADS] = {0}; uint32_t by[2];
+        for (uint32_t s = 1; s <= 60; s++) {
+            tw_new(&tw, 0, 1, 0, lv, 180.0f, r ? 58.0f : 42.0f, s * 2654435761u);
+            for (long q = 0; tw.st != TWK_OVER; q++) {
+                tw_step(&tw, by);
+                CHECK(q < 60000 && tw.p[0].x > 13.0f && tw.p[0].x < TW_W - 13.0f && tw.p[0].y < TW_SEA && tw_len(tw.p[0].lx - tw.p[0].x, tw.p[0].ly - tw.p[0].y) < tw.rope + 17.0f);
+                if (by[0] & TWV_PAID) to[tw.p[0].to]++;
+                soft += !!(by[0] & TWV_TIP);
+                broken += !!(by[0] & (TWV_BREAK | TWV_CRASH));
+            }
+            jobs += tw.p[0].jobs;
+            if (tw.p[0].jobs < least) least = tw.p[0].jobs;
+        }
+        printf("TOW %-6s %s rope: %.1f deliveries in 3 minutes (%d at least), %d broken\n", N[lv], r ? "long " : "short", jobs / 60.0, least, broken);
+        CHECK(!broken && least >= 3 && (!lv || jobs > was * 1.05));
+        for (int i = 0; i < TW_PADS; i++) CHECK(to[i] > 0);
+        was = jobs;
+    }
+    {   /* dropped from high up a load breaks, from low down it doesn't; into the sea it is lost; a helicopter flown into a cliff is, too, and comes back; both sides get the same loads */
+        uint32_t by[2], ev;
+        for (int high = 0; high < 2; high++) {
+            tw_new(&tw, 0, 0, 0, 1, 180.0f, 42.0f, 7u);
+            while (tw.st == TWK_READY) tw_step(&tw, by);
+            tw.p[0].x = tw.p[0].lx = 384.0f; tw.p[0].hooked = 1; tw.p[0].to = 2; tw.p[0].y = high ? 90.0f : 168.0f; tw.p[0].ly = tw.p[0].y + 42.0f; tw.p[0].vy = 0.0f; tw.p[0].drop = 1;
+            ev = 0;
+            for (int i = 0; i < 400; i++) { tw_step(&tw, by); ev |= by[0]; }
+            CHECK(high ? (ev & TWV_BREAK) && !(ev & TWV_PAID) : (ev & TWV_PAID) && !(ev & TWV_BREAK) && !(ev & TWV_TIP) == (tw.p[0].money == 100));
+        }
+        tw_new(&tw, 1, 0, 0, 1, 180.0f, 42.0f, 7u);
+        while (tw.st == TWK_READY) tw_step(&tw, by);
+        CHECK(tw.p[0].from == tw.p[1].from && tw.p[0].to == tw.p[1].to);
+        tw.p[0].x = tw.p[0].lx = 40.0f; tw.p[0].y = 190.0f; tw.p[0].ly = 232.0f; tw.p[0].hooked = 1;
+        tw.p[1].x = tw.p[1].lx = 600.0f; tw.p[1].y = 180.0f; tw.p[1].ly = 200.0f; tw.p[1].lean = TW_LEAN; tw.p[1].vx = TW_FAST;
+        { uint32_t a = 0, b = 0; for (int i = 0; i < 500; i++) { tw.p[1].lift = tw.p[1].vy > 0.0f; tw_step(&tw, by); a |= by[0]; b |= by[1]; } CHECK((a & TWV_SPLASH) && (b & TWV_CRASH)); }
+        for (int i = 0; i < 700; i++) { tw.p[1].lift = tw.p[1].vy > 0.0f; tw_step(&tw, by); }
+        CHECK(tw.p[1].down <= 0.0f);
+        tw_tilt(&tw, 1, 99); CHECK(tw.p[1].lean == TW_LEAN);
     }
     printf("ok\n");
     return 0;

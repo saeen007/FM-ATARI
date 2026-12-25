@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-three games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER and TAG. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-four games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG and TOW. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -469,6 +469,29 @@ From an idea of Junaid Syed's. A platypus and a quokka play tag, for two players
 - Whoever is caught is it, and stands still for a moment while the other gets away.
 - A sprint uses up breath, the bar at the bottom, in 1.5 seconds; it takes 4.5 seconds to get it all back. When it has run out, let go of the key and wait for some to return.
 - Who is it runs a little faster. Sand, ponds and wet floors are slow.
+
+## TOW
+
+![TOW's title page](arcade/docs/img/tow.png) ![A load on the rope](arcade/docs/img/tow_play.png)
+
+A helicopter with a rope. Fetch the load, fly it over the sea, the town, the canyon and the railway, and set it down gently where it is wanted. Alone, against the FM-1, or two players with half the screen each. The most money when the time is up wins.
+
+| Control | On the title page | In the air |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** one tilts. Else: you do |
+| K1 | VERSUS: SOLO, FM-1 or PLAYER | Two players: the **right** one tilts. Else: you do |
+| K2 | LEVEL: EASY, NORMAL, HARD. HARD has gusts of wind and a faster train | Alone, or against the FM-1: also tilts |
+| K3 | MINUTES: 2, 3, 5. Your best is kept for 3 | The same |
+| K4 | ROPE: SHORT, LONG | The same |
+| Two lowest white keys | | The left one: go up, let go of the load |
+| Two highest white keys | | The right one, the same. Else: also yours |
+
+- Hold the first key to rise; without it the helicopter sinks slowly. Tap it to stay where you are.
+- The hook takes the load by itself when it touches it. The arrow shows where to go: to the load, then to the two flags.
+- A delivery is 100, and 50 more for the ship or the moving train. Set it down softly for another 50.
+- Crates are strong, cakes break easily, pianos are heavy. A load that hits something hard is broken, and one in the sea is lost.
+- You may land and touch walls, but not fast, and not in the sea. After a crash a new helicopter comes.
+- To stop a load from swinging, follow it: tilt a little the way it swings.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
