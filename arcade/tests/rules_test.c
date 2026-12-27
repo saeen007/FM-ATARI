@@ -27,6 +27,7 @@
 #include "../games/glider_rules.h"
 #include "../games/doors_rules.h"
 #include "../games/vroom_rules.h"
+#include "../games/boxing_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -57,6 +58,7 @@ int main(void)
     static glide_t gl;
     static yard_t yd;
     static rush_t vr;
+    static bout_t bx;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -1123,6 +1125,54 @@ int main(void)
         CHECK((ev & VRV_JAM) && vr.lives == 3);
         vr.v[0].jam = 0.0f; vr.v[0].at = vr.c[0].at; vr.v[0].dir = vr.c[0].dir; vr.v[0].go = vr.c[0].go;
         vr_step(&vr, by); CHECK((by[0] & VRV_CAUGHT) && vr.lives == 2 && vr.st == VRK_CAUGHT);
+    }
+    for (int lv = 0; lv < 3; lv++) {                     /* BOXING: even; who only mashes the keys loses more than he wins; all of them end */
+        int left = 0, mash = 0, clean = 0, counter = 0, block = 0, ko = 0;
+        uint32_t by[2];
+        for (uint32_t s = 1; s <= 200; s++) for (int m = 0; m < 2; m++) {
+            bx_new(&bx, !m, 1, lv, 3, s * 2654435761u);
+            for (long q = 0; bx.st != BXK_OVER; q++) {
+                if (m) { bx.p[0].key[0] = q / 50 % 2 == 0 && q % 50 < 20; bx.p[0].key[1] = q / 50 % 2 && q % 50 < 20; }
+                bx_step(&bx, by);
+                CHECK(q < 100000);
+                for (int i = 0; i < 2; i++) CHECK(bx.p[i].x >= BX_X0 && bx.p[i].x <= BX_X1 && bx.p[i].y >= BX_Y0 && bx.p[i].y <= BX_Y1 && bx.p[i].health >= 0.0f);
+                if (!m) { clean += !!(by[0] & BXV_CLEAN); counter += !!(by[0] & BXV_COUNTER); block += !!(by[0] & BXV_BLOCK); }
+            }
+            if (m) mash += bx.win == 1;
+            else { left += bx.win == 1 ? 2 : !bx.win; ko += bx.how; }
+        }
+        printf("BOXING %-6s: left takes %d of 400, %d knockouts of 200; %.1f blocked, %.1f clean, %.1f counters a fight; mashing wins %d of 200\n", N[lv], left, ko, block / 200.0, clean / 200.0, counter / 200.0, mash);
+        CHECK(left > 155 && left < 245 && mash < 97 && clean > 200 && counter > 1000);
+    }
+    {   /* gloves stop what comes from the front, not from the side, nor while they punch; the knob goes round clockwise; down, and up again with the keys, or not */
+        uint32_t by[2];
+        float a, b;
+        for (int way = 0; way < 3; way++) {
+            uint32_t ev = 0;
+            bx_new(&bx, 0, 0, 1, 1, 4u);
+            while (bx.st == BXK_READY) bx_step(&bx, by);
+            for (int i = 0; i < 300; i++) bx_step(&bx, by);
+            if (way == 1) bx.p[1].a = 180.0f;            /* looks away */
+            if (way == 2) bx.p[1].arm[0] = 0.13f;  /* just missed */
+            bx.p[0].key[1] = 1;
+            for (int i = 0; i < 40; i++) { bx_step(&bx, by); ev |= by[0]; }
+            CHECK(ev & (way == 0 ? BXV_BLOCK : way == 1 ? BXV_CLEAN : BXV_COUNTER));
+        }
+        bx_new(&bx, 0, 0, 1, 1, 4u);
+        while (bx.st == BXK_READY) bx_step(&bx, by);
+        for (int i = 0; i < 300; i++) bx_step(&bx, by);
+        a = dr_face(bx.p[0].x - bx.p[1].x, bx.p[0].y - bx.p[1].y);
+        bx_turn(&bx, 0, 3);
+        for (int i = 0; i < 100; i++) bx_step(&bx, by);
+        b = dr_face(bx.p[0].x - bx.p[1].x, bx.p[0].y - bx.p[1].y);
+        CHECK(bx_off(b, a) > 20.0f && bx_off(b, a) < 60.0f);
+        for (int mash = 0; mash < 2; mash++) {
+            bx_new(&bx, 0, 0, 1, 1, 4u);
+            while (bx.st == BXK_READY) bx_step(&bx, by);
+            bx.p[0].health = 0.0f; bx_step(&bx, by); CHECK(bx.st == BXK_DOWN && bx.p[0].downs == 1);
+            for (int i = 0; i < 2600 && bx.st == BXK_DOWN; i++) { if (mash) bx.p[0].key[i / 25 & 1] = i % 25 < 12; bx_step(&bx, by); }
+            CHECK(mash ? bx.st == BXK_READY && bx.p[0].health > 50.0f : bx.st == BXK_OVER && bx.win == 2 && bx.how == 1);
+        }
     }
     printf("ok\n");
     return 0;

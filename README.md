@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-seven games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS and VROOM. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-eight games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS, VROOM and BOXING. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -556,6 +556,27 @@ A toy car is loose in a house at night. Ten coins lie about in every room, and t
 - The radar shows the coins (yellow), the vacuum cleaners (red) and you (blinking).
 - Cats sleep on the floor. Wake one and you spin.
 - Two cars: caught costs a coin and a moment, and the other one's socks stop you too.
+
+## BOXING
+
+![BOXING's title page](arcade/docs/img/boxing.png) ![Round the gloves](arcade/docs/img/boxing_play.png)
+
+From an idea of Junaid Syed's. A kangaroo and a bear in a ring, seen from above, for two players, or one against the FM-1.
+
+| Control | On the title page | In the ring |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** one dances round the other. Against the FM-1: you do |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** one. Against the FM-1: you do |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: the same |
+| K3 | ROUNDS: 1, 3, 5, of 45 seconds | Against the FM-1: the same |
+| Two lowest white keys | | The left boxer's left fist and right fist |
+| Two highest white keys | | The right boxer's. Against the FM-1: also yours |
+
+- The two always face each other. Turn the knob clockwise to go round clockwise.
+- Who isn't punching has the gloves up, and they stop what comes from the front. So go round quickly and hit from the side, or hit while the other one punches.
+- Every punch costs breath, the thin bar, and a blocked one more. Out of breath, punches are weak. Stop punching to get it back.
+- Down is a count to ten: press both keys in turn, fast, to get up. It is harder every time; three times down is a knockout.
+- Without one, points decide: 1 for a clean hit, 2 for one while the other punches, 10 for a time down.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**

@@ -1166,6 +1166,47 @@ tap HOME
 wait 50
 turn K1 -2
 turn K3 1
+# BOXING, two players: a knob each to go round, a pair of keys each for the fists
+turn SELECT 1
+wait 7000
+expect cart 27
+shot boxing.png
+turn K1 1
+tap PLAY
+wait 600
+expect intro 2
+expect phase 0
+wait 2600
+expect phase 1
+wait 1500
+turn SELECT 4
+wait 700
+expect y0 <115
+key 0 down
+wait 60
+expect breath0 <95
+key 0 up
+key 26 down
+wait 60
+expect breath1 <95
+shot boxing_two.png
+key 26 up
+wait 1000
+tap HOME
+wait 50
+# against the FM-1, doing nothing: it wins
+turn K1 -1
+turn K3 -1
+tap PLAY
+wait 14000
+shot boxing_a.png
+wait 50000
+expect state 3
+expect win 2
+shot boxing_over.png
+tap HOME
+wait 50
+turn K3 1
 turn SELECT 1
 wait 50
 expect cart 0
