@@ -28,6 +28,7 @@
 #include "../games/doors_rules.h"
 #include "../games/vroom_rules.h"
 #include "../games/boxing_rules.h"
+#include "../games/crag_rules.h"
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 static const char *const N[] = {"EASY", "NORMAL", "HARD"};
 
@@ -59,6 +60,7 @@ int main(void)
     static yard_t yd;
     static rush_t vr;
     static bout_t bx;
+    static crag_t crg;
     static rink_t rk;
     static park_t bp;
     for (int mode = 0; mode < 3; mode++)
@@ -1172,6 +1174,54 @@ int main(void)
             bx.p[0].health = 0.0f; bx_step(&bx, by); CHECK(bx.st == BXK_DOWN && bx.p[0].downs == 1);
             for (int i = 0; i < 2600 && bx.st == BXK_DOWN; i++) { if (mash) bx.p[0].key[i / 25 & 1] = i % 25 < 12; bx_step(&bx, by); }
             CHECK(mash ? bx.st == BXK_READY && bx.p[0].health > 50.0f : bx.st == BXK_OVER && bx.win == 2 && bx.how == 1);
+        }
+    }
+    {   /* CRAG: every hill can be climbed; harder is higher; even */
+        double was = 0;
+        uint32_t by[2];
+        for (int lv = 0; lv < 3; lv++) {
+            double m = 0;
+            int left = 0, least = 9999, ice = 0;
+            for (uint32_t s = 1; s <= 120; s++) {
+                cg_new(&crg, 1, 1, lv, 90.0f, s * 2654435761u);
+                for (int32_t k = 0; k < 200; k++) {      /* good rock at the top of every piece, and nothing too long to get over */
+                    float a, b; int kind;
+                    cg_band(&crg, k, &a, &b, &kind);
+                    CHECK(b - a < 45.0f && b <= (float)((k + 1) * CG_BAND) - 27.0f && cg_kind(&crg, (float)((k + 1) * CG_BAND) - 5.0f) == CGR_ROCK);
+                }
+                while (crg.st != CGK_OVER) {
+                    cg_step(&crg, by);
+                    ice += !!(by[0] & CGV_ICE);
+                    for (int i = 0; i < 2; i++) CHECK(crg.p[i].h >= 0.0f && crg.p[i].d >= cg_wall(&crg, crg.p[i].h) + 8.9f && crg.p[i].top >= crg.p[i].h - 0.01f);
+                }
+                m += cg_metres(&crg.p[0]);
+                if (cg_metres(&crg.p[0]) < least) least = cg_metres(&crg.p[0]);
+                left += cg_metres(&crg.p[0]) > cg_metres(&crg.p[1]) ? 2 : cg_metres(&crg.p[0]) == cg_metres(&crg.p[1]);
+            }
+            printf("CRAG %-6s: the FM-1 climbs %.0f metres in 90 s (%d at least), %d times ice; left takes %d of 240\n", N[lv], m / 120, least, ice, left);
+            CHECK(m > was * 1.2 && least > 120 && left > 90 && left < 150);
+            was = m;
+        }
+        /* jump, swing: it holds; turned on: it is higher than the pick; let be, it stays; not swung: it falls; ice throws the pick back; loose rock lets go */
+        cg_new(&crg, 0, 0, 1, 90.0f, 3u);
+        while (crg.st == CGK_READY) cg_step(&crg, by);
+        cg_step(&crg, by);
+        crg.p[0].key = crg.p[1].key = 1; cg_step(&crg, by); CHECK((by[0] & CGV_JUMP) && (by[1] & CGV_JUMP));
+        crg.p[0].key = crg.p[1].key = 0;
+        for (int i = 0; i < 90; i++) cg_step(&crg, by);
+        for (int i = 0; i < 8 && crg.p[0].st == CGS_AIR; i++) { cg_swing(&crg, 0, CG_CLICK); cg_step(&crg, by); }
+        CHECK(crg.p[0].st == CGS_HANG);
+        for (int i = 0; i < 200; i++) cg_step(&crg, by);
+        CHECK(crg.p[1].st == CGS_STAND && crg.p[0].h > 20.0f);
+        crg.p[0].on = CGR_ROCK;
+        { float h = crg.p[0].h; cg_swing(&crg, 0, 200.0f); for (int i = 0; i < 100; i++) cg_step(&crg, by); CHECK(crg.p[0].h > h + 25.0f && crg.p[0].h > crg.p[0].th + 15.0f && crg.p[0].st == CGS_HANG); }
+        crg.p[0].on = CGR_LOOSE; crg.p[0].held = 0.0f;
+        { uint32_t ev = 0; for (int i = 0; i < 700; i++) { cg_step(&crg, by); ev |= by[0]; } CHECK((ev & CGV_CRUMBLE) && (ev & CGV_LAND) && crg.p[0].st == CGS_STAND); }
+        {
+            float a = 0.0f, b = 0.0f; int kind = 0;
+            for (int32_t k = 1; kind != CGR_ICE; k++) cg_band(&crg, k, &a, &b, &kind);
+            crg.p[0].st = CGS_AIR; crg.p[0].vh = 0.0f; crg.p[0].a = 45.0f; crg.p[0].h = (a + b) * 0.5f - 19.0f; crg.p[0].d = cg_wall(&crg, crg.p[0].h) + CG_BODY;
+            cg_step(&crg, by); CHECK((by[0] & CGV_ICE) && crg.p[0].st == CGS_AIR && crg.p[0].a < 0.0f);
         }
     }
     printf("ok\n");

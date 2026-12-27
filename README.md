@@ -6,7 +6,7 @@ Original arcade games for the M-VAVE FM-1, in the spirit of the early home conso
 
 **[Play it in your browser](https://saeen007.github.io/FM-ATARI/play/)** · [Big screen](https://saeen007.github.io/FM-ATARI/screen/) · [Watch the tour](https://saeen007.github.io/FM-ATARI/) · [Cheat sheet](https://saeen007.github.io/FM-ATARI/cheatsheet.html) · [Get the firmware](https://github.com/saeen007/FM-ATARI/releases/latest)
 
-Twenty-eight games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS, VROOM and BOXING. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
+Twenty-nine games. For one or two players: COMET, MOTHS, ECHO, SUMO, TANDEM, INK, MORTAR, BEACON, TANK FIGHT, HARPOON, REEL, ORBIT, FORGE, YARN, HOOPS, PUCK, SLUGGER, TAG, TOW, GLIDER, DOORS, VROOM, BOXING and CRAG. For one: TRENCH, KILN, DRONE, BROOD and SAUCER.
 
 At power-on the name lights up with a short tune; any button skips it.
 
@@ -577,6 +577,27 @@ From an idea of Junaid Syed's. A kangaroo and a bear in a ring, seen from above,
 - Every punch costs breath, the thin bar, and a blocked one more. Out of breath, punches are weak. Stop punching to get it back.
 - Down is a count to ten: press both keys in turn, fast, to get up. It is harder every time; three times down is a knockout.
 - Without one, points decide: 1 for a clean hit, 2 for one while the other punches, 10 for a time down.
+
+## CRAG
+
+![CRAG's title page](arcade/docs/img/crag.png) ![Up both hills](arcade/docs/img/crag_play.png)
+
+From an idea of Junaid Syed's. A hill on each side, a goat on one and a red panda on the other, each with a pick. For two players, or one against the FM-1. Who has been the highest when the time is up wins.
+
+| Control | On the title page | On the hill |
+|---|---|---|
+| SELECT | Change game | Two players: the **left** pick. Against the FM-1: yours |
+| K1 | VERSUS: FM-1 or PLAYER | Two players: the **right** pick. Against the FM-1: yours |
+| K2 | LEVEL: EASY, NORMAL, HARD | Against the FM-1: the same |
+| K3 | SECONDS: 60, 90, 120 | Against the FM-1: the same |
+| Two lowest white keys | | The left one jumps |
+| Two highest white keys | | The right one. Against the FM-1: also yours |
+
+- Jump, and turn the knob towards your hill, quickly: the pick swings in and holds. The left hill is to the left, the right one to the right.
+- Turn on the same way, and you pull yourself up past the pick. Then jump again.
+- Too late, and you fall until the pick catches something.
+- **Ice** (blue) throws the pick back: get over it. **Loose rock** (striped) holds for a moment only.
+- For the first 60 metres the screen says what to do next. The pole in the middle shows who is higher.
 
 ## Install
 Download `arcade-X.Y.fwsc` from the [latest release](https://github.com/saeen007/FM-ATARI/releases/latest) and install it with the FM-1 updater, as any firmware. **Back up your firmware first, and use it at your own risk.**
